@@ -1,0 +1,6 @@
+{
+  "name": "TÜRKÇE AKADEMİ",
+  "description": "A1 dan C1 gacha 50 ta dars, AI turk tili oʻqituvchisi, audio mashqlar, final imtihonlar va QR-kodli PDF sertifikatlarga ega professional turk tili taʼlim platformasi.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

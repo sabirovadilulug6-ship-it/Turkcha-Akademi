@@ -15,12 +15,12 @@ export const LISTENING_C1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Turk tilining soʻz boyligiga teranlik bagʻishlaydigan eng boy manbalardan biri iboralar va maqollardir. Asrlar davomidagi hayotiy tajribani mujassam etgan bu qoliplar nafaqat estetik zavq beradi, balki soʻzlovchining hissiy ohangini ham eng qisqa yoʻl bilan tinglovchiga yetkazadi. Masalan, “kulak ardı etmek” ogohlantirishlarga eʼtibor bermaslikni, “iğneyle kuyu kazmak” esa ulkan sabr talab etadigan ishni bildiradi. Tilni chinakam anglash oʻsha madaniyatning majoziy olamiga kirish orqali mumkin boʻladi.',
     listeningQuestion: {
-      promptUz: 'Tinglangan matnga koʻra, “iğneyle kuyu kazmak” iborasi nimani anglatadi?',
+      promptUz: 'Dinleme metnine göre, “iğneyle kuyu kazmak” deyimi neyi ifade eder?',
       options: [
-        'Ogohlantirishlarga eʼtibor bermaslikni',
-        'Ulkan sabr talab etadigan mashaqqatli ishni',
-        'Tezda xulosa chiqarishni',
-        'Birovga ishonchsizlik bildirishni',
+        'Uyarılara aldırmamayı',
+        'Olağanüstü bir sabır gerektiren zor işi',
+        'Çabuk sonuç çıkarmayı',
+        'Birine güvensizlik göstermeyi',
       ],
       correctIndex: 1,
     },
@@ -39,12 +39,12 @@ export const LISTENING_C1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Til faqatgina aloqa vositasi emas; ayni paytda bir millatning xotirasini, tafakkur tarzini va estetik qarashlarini kelajakka olib oʻtuvchi jonli xazinadir. Buyuk yozuvchilar hamma har kuni ishlatadigan oddiy soʻzlarni shunchalik mahorat bilan yonma-yon qoʻyishadiki, gap kutilmaganda unutilmas manzaraga aylanadi. Adabiy uslubda sukut ham maʼnolidir; aytilmagan fikrlar aytilganlari kabi kuchli aks-sado beradi va oʻquvchini matnning faol hamkoriga aylantiradi.',
     listeningQuestion: {
-      promptUz: 'Matnga koʻra, adabiy uslubda “aytilmagan fikrlar” qanday rol oʻynaydi?',
+      promptUz: 'Metne göre, edebî üslupta “söylenmeyenler” nasıl bir rol oynar?',
       options: [
-        'Matnni tushunarsiz qilib qoʻyadi',
-        'Aytilganlari kabi kuchli aks-sado berib, oʻquvchini matnning faol hamkoriga aylantiradi',
-        'Faqat qisqa hikoyalarda uchraydi',
-        'Yozuvchining lugʻat boyligi kamligini koʻrsatadi',
+        'Metni anlaşılmaz hâle getirir',
+        'Söylenenler kadar güçlü bir yankı uyandırıp okuru metnin aktif ortağına dönüştürür',
+        'Yalnızca kısa hikâyelerde görülür',
+        'Yazarın kelime dağarcığının azlığını gösterir',
       ],
       correctIndex: 1,
     },
@@ -63,12 +63,12 @@ export const LISTENING_C1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Yuqori darajadagi akademik yozuvda fikrlar oʻrtasidagi mantiqiy bogʻliqlikning aniq oʻrnatilishi shart. Faqat toʻgʻri maʼlumot berish yetarli emas, zero oʻquvchi argument qanday rivojlanayotganini kuzatishni xohlaydi. Boshqa tomondan, oʻtish iboralarini mexanik ravishda tizib chiqish ham matn tabiiyligiga zarar yetkazadi. Darhaqiqat, malakali tadqiqotchi har bir bogʻlovchini aynan oʻz vazifasiga mos tanlaydi; shu tariqa oʻquvchi murakkab gʻoyalar orasida ham qiynalmasdan yoʻl topa oladi.',
     listeningQuestion: {
-      promptUz: 'Matnga koʻra, oʻtish iboralarini mexanik ravishda tizib chiqish nimaga olib keladi?',
+      promptUz: 'Metne göre, geçiş ifadelerini mekanik biçimde sıralamak neye yol açar?',
       options: [
-        'Matnning akademik qiymatini ikki barobar oshiradi',
-        'Matnning tabiiyligiga zarar yetkazadi',
-        'Maqola hajmini qisqartiradi',
-        'Imlo xatolarini kamaytiradi',
+        'Metnin akademik değerini iki katına çıkarır',
+        'Metnin doğallığını zedeler',
+        'Makalenin hacmini küçültür',
+        'Yazım hatalarını azaltır',
       ],
       correctIndex: 1,
     },
@@ -87,12 +87,12 @@ export const LISTENING_C1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Tanqidiy maqola yozish shunchaki shaxsiy yoqtirishlarni sanab oʻtishni anglatmaydi. Yaxshi esse muallifi koʻrib chiqayotgan masalasini tarixiy va ijtimoiy konteksti bilan birgalikda baholaydi; hissiy munosabatlardan yiroq turib, dalillarga asoslangan tahlil olib boradi. Hatto oʻz farazlarini ham savol ostiga olishdan choʻchimaydigan uslub oʻquvchiga fikrlash makonini qoldiradi. Chunki haqiqiy tanqid buzishni emas, chuqurroq tushunishni barpo etishni maqsad qiladi.',
     listeningQuestion: {
-      promptUz: 'Audio tahlilga koʻra, haqiqiy tanqidning asosiy maqsadi nima?',
+      promptUz: 'Dinleme metnine göre, gerçek eleştirinin temel amacı nedir?',
       options: [
-        'Muallifning shaxsiy hissiyotlarini oshkor qilish',
-        'Chuqurroq tushunishni barpo etish',
-        'Barcha avvalgi gʻoyalarni rad etish',
-        'Qisqa sarlavhalar yaratish',
+        'Yazarın kişisel duygularını açığa vurmak',
+        'Daha derin bir anlayış inşa etmek',
+        'Önceki tüm fikirleri reddetmek',
+        'Kısa başlıklar oluşturmak',
       ],
       correctIndex: 1,
     },
@@ -111,12 +111,12 @@ export const LISTENING_C1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Diplomatiya va shartnoma tilida bitta soʻz ham xalqaro munosabatlar yoʻnalishiga taʼsir qilishi mumkin. Shu sababli muzokara matnlarida ham aniqlik, ham vazminlik bir vaqtning oʻzida saqlanadi. Keskin va ayblovchi iboralar oʻrniga “xavotirli deb topildi” yoki “oʻzaro kelishuvga erishildi” kabi muvozanatli qoliplar tanlanadi. Xuddi shuningdek, tijorat shartnomalarida tomonlarning huquq, vakolat va masʼuliyatlari turlicha talqinga oʻrin qoldirmaydigan tiniqlik bilan yoziladi.',
     listeningQuestion: {
-      promptUz: 'Diplomatik matnlarda keskin va ayblovchi iboralar oʻrniga qanday uslub qoʻllanadi?',
+      promptUz: 'Diplomatik metinlerde sert ve suçlayıcı ifadeler yerine nasıl bir üslup tercih edilir?',
       options: [
-        'Hazil-mutoyibaga boy uslub',
-        'Muvozanatli, vazmin va aniq qoliplar',
-        'Qisqartirilgan norasmiy soʻzlar',
-        'Koʻchma maʼnoli sheʼriy iboralar',
+        'Mizah dolu bir üslup',
+        'Dengeli, ölçülü ve kesin kalıplar',
+        'Kısaltılmış gayriresmî sözcükler',
+        'Mecazlı şiirsel ifadeler',
       ],
       correctIndex: 1,
     },
@@ -135,12 +135,12 @@ export const LISTENING_C1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Taʼsirchan notiqlik baland ovozda gapirishdan emas, tinglovchi ongida iz qoldiruvchi ritm yaratishdan tugʻiladi. Tajribali notiqlar murakkab maʼlumotlarni insoniy hikoyalar bilan uygʻunlashtirishadi va muhim fikrlarni oʻrinli pauzalar bilan taʼkidlashadi. Tana tili, koʻz aloqasi va tabiiy ovoz tebranishlari soʻzlarning ishonchliligini toʻldiradi. Unutmaslik kerakki, odamlar koʻpincha nima deganingizdan koʻra, ularga qanday tuygʻu ulashganingizni eslab qolishadi.',
     listeningQuestion: {
-      promptUz: 'Matnga koʻra, tajribali notiqlar murakkab maʼlumotlarni nima bilan uygʻunlashtirishadi?',
+      promptUz: 'Metne göre, usta hatipler karmaşık verileri neyle harmanlar?',
       options: [
-        'Juda uzun jadvallar bilan',
-        'Insoniy hikoyalar bilan',
-        'Chet tilidagi atamalar bilan',
-        'Tez va uzluksiz nutq bilan',
+        'Çok uzun tablolarla',
+        'İnsan hikâyeleriyle',
+        'Yabancı terimlerle',
+        'Hızlı ve kesintisiz konuşmayla',
       ],
       correctIndex: 1,
     },
@@ -159,12 +159,12 @@ export const LISTENING_C1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Turk va oʻzbek tillarining qiyosiy tahlili nafaqat til oʻrganishni tezlashtiradi, balki ikki qardosh madaniyatning umumiy tarixiy merosini ham yuzaga chiqaradi. Har ikki til ham qoʻshimchali (agglyutinativ) tuzilishga ega va gap tartibi odatda ega, toʻldiruvchi, kesim shaklidadir. Shu bilan birga, tovush oʻzgarishlari, soʻz maʼno siljishlari va zamonaviy atama tanlovlari jihatidan ongli eʼtibor qaratish zarur.',
     listeningQuestion: {
-      promptUz: 'Matnda turk va oʻzbek tillarining qaysi umumiy grammatik xususiyati qayd etilgan?',
+      promptUz: 'Metinde Türkçe ve Özbekçenin hangi ortak dil bilgisi özelliği vurgulanmaktadır?',
       options: [
-        'Ikkalasi ham qoʻshimchali (sondan eklemeli) va ega-toʻldiruvchi-kesim tartibiga ega',
-        'Ikkalasida ham otlar jins kategoriyasiga ega',
-        'Ikkalasida ham feʼl har doim gap boshida keladi',
-        'Ikkalasida ham hech qanday kelishik qoʻshimchasi yoʻq',
+        'İkisi de sondan eklemeli olup özne-nesne-yüklem dizimine sahiptir',
+        'İkisinde de isimlerde dil bilgisel cinsiyet vardır',
+        'İkisinde de yüklem her zaman cümle başında yer alır',
+        'İkisinde de hiç hâl eki yoktur',
       ],
       correctIndex: 0,
     },
@@ -183,12 +183,12 @@ export const LISTENING_C1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Barqaror iqtisodiy oʻsishni faqat qisqa muddatli foyda bilan oʻlchab boʻlmaydi. Zamonaviy liderlik qarashi innovatsion salohiyatni ijtimoiy masʼuliyat va moliyaviy intizom bilan birlashtirishni talab qiladi. Noaniq bozor sharoitlarida muvaffaqiyat qozonadigan korxonalar oʻzgarishlarga tez moslashadigan, maʼlumotlarga asoslangan qarorlar qabul qiladigan va xodimlar salohiyatiga sarmoya kiritadigan tashkilotlardir. Inqiroz davrlari esa koʻpincha jasur va uzoqni koʻruvchi jamoalar uchun yangi imkoniyatlar ochadi.',
     listeningQuestion: {
-      promptUz: 'Noaniq bozor sharoitlarida qaysi korxonalar muvaffaqiyat qozonadi?',
+      promptUz: 'Belirsiz piyasa koşullarında hangi girişimler başarılı olur?',
       options: [
-        'Oʻzgarishlarni butunlay rad etadigan korxonalar',
-        'Tez moslashadigan, maʼlumotlarga asoslangan va xodimlarga sarmoya kiritadigan korxonalar',
-        'Faqat qisqa muddatli daromadga eʼtibor qaratadigan kompaniyalar',
-        'Yangi texnologiyalardan foydalanmaydigan firmalar',
+        'Değişime tamamen karşı çıkan girişimler',
+        'Değişime hızla uyum sağlayan, veri odaklı ve çalışanlarına yatırım yapan girişimler',
+        'Yalnızca kısa vadeli kâra odaklanan şirketler',
+        'Yeni teknolojilerden yararlanmayan firmalar',
       ],
       correctIndex: 1,
     },
@@ -207,12 +207,12 @@ export const LISTENING_C1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Madaniy meros faqat tosh binolar va muzey vitrinalaridan iborat emas; u bir jamiyat asrlar davomida yaratgan ilm-fan, falsafa, musiqa va insoniy qadriyatlar majmuasidir. Ibn Sinodan Mavlonoga, Ali Qushchidan Yunus Emrogacha umumiy mintaqamiz mutafakkirlari jahon insoniyat tarixida chuqur iz qoldirganlar. Bu merosni asrash oʻtmishda yashash emas, balki ildizlarimizdan olgan nur bilan zamon savollariga oʻziga xos javoblar yarata olishdir.',
     listeningQuestion: {
-      promptUz: 'Notiqning fikricha, madaniy merosni asrash nimani anglatadi?',
+      promptUz: 'Konuşmacıya göre, kültürel mirası korumak ne anlama gelir?',
       options: [
-        'Zamonaviy ilm-fandan voz kechishni',
-        'Ildizlardan olgan nur bilan zamon savollariga oʻziga xos javoblar yarata olishni',
-        'Faqat eski muzeylarga borishni',
-        'Faqat oʻtmishdagi hayotni takrorlashni',
+        'Modern bilimden vazgeçmek',
+        'Köklerden alınan ışıkla çağın sorularına özgün cevaplar üretebilmek',
+        'Sadece eski müzeleri gezmek',
+        'Yalnızca geçmişteki yaşamı tekrarlamak',
       ],
       correctIndex: 1,
     },
@@ -232,12 +232,12 @@ export const LISTENING_C1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'A1 dan C1 gacha choʻzilgan bu uzoq va intizomli safarda faqatgina grammatika qoidalari va minglab soʻzlarni oʻrganmadingiz; ayni paytda turkcha fikrlashni, turli nuqtayi nazarlarni tushunishni va oʻzingizni ishonch bilan ifodalashni ham uddaladingiz. Mahorat darajasi mutlaqo xato qilmaslik emas, balki eng nozik maʼno qirralarini ilgʻab, har qanday muhitda tabiiy va samarali muloqot qila olishdir. Yangi maqsadlaringizda va turk tiliga boy kelajagingizda sizga ulkan muvaffaqiyatlar tilaymiz.',
     listeningQuestion: {
-      promptUz: 'Yakuniy murojaatda “mahorat darajasi” qanday taʼriflangan?',
+      promptUz: 'Kapanış konuşmasında “ustalık düzeyi” nasıl tanımlanmaktadır?',
       options: [
-        'Hech qachon bitta ham xato qilmaslik',
-        'Eng nozik maʼno qirralarini ilgʻab, har qanday muhitda tabiiy va samarali muloqot qila olish',
-        'Faqat lugʻatdagi barcha soʻzlarni yoddan bilish',
-        'Faqat yozma tarjima bilan cheklanish',
+        'Hiçbir zaman tek bir hata bile yapmamak',
+        'En ince anlam nüanslarını yakalayıp her ortamda doğal ve etkili iletişim kurabilmek',
+        'Sözlükteki bütün kelimeleri ezberden bilmek',
+        'Yalnızca yazılı çeviriyle yetinmek',
       ],
       correctIndex: 1,
     },

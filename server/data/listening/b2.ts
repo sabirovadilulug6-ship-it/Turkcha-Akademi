@@ -15,12 +15,12 @@ export const LISTENING_B2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Hokimiyat tomonidan amalga oshirilayotgan shaharni yangilash loyihasi doirasida tarixiy kutubxona binosi boshidan oxirigacha taʼmirlandi. Ishlar davomida asl tosh devorlar saqlab qolindi va zamonaviy raqamli arxiv tizimi oʻrnatildi. Bundan tashqari, barcha oʻquv zallari nogironligi boʻlgan shaxslar osongina kira oladigan tarzda qayta jihozlandi. Masʼullar yangilangan kutubxona kelasi dushanba kuni rasmiy marosim bilan aholiga topshirilishini eʼlon qildi.',
     listeningQuestion: {
-      promptUz: 'Taʼmirlash ishlari davomida kutubxonada qaysi muhim tizim oʻrnatildi?',
+      promptUz: 'Restorasyon çalışmaları sırasında kütüphanede hangi önemli sistem kuruldu?',
       options: [
-        'Yangi restoran va kafe',
-        'Zamonaviy raqamli arxiv tizimi',
-        'Sport zali va basseyn',
-        'Yerosti avtoturargohi',
+        'Yeni restoran ve kafe',
+        'Modern bir dijital arşiv sistemi',
+        'Spor salonu ve havuz',
+        'Yer altı otoparkı',
       ],
       correctIndex: 1,
     },
@@ -39,12 +39,12 @@ export const LISTENING_B2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Yirik xalqaro konferensiyani tashkil etish jiddiy rejalashtirishni talab qiladi. Tadbirdan haftalar oldin taklifnomalarni tayyorlatib mehmonlarga yetkazish, zalning ovoz tizimini mutaxassislarga tekshirtirish kerak. Konferensiya kuni esa taqdimotlarni bir vaqtning oʻzida uch tilga tarjima qildirish uchun tajribali tarjimonlar jalb etiladi. Yaxshi rahbar har bir ishni oʻzi bajarish oʻrniga toʻgʻri mutaxassislarga bajartirib samaradorlikni oshiradi.',
     listeningQuestion: {
-      promptUz: 'Matn muallifining fikricha, yaxshi rahbar samaradorlikni qanday oshiradi?',
+      promptUz: 'Metne göre, iyi bir yönetici verimliliği nasıl artırır?',
       options: [
-        'Hamma ishni yolgʻiz oʻzi bajarish orqali',
-        'Vazifalarni toʻgʻri mutaxassislarga bajartirish orqali',
-        'Tadbir muddatini doim kechiktirish orqali',
-        'Tarjima xizmatidan voz kechish orqali',
+        'Her işi tek başına yaparak',
+        'İşleri doğru kişilere yaptırarak',
+        'Etkinlik süresini sürekli erteleyerek',
+        'Çeviri hizmetinden vazgeçerek',
       ],
       correctIndex: 1,
     },
@@ -63,12 +63,12 @@ export const LISTENING_B2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Kecha kechqurun boʻlib oʻtgan matbuot anjumanida vazirlik matbuot kotibi yangi taʼlim islohoti kelasi kuzda kuchga kirishini eʼlon qildi. Kotib oʻqituvchilarning kasbiy rivojlanishiga qaratilgan bepul dasturlar koʻpaytirilishini va qishloq hududlaridagi maktablarga tezkor internet ulanishini taʼkidladi. Shuningdek, jurnalistlarning savollariga javob berar ekan, dasturning birinchi yilida tajriba maktablaridan muntazam fikr-mulohaza olinishini ham qoʻshimcha qildi.',
     listeningQuestion: {
-      promptUz: 'Vazirlik kotibi qishloq hududlaridagi maktablar haqida nima dedi?',
+      promptUz: 'Bakanlık sözcüsü kırsal bölgelerdeki okullar hakkında ne söyledi?',
       options: [
-        'Ular yopilishini aytdi',
-        'Ularga tezkor internet ulanishini taʼkidladi',
-        'Dars soatlari qisqartirilishini bildirdi',
-        'Faqat yozda ishlashini eʼlon qildi',
+        'Kapatılacağını söyledi',
+        'Hızlı internet bağlanacağını vurguladı',
+        'Ders saatlerinin azaltılacağını bildirdi',
+        'Sadece yazın çalışacağını duyurdu',
       ],
       correctIndex: 1,
     },
@@ -87,12 +87,12 @@ export const LISTENING_B2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Iqlim oʻzgarishining taʼsiri yil sayin aniqroq sezilishiga qaramay, global miqyosda qoʻyilayotgan qadamlar hanuz yetarli emas. Koʻplab davlatlar qayta tiklanuvchi energiyaga sarmoya kiritayotganini bildirgan boʻlsa-da, qazib olinadigan yoqilgʻidan foydalanish yuqori darajada qolmoqda. Mutaxassislar iqtisodiy xarajatlardan xavotir olinishiga qaramay, uzoq muddatda toza energiyaga oʻtish ham atrof-muhit, ham jamiyat salomatligi uchun yagona chiqish yoʻli ekanini taʼkidlashmoqda.',
     listeningQuestion: {
-      promptUz: 'Mutaxassislarning fikricha, uzoq muddatda toza energiyaga oʻtish nima uchun yagona yoʻl?',
+      promptUz: 'Uzmanlara göre, uzun vadede temiz enerjiye geçmek ne için tek çıkış yoludur?',
       options: [
-        'Neft narxini oshirish uchun',
-        'Ham atrof-muhit, ham jamiyat salomatligi uchun',
-        'Qish faslini uzaytirish uchun',
-        'Zavodlarni butunlay yopish uchun',
+        'Petrol fiyatını artırmak için',
+        'Hem çevre hem de toplum sağlığı için',
+        'Kış mevsimini uzatmak için',
+        'Fabrikaları tamamen kapatmak için',
       ],
       correctIndex: 1,
     },
@@ -111,12 +111,12 @@ export const LISTENING_B2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Bugungi taqdimotimizda chet tilini oʻrganishda muntazam takrorlash va kontekstga asoslangan taʼlimning xotiraga uzoq muddatli taʼsirini koʻrib chiqamiz. Oʻtkazilgan amaliy tadqiqotga koʻra, soʻzlarni alohida roʻyxat holida yodlagan talabalar toʻrt haftadan keyin ularning yarmidan koʻpini unutishmoqda. Aksincha, oʻsha soʻzlarni dialog va tinglash matnlari ichida qoʻllagan guruhda eslab qolish darajasi sakson foizdan yuqori boʻlmoqda.',
     listeningQuestion: {
-      promptUz: 'Tadqiqotga koʻra, soʻzlarni dialog va tinglash matnlari ichida qoʻllagan guruhda eslab qolish darajasi qancha?',
+      promptUz: 'Araştırmaya göre, kelimeleri diyalog ve dinleme metinleri içinde kullanan grupta hatırlama oranı nedir?',
       options: [
-        'Yigirma foiz atrofida',
-        'Ellik foizdan kam',
-        'Sakson foizdan yuqori',
-        'Yüz foizga teng',
+        'Yüzde yirmi civarında',
+        'Yüzde ellinin altında',
+        'Yüzde seksenin üzerinde',
+        'Yüzde yüze eşit',
       ],
       correctIndex: 2,
     },
@@ -135,12 +135,12 @@ export const LISTENING_B2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Oʻtmishga nazar tashlaganimizda hamma “qaniydi” deydigan lahzalar boʻladi. Yosh tadbirkor Kerem birinchi loyihasini bozorga chiqarishdan oldin keng qamrovli mijoz tadqiqoti oʻtkazganida, bunchalik katta moliyaviy zarar koʻrmasligini aytmoqda. Shuningdek, tajribali ustozdan yordam olganida, xatolarini ancha erta payqay olar edi. Shunday boʻlsa-da, Kerem taslim boʻlmayapti; bu tajriba boʻlmaganida bugungi muvaffakiyatli kompaniyasini qura olmasligiga ishonadi.',
     listeningQuestion: {
-      promptUz: 'Kerem birinchi loyihasida nimani amalga oshirganida katta zarar koʻrmasdi?',
+      promptUz: 'Kerem ilk projesinde ne yapsaydı bu kadar büyük bir mali kayıp yaşamayacaktı?',
       options: [
-        'Bozorga chiqarishdan oldin keng qamrovli mijoz tadqiqoti oʻtkazganida',
-        'Hech kim bilan maslahatlashmaganida',
-        'Loyihani umuman boshlamaganida',
-        'Reklama xarajatlarini nolga tushirganida',
+        'Piyasaya sürmeden önce kapsamlı bir müşteri araştırması yapsaydı',
+        'Kimseye danışmasaydı',
+        'Projeyi hiç başlatmasaydı',
+        'Reklam giderlerini sıfırlasaydı',
       ],
       correctIndex: 0,
     },
@@ -159,12 +159,12 @@ export const LISTENING_B2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Hurmatli mutasaddi, firmamizning yangi davr hamkorlik taklifini koʻrib chiqish uchun sizni 15-may kuni oʻtkaziladigan onlayn uchrashuvga taklif qilamiz. Ilova qilingan faylda loyiha koʻlami, taxminiy byudjet va amalga oshirish jadvali batafsil taqdim etilgan. Mavzu yuzasidan savollaringiz yoki muqobil sana takliflaringizni bizga yuborishingizdan mamnun boʻlamiz. Eʼtiboringiz va hamkorligingiz uchun oldindan minnatdorchilik bildirib, hurmatimizni izhor etamiz.',
     listeningQuestion: {
-      promptUz: 'Rasmiy xatga ilova qilingan faylda qanday maʼlumotlar bor?',
+      promptUz: 'Resmî e-postaya eklenen dosyada hangi bilgiler yer alıyor?',
       options: [
-        'Xodimlarning tugʻilgan kunlari roʻyxati',
-        'Loyiha koʻlami, taxminiy byudjet va amalga oshirish jadvali',
-        'Faqat kompaniya manzili',
-        'Oʻtgan yilgi reklama suratlari',
+        'Çalışanların doğum günü listesi',
+        'Proje kapsamı, tahmini bütçe ve uygulama takvimi',
+        'Sadece şirket adresi',
+        'Geçen yılın reklam fotoğrafları',
       ],
       correctIndex: 1,
     },
@@ -183,12 +183,12 @@ export const LISTENING_B2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Inson munosabatlarida oʻzaro tushunish katta ahamiyatga ega. Baʼzan kichik tushunmovchilik tufayli doʻstlar xafa boʻlishadi, lekin oʻtirib xotirjam gaplashishganda muammo darhol hal boʻladi. Xuddi shuningdek, ish joyida xodimlar bir-biriga yordamlashganda va fikr almashganda jamoa ruhi mustahkamlanadi. Shaxsning avvalo oʻzini tanqidiy baholab, oʻzini tahlil qila olishi esa yetuk muloqotning eng muhim koʻrsatkichidir.',
     listeningQuestion: {
-      promptUz: 'Matnga koʻra, yetuk muloqotning eng muhim koʻrsatkichi nima?',
+      promptUz: 'Metne göre, olgun bir iletişimin en önemli göstergesi nedir?',
       options: [
-        'Boshqalarni tez-tez ayblash',
-        'Oʻzini tanqidiy baholab, oʻzini tahlil qila olish',
-        'Fikr almashishdan qochish',
-        'Har doim sukut saqlash',
+        'Başkalarını sık sık suçlamak',
+        'Kendini sorgulayıp özeleştiri yapabilmek',
+        'Fikir alışverişinden kaçınmak',
+        'Her zaman sessiz kalmak',
       ],
       correctIndex: 1,
     },
@@ -207,12 +207,12 @@ export const LISTENING_B2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Raqamli asrda axborotga kirish soniyalar ichida amalga oshmoqda; biroq soxta axborotlar ham xuddi shunday tezlikda tarqalmoqda. Media savodxonlik endi faqat jurnalistlar uchun emas, har bir fuqaro uchun asosiy koʻnikmaga aylandi. Boshqa tomondan, barqaror texnologiya loyihalari tufayli uglerod chiqindilarini oʻlchash va suv sarfini optimallashtirish mumkin boʻlmoqda. Kelajagimiz texnologiyadan qanchalik axloqli foydalanishimizga bogʻliq.',
     listeningQuestion: {
-      promptUz: 'Audio tahlilga koʻra, media savodxonlik endi kimlar uchun asosiy koʻnikmaga aylandi?',
+      promptUz: 'Dinleme metnine göre, medya okuryazarlığı artık kimler için temel bir beceri hâline geldi?',
       options: [
-        'Faqat dasturchilar uchun',
-        'Har bir fuqaro uchun',
-        'Faqat jurnalistlar uchun',
-        'Faqat maktab oʻqituvchilari uchun',
+        'Sadece yazılımcılar için',
+        'Her vatandaş için',
+        'Sadece gazeteciler için',
+        'Sadece okul öğretmenleri için',
       ],
       correctIndex: 1,
     },
@@ -231,12 +231,12 @@ export const LISTENING_B2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Samarali bahs-munozara qarshimizdagi odamni jim qilish emas, balki fikrlarimizni mantiqiy dalillar bilan himoya qila olishdir. Ishontiruvchi notiqlar avvalo qarshi fikrni diqqat bilan tinglashadi va umumiy nuqtalarni taʼkidlashadi. Soʻngra “siz ham qayd etganingizdek” kabi bogʻlovchi iboralardan foydalanib, oʻz tezisini aniq misollar bilan asoslashadi. Hurmatli va konstruktiv uslub tanlanganda eng keskin fikr ayriliklari ham samarali kelishuvga aylanishi mumkin.',
     listeningQuestion: {
-      promptUz: 'Ishontiruvchi notiqlar oʻz dalillarini aytishdan OLDIN nima qilishadi?',
+      promptUz: 'İkna edici konuşmacılar kendi tezlerini desteklemeden ÖNCE ne yaparlar?',
       options: [
-        'Ovozini baland koʻtarishadi',
-        'Qarshi fikrni diqqat bilan tinglab, umumiy nuqtalarni taʼkidlashadi',
-        'Munozarani toʻxtatishadi',
-        'Mavzuni butunlay oʻzgartirishadi',
+        'Seslerini yükseltirler',
+        'Karşı görüşü dikkatle dinleyip ortak noktaları vurgularlar',
+        'Tartışmayı durdururlar',
+        'Konuyu tamamen değiştirirler',
       ],
       correctIndex: 1,
     },

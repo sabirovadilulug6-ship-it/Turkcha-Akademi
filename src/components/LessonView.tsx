@@ -7,18 +7,22 @@ import {
   EyeOff,
   FileText,
   Headphones,
+  Languages,
+  Loader2,
   MessageSquare,
   Mic,
   MicOff,
   PenLine,
   Play,
+  RefreshCw,
   RotateCw,
   Search,
   Square,
   Volume2,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { apiRequest } from '../lib/api';
+import { useLanguage } from '../lib/i18n';
 import {
   inferSpeakerGender,
   speakTurkishText,
@@ -26,13 +30,30 @@ import {
   type TurkishVoiceGender,
 } from '../lib/audio';
 import { LEVEL_IMAGES } from '../lib/images';
-import { GrammarExplanationView } from './GrammarExplanationView';
+import { GrammarExplanationView, splitExplanationSections } from './GrammarExplanationView';
+import {
+  LessonVisualHero,
+  SpecialLettersStrip,
+  VowelHarmonyVisualCard,
+  YumusakGVisualLab,
+} from './LessonVisualGuide';
+import {
+  MatchingWidget,
+  SentenceBuilderWidget,
+  TurkishCharStrip,
+} from './InteractiveQuizWidgets';
 import type {
   ExerciseCheckResult,
+  GrammarQuizCheckResult,
+  GrammarQuizQuestion,
+  GrammarQuizResponse,
   Lesson,
   ListeningCheckResult,
   ReadingCheckResult,
+  RoleplayCheckResult,
+  SpeakingAudioAnalyzeResponse,
   SpeakingCheckResult,
+  TranslatedLessonContent,
   UserProfile,
   VocabQuizCheckResult,
   VocabQuizQuestion,
@@ -40,6 +61,46 @@ import type {
   WritingCheckResult,
   WritingModelAnswer,
 } from '../types/academy';
+
+const lessonTranslationCache = new Map<string, TranslatedLessonContent>();
+
+function normAnswerTr(s: string): string {
+  return s
+    .normalize('NFC')
+    .replace(/[’‘`´]/g, "'")
+    .replace(/\s+/g, ' ')
+    .toLocaleLowerCase('tr-TR')
+    .trim();
+}
+
+function isSameAnswer(a: string, b: string): boolean {
+  const na = normAnswerTr(a);
+  const nb = normAnswerTr(b);
+  return na.length > 0 && nb.length > 0 && na === nb;
+}
+
+function isMatchingComplete(rawValue: string, expectedCount: number): boolean {
+  if (!rawValue.trim() || expectedCount <= 0) return false;
+  try {
+    const parsed = JSON.parse(rawValue) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+    return Object.keys(parsed as Record<string, string>).length >= expectedCount;
+  } catch {
+    return false;
+  }
+}
+
+function formatFeedbackLine(
+  prefix: string,
+  correctAnswer: string,
+  explanationUz: string,
+): string {
+  const cleanCorrect = correctAnswer.trim();
+  const cleanExp = explanationUz.trim();
+  const quoteEnd = /[.!?…]$/.test(cleanCorrect) ? `"${cleanCorrect}"` : `"${cleanCorrect}".`;
+  if (!cleanExp) return `${prefix}: ${quoteEnd}`;
+  return `${prefix}: ${quoteEnd} ${cleanExp}`;
+}
 
 interface BrowserSpeechRecognition {
   lang: string;
@@ -65,6 +126,47 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
     webkitSpeechRecognition?: SpeechRecognitionCtor;
   };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+function formatRecordSeconds(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+function pickRecorderMimeType(): string {
+  if (typeof window === 'undefined' || typeof window.MediaRecorder === 'undefined') {
+    return '';
+  }
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/mp4',
+    'audio/ogg;codecs=opus',
+  ];
+  for (const type of candidates) {
+    try {
+      if (window.MediaRecorder.isTypeSupported(type)) {
+        return type;
+      }
+    } catch {
+      // Continue checking fallbacks
+    }
+  }
+  return '';
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const commaIdx = result.indexOf(',');
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('Audio faylini oʻqib boʻlmadi.'));
+    reader.readAsDataURL(blob);
+  });
 }
 
 interface LessonViewProps {
@@ -96,10 +198,102 @@ export function LessonView({
   onOpenTutorWithLesson,
   onProgressUpdated,
 }: LessonViewProps) {
+  const { lang, t, currentLanguage } = useLanguage();
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [translatedLesson, setTranslatedLesson] = useState<TranslatedLessonContent | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [translateError, setTranslateError] = useState('');
+  const [showOriginalUz, setShowOriginalUz] = useState(false);
+  const [translateRetryKey, setTranslateRetryKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<LessonTab>('grammar');
+
+  useEffect(() => {
+    setShowOriginalUz(false);
+    setTranslateError('');
+    if (!lesson || lang === 'uz') {
+      setTranslatedLesson(null);
+      setTranslating(false);
+      return;
+    }
+    const cacheKey = `${lesson.id}:${lang}`;
+    const hit = lessonTranslationCache.get(cacheKey);
+    if (hit && translateRetryKey === 0) {
+      setTranslatedLesson(hit);
+      setTranslating(false);
+      return;
+    }
+    let active = true;
+    setTranslating(true);
+    apiRequest<TranslatedLessonContent>(
+      `/api/lessons/${encodeURIComponent(lesson.id)}/translate`,
+      {
+        method: 'POST',
+        body: { language: lang },
+      },
+    )
+      .then((res) => {
+        if (!active) return;
+        lessonTranslationCache.set(cacheKey, res);
+        setTranslatedLesson(res);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setTranslatedLesson(null);
+        setTranslateError(
+          err instanceof Error ? err.message : t.lesson.translateError,
+        );
+      })
+      .finally(() => {
+        if (active) setTranslating(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [lesson, lang, translateRetryKey, t.lesson.translateError]);
+
+  const originalSections = useMemo(
+    () => (lesson ? splitExplanationSections(lesson.grammarExplanationUz) : []),
+    [lesson],
+  );
+
+  const displayLesson = useMemo<Lesson | null>(() => {
+    if (!lesson) return null;
+    if (lang === 'uz' || showOriginalUz || !translatedLesson) return lesson;
+    const vocabMap = new Map(translatedLesson.vocabulary.map((v) => [v.id, v]));
+    return {
+      ...lesson,
+      titleUz: translatedLesson.title || lesson.titleUz,
+      summaryUz: translatedLesson.summary || lesson.summaryUz,
+      categoryUz: translatedLesson.category || lesson.categoryUz,
+      grammarTitleUz: translatedLesson.grammarTitle || lesson.grammarTitleUz,
+      grammarExplanationUz:
+        translatedLesson.grammarExplanation || lesson.grammarExplanationUz,
+      grammarExamples: lesson.grammarExamples.map((ex, i) => {
+        const tr = translatedLesson.grammarExamples[i];
+        return tr
+          ? { ...ex, uz: tr.uz || ex.uz, noteUz: tr.noteUz ?? ex.noteUz }
+          : ex;
+      }),
+      vocabulary: lesson.vocabulary.map((v) => {
+        const tr = vocabMap.get(v.id);
+        return tr
+          ? {
+              ...v,
+              meaningUz: tr.meaningUz || v.meaningUz,
+              exampleUz: tr.exampleUz || v.exampleUz,
+            }
+          : v;
+      }),
+      dialogue: lesson.dialogue.map((d, i) => {
+        const trLine = translatedLesson.dialogue[i];
+        return trLine ? { ...d, textUz: trLine } : d;
+      }),
+      listeningTranslationUz:
+        translatedLesson.listeningTranslation || lesson.listeningTranslationUz,
+    };
+  }, [lesson, lang, showOriginalUz, translatedLesson]);
   const [showUzbekDialogue, setShowUzbekDialogue] = useState(true);
   const [showListeningTranscript, setShowListeningTranscript] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<0.85 | 1.0>(1.0);
@@ -122,18 +316,43 @@ export function LessonView({
   const [writingError, setWritingError] = useState('');
   const writingTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [recordingKey, setRecordingKey] = useState<string | null>(null);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [analyzingKey, setAnalyzingKey] = useState<string | null>(null);
+  const [recordedAudioUrls, setRecordedAudioUrls] = useState<Record<string, string>>({});
+  const [playingRecordedKey, setPlayingRecordedKey] = useState<string | null>(null);
+  const [recordingNotice, setRecordingNotice] = useState<Record<string, string>>({});
   const [speakingTranscripts, setSpeakingTranscripts] = useState<Record<number, string>>({});
   const [speakingResults, setSpeakingResults] = useState<Record<number, SpeakingCheckResult>>({});
   const [speakingError, setSpeakingError] = useState('');
   const [showRoleplayTranslation, setShowRoleplayTranslation] = useState(false);
   const [showRoleplayReplies, setShowRoleplayReplies] = useState(false);
   const [roleplayAnswer, setRoleplayAnswer] = useState('');
+  const [roleplayResult, setRoleplayResult] = useState<RoleplayCheckResult | null>(null);
+  const [checkingRoleplay, setCheckingRoleplay] = useState(false);
+  const [roleplayError, setRoleplayError] = useState('');
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordTimerRef = useRef<number | null>(null);
+  const playbackAudioRef = useRef<HTMLAudioElement | null>(null);
+  const recordedUrlsRef = useRef<Record<string, string>>({});
+  const browserTranscriptRef = useRef('');
+  const recognitionDoneRef = useRef<(() => void) | null>(null);
+  const cancelRecordingRef = useRef(false);
+  const activeLessonIdRef = useRef(lessonId);
   const [exercisePart, setExercisePart] = useState<'grammar' | 'vocab'>('grammar');
   const [exerciseAnswers, setExerciseAnswers] = useState<Record<string, string>>({});
   const [exerciseResult, setExerciseResult] = useState<ExerciseCheckResult | null>(null);
   const [checkingExercises, setCheckingExercises] = useState(false);
   const [exerciseError, setExerciseError] = useState('');
+  const [grammarQuizQuestions, setGrammarQuizQuestions] = useState<GrammarQuizQuestion[]>([]);
+  const [grammarQuizSeed, setGrammarQuizSeed] = useState(0);
+  const [grammarQuizLoading, setGrammarQuizLoading] = useState(false);
+  const [grammarQuizAnswers, setGrammarQuizAnswers] = useState<Record<string, string>>({});
+  const [grammarQuizResult, setGrammarQuizResult] = useState<GrammarQuizCheckResult | null>(null);
+  const [checkingGrammarQuiz, setCheckingGrammarQuiz] = useState(false);
+  const [grammarQuizError, setGrammarQuizError] = useState('');
   const [vocabQuizQuestions, setVocabQuizQuestions] = useState<VocabQuizQuestion[]>([]);
   const [vocabQuizSeed, setVocabQuizSeed] = useState(0);
   const [vocabQuizLoading, setVocabQuizLoading] = useState(false);
@@ -173,6 +392,24 @@ export function LessonView({
     setWritingModel(null);
     setShowWritingModelUz(false);
     setWritingError('');
+    activeLessonIdRef.current = lessonId;
+    cancelRecordingRef.current = true;
+    if (recordTimerRef.current !== null) {
+      window.clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+    }
+    mediaRecorderRef.current = null;
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      mediaStreamRef.current = null;
+    }
     if (recognitionRef.current) {
       try {
         recognitionRef.current.abort();
@@ -181,6 +418,17 @@ export function LessonView({
       }
       recognitionRef.current = null;
     }
+    if (playbackAudioRef.current) {
+      playbackAudioRef.current.pause();
+      playbackAudioRef.current = null;
+    }
+    Object.values(recordedUrlsRef.current).forEach((url) => URL.revokeObjectURL(url));
+    recordedUrlsRef.current = {};
+    setRecordedAudioUrls({});
+    setPlayingRecordedKey(null);
+    setRecordingNotice({});
+    setRecordSeconds(0);
+    setAnalyzingKey(null);
     setRecordingKey(null);
     setSpeakingTranscripts({});
     setSpeakingResults({});
@@ -188,10 +436,19 @@ export function LessonView({
     setShowRoleplayTranslation(false);
     setShowRoleplayReplies(false);
     setRoleplayAnswer('');
+    setRoleplayResult(null);
+    setCheckingRoleplay(false);
+    setRoleplayError('');
     setExercisePart('grammar');
     setExerciseAnswers({});
     setExerciseResult(null);
     setExerciseError('');
+    setGrammarQuizQuestions([]);
+    setGrammarQuizSeed(0);
+    setGrammarQuizLoading(false);
+    setGrammarQuizAnswers({});
+    setGrammarQuizResult(null);
+    setGrammarQuizError('');
     setVocabQuizQuestions([]);
     setVocabQuizSeed(0);
     setVocabQuizLoading(false);
@@ -221,6 +478,23 @@ export function LessonView({
     return () => {
       cancelled = true;
       dialogueAbortRef.current = true;
+      cancelRecordingRef.current = true;
+      if (recordTimerRef.current !== null) {
+        window.clearInterval(recordTimerRef.current);
+        recordTimerRef.current = null;
+      }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        try {
+          mediaRecorderRef.current.stop();
+        } catch {
+          // Ignore stop errors
+        }
+      }
+      mediaRecorderRef.current = null;
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+        mediaStreamRef.current = null;
+      }
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort();
@@ -229,13 +503,28 @@ export function LessonView({
         }
         recognitionRef.current = null;
       }
+      if (playbackAudioRef.current) {
+        playbackAudioRef.current.pause();
+        playbackAudioRef.current = null;
+      }
+      Object.values(recordedUrlsRef.current).forEach((url) => URL.revokeObjectURL(url));
+      recordedUrlsRef.current = {};
       stopActiveAudio();
     };
   }, [lessonId]);
 
+  const stopRecordedPlayback = () => {
+    if (playbackAudioRef.current) {
+      playbackAudioRef.current.pause();
+      playbackAudioRef.current = null;
+    }
+    setPlayingRecordedKey(null);
+  };
+
   const handleStopAudio = () => {
     dialogueAbortRef.current = true;
     stopActiveAudio();
+    stopRecordedPlayback();
     setPlayingFullDialogue(false);
     setSpeakingKey(null);
   };
@@ -283,7 +572,7 @@ export function LessonView({
         );
         if (dialogueAbortRef.current) break;
         if (i < lesson.dialogue.length - 1) {
-          await new Promise((r) => setTimeout(r, 180));
+          await new Promise((r) => setTimeout(r, 450));
         }
       }
     } catch (err) {
@@ -460,16 +749,87 @@ export function LessonView({
     setWritingError('');
   };
 
-  const handleStopRecording = () => {
+  const clearRecordTimer = () => {
+    if (recordTimerRef.current !== null) {
+      window.clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+  };
+
+  const stopMediaStream = () => {
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+      mediaStreamRef.current = null;
+    }
+  };
+
+  const revokeAllRecordedUrls = () => {
+    Object.values(recordedUrlsRef.current).forEach((url) => URL.revokeObjectURL(url));
+    recordedUrlsRef.current = {};
+    setRecordedAudioUrls({});
+  };
+
+  const handlePlayRecorded = (target: string) => {
+    if (playingRecordedKey === target) {
+      stopRecordedPlayback();
+      return;
+    }
+    const url = recordedAudioUrls[target];
+    if (!url) return;
+    handleStopAudio();
+    const audio = new Audio(url);
+    playbackAudioRef.current = audio;
+    setPlayingRecordedKey(target);
+    audio.onended = () => {
+      if (playbackAudioRef.current === audio) {
+        playbackAudioRef.current = null;
+      }
+      setPlayingRecordedKey(null);
+    };
+    audio.onerror = () => {
+      if (playbackAudioRef.current === audio) {
+        playbackAudioRef.current = null;
+      }
+      setPlayingRecordedKey(null);
+      setSpeakingError('Yozib olingan ovozni ijro etib boʻlmadi.');
+    };
+    audio.play().catch(() => {
+      if (playbackAudioRef.current === audio) {
+        playbackAudioRef.current = null;
+      }
+      setPlayingRecordedKey(null);
+      setSpeakingError('Yozib olingan ovozni ijro etib boʻlmadi.');
+    });
+  };
+
+  const handleStopRecording = (discard = false) => {
+    cancelRecordingRef.current = discard;
+    clearRecordTimer();
     if (recognitionRef.current) {
       try {
-        recognitionRef.current.stop();
+        if (discard) {
+          recognitionRef.current.abort();
+        } else {
+          recognitionRef.current.stop();
+        }
+      } catch {
+        // Ignore stop/abort errors
+      }
+      if (discard) {
+        recognitionRef.current = null;
+      }
+    }
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
       } catch {
         // Ignore stop errors
       }
-      recognitionRef.current = null;
+    } else {
+      stopMediaStream();
     }
     setRecordingKey(null);
+    setRecordSeconds(0);
   };
 
   const handleCheckSpeaking = async (phraseIndex: number, textOverride?: string) => {
@@ -496,77 +856,386 @@ export function LessonView({
     }
   };
 
-  const handleStartRecording = (target: string, phraseIndex?: number) => {
-    if (recordingKey === target) {
-      handleStopRecording();
+  const handleCheckRoleplay = async (textOverride?: string) => {
+    if (!lesson) return;
+    const text = (textOverride ?? roleplayAnswer).trim();
+    if (!text) {
+      setRoleplayError('Avval savolga javobingizni mikrofonga ayting yoki matn maydoniga yozing.');
       return;
     }
-    handleStopAudio();
-    handleStopRecording();
-    const Ctor = getSpeechRecognitionCtor();
-    if (!Ctor) {
-      setSpeakingError(
-        'Brauzeringiz ovoz tanishni qoʻllab-quvvatlamaydi. Quyidagi maydonga yozib tekshirishingiz mumkin.'
-      );
-      return;
-    }
-    setSpeakingError('');
-    let latestTranscript = '';
+    setCheckingRoleplay(true);
+    setRoleplayError('');
     try {
-      const recognition = new Ctor();
-      recognition.lang = 'tr-TR';
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      recognition.continuous = false;
-
-      recognition.onresult = (event) => {
-        const parts: string[] = [];
-        for (let i = 0; i < event.results.length; i++) {
-          const item = event.results[i]?.[0]?.transcript;
-          if (item) parts.push(item);
+      const res = await apiRequest<RoleplayCheckResult>(
+        `/api/lessons/${encodeURIComponent(lesson.id)}/speaking/roleplay/check`,
+        {
+          method: 'POST',
+          body: { answer: text },
         }
-        latestTranscript = parts.join(' ').trim();
+      );
+      setRoleplayResult(res);
+    } catch (err) {
+      setRoleplayError(
+        err instanceof Error ? err.message : 'Javobni tekshirib boʻlmadi.'
+      );
+    } finally {
+      setCheckingRoleplay(false);
+    }
+  };
+
+  const analyzeRecordedAudio = async (
+    target: string,
+    blob: Blob,
+    mimeType: string,
+    phraseIndex: number | undefined,
+    browserTranscript: string,
+    startedLessonId: string
+  ) => {
+    if (activeLessonIdRef.current !== startedLessonId) return;
+    setAnalyzingKey(target);
+    setRecordingNotice((prev) => {
+      const next = { ...prev };
+      delete next[target];
+      return next;
+    });
+    if (typeof phraseIndex !== 'number') {
+      setRoleplayError('');
+    }
+    try {
+      const audioBase64 = await blobToBase64(blob);
+      const res = await apiRequest<SpeakingAudioAnalyzeResponse>(
+        `/api/lessons/${encodeURIComponent(startedLessonId)}/speaking/analyze-audio`,
+        {
+          method: 'POST',
+          body: {
+            audioBase64,
+            mimeType: mimeType || blob.type || 'audio/webm',
+            phraseIndex,
+            browserTranscript: browserTranscript || undefined,
+          },
+        }
+      );
+      if (activeLessonIdRef.current !== startedLessonId) return;
+
+      if (res.transcript) {
         if (typeof phraseIndex === 'number') {
-          setSpeakingTranscripts((prev) => ({ ...prev, [phraseIndex]: latestTranscript }));
+          setSpeakingTranscripts((prev) => ({ ...prev, [phraseIndex]: res.transcript }));
         } else {
-          setRoleplayAnswer(latestTranscript);
+          setRoleplayAnswer(res.transcript);
         }
-      };
+      }
+      if (typeof phraseIndex === 'number' && res.checkResult) {
+        setSpeakingResults((prev) => ({ ...prev, [phraseIndex]: res.checkResult! }));
+      }
+      if (typeof phraseIndex !== 'number' && res.roleplayResult) {
+        setRoleplayResult(res.roleplayResult);
+      }
 
-      recognition.onerror = (event) => {
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          setSpeakingError(
-            'Mikrofon ruxsati berilmadi. Brauzer sozlamasidan mikrofonga ruxsat bering yoki matn sifatida kiriting.'
-          );
-        } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
-          setSpeakingError('Ovozni yozib olishda xatolik yuz berdi. Qaytadan urinib koʻring.');
-        }
-        setRecordingKey(null);
-        recognitionRef.current = null;
-      };
-
-      recognition.onend = () => {
-        setRecordingKey(null);
-        recognitionRef.current = null;
-        if (typeof phraseIndex === 'number' && latestTranscript.trim()) {
-          void handleCheckSpeaking(phraseIndex, latestTranscript);
-        }
-      };
-
-      recognitionRef.current = recognition;
-      setRecordingKey(target);
-      recognition.start();
+      if (res.source === 'none') {
+        setRecordingNotice((prev) => ({
+          ...prev,
+          [target]:
+            'Oʻz ovozingiz yozib olindi — tinglab koʻrishingiz mumkin. Avtomatik matn tanish uchun brauzer ruxsatini tekshiring yoki matnni qoʻlda kiriting.',
+        }));
+      }
     } catch {
+      if (activeLessonIdRef.current !== startedLessonId) return;
+      if (browserTranscript.trim()) {
+        if (typeof phraseIndex === 'number') {
+          await handleCheckSpeaking(phraseIndex, browserTranscript);
+        } else {
+          setRoleplayAnswer(browserTranscript.trim());
+          await handleCheckRoleplay(browserTranscript.trim());
+        }
+      } else {
+        setRecordingNotice((prev) => ({
+          ...prev,
+          [target]:
+            'Oʻz ovozingiz yozib olindi — tinglab koʻrishingiz mumkin. Matn sifatida tekshirish uchun quyidagi maydonga yozing.',
+        }));
+      }
+    } finally {
+      if (activeLessonIdRef.current === startedLessonId) {
+        setAnalyzingKey((prev) => (prev === target ? null : prev));
+      }
+    }
+  };
+
+  const handleStartRecording = async (target: string, phraseIndex?: number) => {
+    if (recordingKey === target) {
+      handleStopRecording(false);
+      return;
+    }
+    if (!lesson) return;
+    handleStopAudio();
+    handleStopRecording(true);
+    setSpeakingError('');
+    setRecordingNotice((prev) => {
+      const next = { ...prev };
+      delete next[target];
+      return next;
+    });
+
+    const hasMediaRecorder =
+      typeof navigator !== 'undefined' &&
+      Boolean(navigator.mediaDevices?.getUserMedia) &&
+      typeof window !== 'undefined' &&
+      typeof window.MediaRecorder !== 'undefined';
+
+    if (!hasMediaRecorder) {
+      // Fallback: browser SpeechRecognition only
+      const Ctor = getSpeechRecognitionCtor();
+      if (!Ctor) {
+        setSpeakingError(
+          'Brauzeringiz ovoz yozishni qoʻllab-quvvatlamaydi. Quyidagi maydonga yozib tekshirishingiz mumkin.'
+        );
+        return;
+      }
+      cancelRecordingRef.current = false;
+      browserTranscriptRef.current = '';
+      try {
+        const recognition = new Ctor();
+        recognition.lang = 'tr-TR';
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+        recognition.continuous = false;
+        recognition.onresult = (event) => {
+          const parts: string[] = [];
+          for (let i = 0; i < event.results.length; i++) {
+            const item = event.results[i]?.[0]?.transcript;
+            if (item) parts.push(item);
+          }
+          browserTranscriptRef.current = parts.join(' ').trim();
+          if (typeof phraseIndex === 'number') {
+            setSpeakingTranscripts((prev) => ({
+              ...prev,
+              [phraseIndex]: browserTranscriptRef.current,
+            }));
+          } else {
+            setRoleplayAnswer(browserTranscriptRef.current);
+          }
+        };
+        recognition.onerror = (event) => {
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            setSpeakingError(
+              'Mikrofon ruxsati berilmadi. Brauzer sozlamasidan mikrofonga ruxsat bering yoki matn sifatida kiriting.'
+            );
+          }
+          setRecordingKey(null);
+          recognitionRef.current = null;
+        };
+        recognition.onend = () => {
+          setRecordingKey(null);
+          recognitionRef.current = null;
+          const finalText = browserTranscriptRef.current.trim();
+          if (!cancelRecordingRef.current && finalText) {
+            if (typeof phraseIndex === 'number') {
+              void handleCheckSpeaking(phraseIndex, finalText);
+            } else {
+              void handleCheckRoleplay(finalText);
+            }
+          }
+        };
+        recognitionRef.current = recognition;
+        setRecordingKey(target);
+        recognition.start();
+      } catch {
+        setRecordingKey(null);
+        setSpeakingError('Mikrofonni ishga tushirib boʻlmadi.');
+      }
+      return;
+    }
+
+    const startedLessonId = lesson.id;
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      const name = err instanceof Error ? err.name : '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        setSpeakingError(
+          'Mikrofon ruxsati berilmadi. Brauzer sozlamasidan mikrofonga ruxsat bering yoki matn sifatida kiriting.'
+        );
+      } else {
+        setSpeakingError('Mikrofon topilmadi yoki uni ishga tushirib boʻlmadi.');
+      }
+      return;
+    }
+
+    if (activeLessonIdRef.current !== startedLessonId) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+
+    cancelRecordingRef.current = false;
+    browserTranscriptRef.current = '';
+    mediaStreamRef.current = stream;
+    audioChunksRef.current = [];
+
+    const preferredMime = pickRecorderMimeType();
+    let recorder: MediaRecorder;
+    try {
+      recorder = preferredMime
+        ? new MediaRecorder(stream, { mimeType: preferredMime })
+        : new MediaRecorder(stream);
+    } catch {
+      try {
+        recorder = new MediaRecorder(stream);
+      } catch {
+        stopMediaStream();
+        setSpeakingError('Ovoz yozish qurilmasini ishga tushirib boʻlmadi.');
+        return;
+      }
+    }
+
+    // Start parallel browser SpeechRecognition (optional, silent if unsupported)
+    const Ctor = getSpeechRecognitionCtor();
+    if (Ctor) {
+      try {
+        const recognition = new Ctor();
+        recognition.lang = 'tr-TR';
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+        recognition.continuous = true;
+        recognition.onresult = (event) => {
+          const parts: string[] = [];
+          for (let i = 0; i < event.results.length; i++) {
+            const item = event.results[i]?.[0]?.transcript;
+            if (item) parts.push(item);
+          }
+          const combined = parts.join(' ').trim();
+          browserTranscriptRef.current = combined;
+          if (combined) {
+            if (typeof phraseIndex === 'number') {
+              setSpeakingTranscripts((prev) => ({ ...prev, [phraseIndex]: combined }));
+            } else {
+              setRoleplayAnswer(combined);
+            }
+          }
+        };
+        recognition.onerror = () => {
+          // Ignore SpeechRecognition errors since MediaRecorder is active
+        };
+        recognition.onend = () => {
+          recognitionRef.current = null;
+          if (recognitionDoneRef.current) {
+            const cb = recognitionDoneRef.current;
+            recognitionDoneRef.current = null;
+            cb();
+          }
+        };
+        recognitionRef.current = recognition;
+        recognition.start();
+      } catch {
+        recognitionRef.current = null;
+      }
+    }
+
+    recorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) {
+        audioChunksRef.current.push(event.data);
+      }
+    };
+
+    recorder.onstop = async () => {
+      clearRecordTimer();
+      stopMediaStream();
+      mediaRecorderRef.current = null;
       setRecordingKey(null);
-      setSpeakingError('Mikrofonni ishga tushirib boʻlmadi.');
+      setRecordSeconds(0);
+
+      if (cancelRecordingRef.current || activeLessonIdRef.current !== startedLessonId) {
+        audioChunksRef.current = [];
+        return;
+      }
+
+      const chunks = audioChunksRef.current;
+      audioChunksRef.current = [];
+      if (chunks.length === 0) {
+        setSpeakingError('Ovoz yozib olinmadi. Qaytadan urinib koʻring.');
+        return;
+      }
+
+      const mimeType = recorder.mimeType || preferredMime || 'audio/webm';
+      const blob = new Blob(chunks, { type: mimeType });
+      if (blob.size < 200) {
+        setSpeakingError('Yozuv juda qisqa. Biroz uzoqroq gapirib koʻring.');
+        return;
+      }
+
+      // Store object URL for immediate local playback comparison
+      const oldUrl = recordedUrlsRef.current[target];
+      if (oldUrl) URL.revokeObjectURL(oldUrl);
+      const nextUrl = URL.createObjectURL(blob);
+      recordedUrlsRef.current = { ...recordedUrlsRef.current, [target]: nextUrl };
+      setRecordedAudioUrls((prev) => ({ ...prev, [target]: nextUrl }));
+
+      // Wait briefly for browser SpeechRecognition to flush its final phrase
+      if (recognitionRef.current) {
+        await new Promise<void>((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (!settled) {
+              settled = true;
+              resolve();
+            }
+          };
+          recognitionDoneRef.current = finish;
+          try {
+            recognitionRef.current?.stop();
+          } catch {
+            finish();
+          }
+          window.setTimeout(finish, 350);
+        });
+      }
+
+      await analyzeRecordedAudio(
+        target,
+        blob,
+        mimeType,
+        phraseIndex,
+        browserTranscriptRef.current.trim(),
+        startedLessonId
+      );
+    };
+
+    mediaRecorderRef.current = recorder;
+    setRecordingKey(target);
+    setRecordSeconds(0);
+    recordTimerRef.current = window.setInterval(() => {
+      setRecordSeconds((prev) => {
+        if (prev + 1 >= 30) {
+          handleStopRecording(false);
+          return 30;
+        }
+        return prev + 1;
+      });
+    }, 1000);
+
+    try {
+      recorder.start(250);
+    } catch {
+      clearRecordTimer();
+      stopMediaStream();
+      mediaRecorderRef.current = null;
+      setRecordingKey(null);
+      setSpeakingError('Ovoz yozishni boshlab boʻlmadi.');
     }
   };
 
   const handleResetSpeaking = () => {
-    handleStopRecording();
+    handleStopRecording(true);
+    stopRecordedPlayback();
+    revokeAllRecordedUrls();
+    setRecordingNotice({});
+    setAnalyzingKey(null);
     setSpeakingTranscripts({});
     setSpeakingResults({});
     setRoleplayAnswer('');
+    setRoleplayResult(null);
+    setCheckingRoleplay(false);
+    setRoleplayError('');
     setSpeakingError('');
   };
 
@@ -587,6 +1256,52 @@ export function LessonView({
       setExerciseError(err instanceof Error ? err.message : 'Javoblarni tekshirib boʻlmadi.');
     } finally {
       setCheckingExercises(false);
+    }
+  };
+
+  const loadGrammarQuiz = async (seed: number) => {
+    if (!lesson) return;
+    setGrammarQuizLoading(true);
+    setGrammarQuizError('');
+    setGrammarQuizAnswers({});
+    setGrammarQuizResult(null);
+    try {
+      const res = await apiRequest<GrammarQuizResponse>(
+        `/api/lessons/${encodeURIComponent(lesson.id)}/grammar-quiz?seed=${seed}`
+      );
+      setGrammarQuizSeed(res.seed);
+      setGrammarQuizQuestions(res.questions);
+    } catch (err) {
+      setGrammarQuizError(
+        err instanceof Error ? err.message : 'Grammatika mashqlarini yuklab boʻlmadi.'
+      );
+    } finally {
+      setGrammarQuizLoading(false);
+    }
+  };
+
+  const handleCheckGrammarQuiz = async () => {
+    if (!lesson || grammarQuizQuestions.length === 0) return;
+    setCheckingGrammarQuiz(true);
+    setGrammarQuizError('');
+    try {
+      const res = await apiRequest<GrammarQuizCheckResult>(
+        `/api/lessons/${encodeURIComponent(lesson.id)}/grammar-quiz/check`,
+        {
+          method: 'POST',
+          body: {
+            questionIds: grammarQuizQuestions.map((q) => q.id),
+            answers: grammarQuizAnswers,
+          },
+        }
+      );
+      setGrammarQuizResult(res);
+    } catch (err) {
+      setGrammarQuizError(
+        err instanceof Error ? err.message : 'Grammatika javoblarini tekshirib boʻlmadi.'
+      );
+    } finally {
+      setCheckingGrammarQuiz(false);
     }
   };
 
@@ -673,7 +1388,7 @@ export function LessonView({
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-16 text-center text-sm text-slate-500">
+      <div className="max-w-5xl mx-auto px-4 py-16 text-center text-sm text-[#7D7067]">
         Dars yuklanmoqda...
       </div>
     );
@@ -682,10 +1397,10 @@ export function LessonView({
   if (error || !lesson) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-16 text-center">
-        <p className="text-sm text-[#C8102E] mb-4">{error || 'Dars topilmadi.'}</p>
+        <p className="text-sm text-[#B85C4F] mb-4">{error || 'Dars topilmadi.'}</p>
         <button
           onClick={onBack}
-          className="px-4 py-2 text-sm font-medium bg-[#0B1F3A] text-white rounded-lg cursor-pointer"
+          className="px-4 py-2 text-sm font-medium bg-[#2C221E] text-white rounded-lg cursor-pointer"
         >
           Darslarga qaytish
         </button>
@@ -694,61 +1409,119 @@ export function LessonView({
   }
 
   const exerciseScore = exerciseResult?.score ?? 0;
+  const viewLesson = displayLesson || lesson;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-in">
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#0B1F3A] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#6B5E56] hover:text-[#2C221E] bg-white/80 border border-[#E8DFD6] rounded-full transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          Darslar roʻyxati
+          {t.lesson.backToCurriculum}
         </button>
         <button
-          onClick={() => onOpenTutorWithLesson(lesson)}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#0B1F3A] bg-white border border-slate-200 rounded-lg hover:border-[#0B1F3A] transition-colors cursor-pointer"
+          onClick={() => onOpenTutorWithLesson(viewLesson)}
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#2C221E] bg-white border border-[#E8DFD6] rounded-full hover:border-[#2C221E] transition-colors cursor-pointer"
         >
-          <MessageSquare className="w-3.5 h-3.5 text-[#C8102E]" />
-          Shu dars boʻyicha AI Ustozdan soʻrash
+          <MessageSquare className="w-3.5 h-3.5 text-[#B85C4F]" />
+          {t.lesson.openTutor}
         </button>
       </div>
 
-      {/* Illustrated Lesson Banner */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden mb-8 grid md:grid-cols-12 items-stretch">
-        <div className="md:col-span-4 aspect-[4/3] md:aspect-auto bg-slate-100">
-          <img
-            src={LEVEL_IMAGES[lesson.levelCode]}
-            alt={lesson.titleUz}
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
+      {/* Multilingual Lesson Adaptation Strip */}
+      {lang !== 'uz' && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2D6CA] bg-[#FBF8F5] px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-2 text-[#4E423B]">
+            {translating ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-[#B85C4F] shrink-0" />
+                <span className="font-medium">{t.lesson.translatingTitle}</span>
+              </>
+            ) : translateError ? (
+              <>
+                <Languages className="w-4 h-4 text-[#944237] shrink-0" />
+                <span className="font-medium text-[#944237]">{translateError}</span>
+              </>
+            ) : (
+              <>
+                <Languages className="w-4 h-4 text-[#727760] shrink-0" />
+                <span className="font-medium">
+                  {t.lesson.translatedBadge}{' '}
+                  <strong className="text-[#2C221E]">
+                    {showOriginalUz ? 'Oʻzbekcha (UZ)' : currentLanguage.nativeName}
+                  </strong>
+                </span>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {translateError && !translating && (
+              <button
+                type="button"
+                onClick={() => setTranslateRetryKey((k) => k + 1)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2C221E] text-white font-semibold hover:bg-[#3D312B] transition-colors cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" />
+                <span>{t.lesson.retryTranslateBtn}</span>
+              </button>
+            )}
+            {translatedLesson && !translating && (
+              <button
+                type="button"
+                onClick={() => setShowOriginalUz((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#DED4C8] text-[#2C221E] font-semibold hover:border-[#2C221E]/50 transition-colors cursor-pointer"
+              >
+                <span>
+                  {showOriginalUz ? t.lesson.showTranslatedBtn : t.lesson.showOriginalBtn}
+                </span>
+              </button>
+            )}
+          </div>
         </div>
-        <div className="md:col-span-8 p-6 sm:p-8 flex flex-col justify-center">
-          <p className="text-xs text-slate-500 mb-2 tabular-nums">
-            {lesson.levelCode}.{lesson.orderInLevel} · {lesson.globalOrder}-dars / 50 · {lesson.categoryUz} · {lesson.durationMinutes} daqiqa
-          </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B1F3A] mb-1">
-            {lesson.titleTr}
-          </h1>
-          <p className="text-base font-medium text-[#9E7311] mb-3">{lesson.titleUz}</p>
-          <p className="text-sm text-slate-600 leading-relaxed">{lesson.summaryUz}</p>
+      )}
+
+      {/* Illustrated Lesson Banner */}
+      <div className="clay-frame rounded-[30px] overflow-hidden mb-8">
+        <div className="bg-white rounded-[22px] overflow-hidden grid md:grid-cols-12 items-stretch">
+          <div className="md:col-span-4 aspect-[4/3] md:aspect-auto p-3 sm:p-4 bg-[#FBF8F5] flex">
+            <div className="w-full h-full rounded-[18px] overflow-hidden bg-[#F4EEE7] shadow-sm">
+              <img
+                src={LEVEL_IMAGES[lesson.levelCode]}
+                alt={viewLesson.titleUz}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+          <div className="md:col-span-8 p-6 sm:p-8 flex flex-col justify-center">
+            <p className="text-xs font-medium text-[#7D7067] mb-2 tabular-nums">
+              {lesson.levelCode}.{lesson.orderInLevel} · {lesson.globalOrder} / 50 · {viewLesson.categoryUz} · {lesson.durationMinutes} {t.lesson.minutesShort}
+            </p>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#2C221E] mb-1">
+              {lesson.titleTr}
+            </h1>
+            <p className="text-base font-medium text-[#727760] mb-3">{viewLesson.titleUz}</p>
+            <p className="text-sm text-[#6B5E56] leading-relaxed">{viewLesson.summaryUz}</p>
+          </div>
         </div>
       </div>
 
       {/* Interactive Tabs */}
-      <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-200/70 rounded-lg mb-8 w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#ECE4DC]/70 rounded-full mb-8 w-fit">
         {(
           [
-            { id: 'grammar', label: 'Grammatika', icon: BookOpen },
-            { id: 'vocab', label: `Lugʻat (${lesson.vocabulary.length})`, icon: Volume2 },
-            { id: 'dialogue', label: `Dinleme (${lesson.dialogue.length})`, icon: Headphones },
+            { id: 'grammar', label: t.lesson.tabGrammar, icon: BookOpen },
+            { id: 'vocab', label: `${t.lesson.tabVocab} (${lesson.vocabulary.length})`, icon: Volume2 },
+            { id: 'dialogue', label: `${t.lesson.tabDialogue} (${lesson.dialogue.length})`, icon: Headphones },
             ...(lesson.reading
               ? [
                   {
                     id: 'reading' as const,
-                    label: `Okuma (${lesson.reading.questions.length})`,
+                    label: `${t.lesson.tabReading} (${lesson.reading.questions.length})`,
                     icon: FileText,
                   },
                 ]
@@ -757,7 +1530,7 @@ export function LessonView({
               ? [
                   {
                     id: 'writing' as const,
-                    label: 'Yazma',
+                    label: t.lesson.tabWriting,
                     icon: PenLine,
                   },
                 ]
@@ -766,21 +1539,30 @@ export function LessonView({
               ? [
                   {
                     id: 'speaking' as const,
-                    label: `Konuşma (${lesson.speaking.phrases.length})`,
+                    label: `${t.lesson.tabSpeaking} (${lesson.speaking.phrases.length})`,
                     icon: Mic,
                   },
                 ]
               : []),
-            { id: 'exercises', label: `Mashqlar (${lesson.exercises.length})`, icon: CheckCircle2 },
+            {
+              id: 'exercises',
+              label: `${t.lesson.tabExercises} (${(grammarQuizQuestions.length || 24) + (vocabQuizQuestions.length || Math.min(24, lesson.vocabulary.length))})`,
+              icon: CheckCircle2,
+            },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
           return (
             <button
               key={item.id}
-              onClick={() => setTab(item.id)}
+              onClick={() => {
+                setTab(item.id);
+                if (item.id === 'exercises' && grammarQuizQuestions.length === 0 && !grammarQuizLoading) {
+                  void loadGrammarQuiz(grammarQuizSeed);
+                }
+              }}
               className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                tab === item.id ? 'bg-white text-[#0B1F3A] shadow-sm' : 'text-slate-600 hover:text-[#0B1F3A]'
+                tab === item.id ? 'bg-white text-[#2C221E] shadow-sm' : 'text-[#6B5E56] hover:text-[#2C221E]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -791,14 +1573,14 @@ export function LessonView({
       </div>
 
       {/* Tab Content */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 mb-8">
+      <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 sm:p-8 mb-8">
         {audioError && (
-          <div className="mb-6 flex items-start justify-between gap-3 px-4 py-3 bg-[#C8102E]/5 border border-[#C8102E]/25 rounded-lg text-sm text-[#8F0A20]">
+          <div className="mb-6 flex items-start justify-between gap-3 px-4 py-3 bg-[#B85C4F]/5 border border-[#B85C4F]/25 rounded-lg text-sm text-[#8F0A20]">
             <span>{audioError}</span>
             <button
               onClick={() => setAudioError('')}
               aria-label="Xabarni yopish"
-              className="text-xs font-semibold text-[#C8102E] hover:underline shrink-0 cursor-pointer"
+              className="text-xs font-semibold text-[#B85C4F] hover:underline shrink-0 cursor-pointer"
             >
               Yopish
             </button>
@@ -807,29 +1589,62 @@ export function LessonView({
         {tab === 'grammar' && (
           <div className="space-y-6">
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#0B1F3A] mb-4">
-                {lesson.grammarTitleUz}
-              </h2>
-              <GrammarExplanationView content={lesson.grammarExplanationUz} />
+              <LessonVisualHero
+                lesson={viewLesson}
+                stepCount={splitExplanationSections(viewLesson.grammarExplanationUz).length}
+              />
+              <GrammarExplanationView
+                content={viewLesson.grammarExplanationUz}
+                lessonId={`${lesson.id}-${lang}-${showOriginalUz ? 'orig' : 'tr'}`}
+                renderSectionVisual={(title, idx) => {
+                  const sourceTitle = originalSections[idx]?.title || title;
+                  const low = sourceTitle.toLocaleLowerCase('tr-TR');
+                  if (lesson.id === 'a1-01' && (low.includes('yumuşak g') || low.includes('ğ'))) {
+                    return (
+                      <YumusakGVisualLab
+                        speakingKey={speakingKey}
+                        onSpeak={(key, text) => handleSpeak(key, text, 'word')}
+                      />
+                    );
+                  }
+                  if (lesson.id === 'a1-01' && (low.includes('farq qiluvchi') || low.includes('9 ta harf'))) {
+                    return (
+                      <SpecialLettersStrip
+                        speakingKey={speakingKey}
+                        onSpeak={(key, text) => handleSpeak(key, text, 'word')}
+                      />
+                    );
+                  }
+                  if (lesson.id === 'a1-02' && (low.includes('unlilar uyg') || low.includes('büyük ünlü'))) {
+                    return (
+                      <VowelHarmonyVisualCard
+                        speakingKey={speakingKey}
+                        onSpeak={(key, text) => handleSpeak(key, text, 'word')}
+                      />
+                    );
+                  }
+                  return null;
+                }}
+              />
             </div>
-            <div className="pt-6 border-t border-slate-100 space-y-4">
-              <h3 className="text-sm font-semibold text-[#0B1F3A]">Turkcha misollar va tarjimalar</h3>
-              {lesson.grammarExamples.map((ex, i) => (
+            <div className="pt-6 border-t border-[#F1EAE2] space-y-4">
+              <h3 className="text-sm font-semibold text-[#2C221E]">{t.lesson.examplesTitle}</h3>
+              {viewLesson.grammarExamples.map((ex, i) => (
                 <div
                   key={i}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#F8FAFC] border border-slate-200/80 rounded-lg"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#FBF8F5] border border-[#E8DFD6]/80 rounded-lg"
                 >
                   <div>
-                    <p className="text-base font-semibold text-[#0B1F3A]">{ex.tr}</p>
-                    <p className="text-sm text-slate-600 mt-0.5">{ex.uz}</p>
-                    {ex.noteUz && <p className="text-xs text-[#9E7311] mt-1">{ex.noteUz}</p>}
+                    <p className="text-base font-semibold text-[#2C221E]">{ex.tr}</p>
+                    <p className="text-sm text-[#6B5E56] mt-0.5">{ex.uz}</p>
+                    {ex.noteUz && <p className="text-xs text-[#727760] mt-1">{ex.noteUz}</p>}
                   </div>
                   <button
                     onClick={() => handleSpeak(`g-${i}`, ex.tr, 'sentence')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0B1F3A] bg-white border border-slate-200 rounded-lg hover:border-[#0B1F3A] shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#2C221E] bg-white border border-[#E8DFD6] rounded-lg hover:border-[#2C221E] shrink-0 cursor-pointer"
                   >
-                    <Volume2 className="w-3.5 h-3.5 text-[#C8102E]" />
-                    {speakingKey === `g-${i}` ? 'Oʻqilmoqda...' : 'Tinglash'}
+                    <Volume2 className="w-3.5 h-3.5 text-[#B85C4F]" />
+                    {speakingKey === `g-${i}` ? t.lesson.speaking : t.lesson.listen}
                   </button>
                 </div>
               ))}
@@ -838,11 +1653,11 @@ export function LessonView({
         )}
 
         {tab === 'vocab' && (() => {
-          const totalCount = lesson.vocabulary.length;
-          const masteredCount = lesson.vocabulary.filter((v) => localMastered.includes(v.id)).length;
+          const totalCount = viewLesson.vocabulary.length;
+          const masteredCount = viewLesson.vocabulary.filter((v) => localMastered.includes(v.id)).length;
           const progressPct = totalCount > 0 ? Math.round((masteredCount / totalCount) * 100) : 0;
           const q = vocabSearch.trim().toLocaleLowerCase('tr-TR');
-          const filteredVocab = lesson.vocabulary.filter((v) => {
+          const filteredVocab = viewLesson.vocabulary.filter((v) => {
             const isMastered = localMastered.includes(v.id);
             if (vocabFilter === 'mastered' && !isMastered) return false;
             if (vocabFilter === 'learning' && isMastered) return false;
@@ -860,17 +1675,17 @@ export function LessonView({
             <div className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-2xl font-semibold text-[#0B1F3A]">
+                  <h2 className="font-display text-2xl font-semibold text-[#2C221E]">
                     Darsning asosiy soʻz boyligi
                   </h2>
-                  <p className="text-sm text-slate-600 mt-1 tabular-nums">
+                  <p className="text-sm text-[#6B5E56] mt-1 tabular-nums">
                     {totalCount} ta mavzuga oid soʻz · {masteredCount} tasi oʻzlashtirilgan ({progressPct}%)
                   </p>
                 </div>
                 <div className="w-full sm:w-52">
-                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-2 bg-[#F4EEE7] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#9E7311] transition-all duration-300"
+                      className="h-full bg-[#727760] transition-all duration-300"
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
@@ -879,16 +1694,16 @@ export function LessonView({
 
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#9A8D84] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={vocabSearch}
                     onChange={(e) => setVocabSearch(e.target.value)}
                     placeholder="Soʻz, tarjima yoki misol boʻyicha qidirish..."
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg bg-white text-[#0B1F3A] focus:outline-none focus:border-[#0B1F3A]"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-[#E8DFD6] rounded-lg bg-white text-[#2C221E] focus:outline-none focus:border-[#2C221E]"
                   />
                 </div>
-                <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg shrink-0">
+                <div className="flex items-center gap-1 p-1 bg-[#F4EEE7] rounded-lg shrink-0">
                   {(
                     [
                       { id: 'all', label: `Barchasi (${totalCount})` },
@@ -901,8 +1716,8 @@ export function LessonView({
                       onClick={() => setVocabFilter(f.id)}
                       className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors cursor-pointer ${
                         vocabFilter === f.id
-                          ? 'bg-white text-[#0B1F3A] shadow-sm'
-                          : 'text-slate-600 hover:text-[#0B1F3A]'
+                          ? 'bg-white text-[#2C221E] shadow-sm'
+                          : 'text-[#6B5E56] hover:text-[#2C221E]'
                       }`}
                     >
                       {f.label}
@@ -912,7 +1727,7 @@ export function LessonView({
               </div>
 
               {filteredVocab.length === 0 ? (
-                <div className="py-10 text-center text-sm text-slate-500 border border-dashed border-slate-200 rounded-lg">
+                <div className="py-10 text-center text-sm text-[#7D7067] border border-dashed border-[#E8DFD6] rounded-lg">
                   Qidiruv yoki filtrga mos soʻz topilmadi.
                 </div>
               ) : (
@@ -922,41 +1737,39 @@ export function LessonView({
                     return (
                       <div
                         key={v.id}
-                        className={`p-4 border rounded-lg transition-colors flex flex-col justify-between ${
-                          mastered ? 'border-[#9E7311]/50 bg-[#F7F1E1]/40' : 'border-slate-200 bg-white'
+                        className={`p-4 rounded-2xl flex flex-col justify-between ${
+                          mastered ? 'vocab-card-mastered' : 'vocab-card'
                         }`}
                       >
                         <div>
-                          <div className="flex items-start justify-between gap-2 mb-1.5">
+                          <div className="flex items-start justify-between gap-2 mb-2">
                             <div className="min-w-0">
-                              <p className="text-[11px] font-medium text-slate-400 tabular-nums mb-0.5">
+                              <p className="text-[11px] font-semibold theme-accent-icon tabular-nums mb-0.5">
                                 #{idx + 1}
                               </p>
-                              <p className="font-display text-base font-semibold text-[#0B1F3A] leading-snug">
+                              <p className="font-display text-lg font-semibold text-[#2C221E] leading-snug">
                                 {v.wordTr}
                               </p>
-                              <p className="text-[11px] text-slate-500">[{v.pronunciationUz}]</p>
+                              <p className="text-[11px] text-[#7D7067]">[{v.pronunciationUz}]</p>
                             </div>
                             <button
                               onClick={() => handleSpeak(`v-${v.id}`, v.wordTr, 'word')}
                               aria-label="Talaffuzni tinglash"
-                              className="p-2 text-[#C8102E] hover:bg-[#C8102E]/10 rounded-lg transition-colors shrink-0 cursor-pointer"
+                              className="vocab-speaker-btn p-2 rounded-full shrink-0 cursor-pointer"
                             >
                               <Volume2 className="w-4 h-4" />
                             </button>
                           </div>
-                          <p className="text-sm font-medium text-slate-800 mb-2.5">{v.meaningUz}</p>
-                          <div className="text-xs text-slate-600 bg-slate-50 rounded-md p-2.5 mb-3">
-                            <p className="font-medium text-[#0B1F3A]">{v.exampleTr}</p>
+                          <p className="text-sm font-semibold text-[#2C221E] mb-3">{v.meaningUz}</p>
+                          <div className="vocab-example text-xs text-[#6B5E56] rounded-xl p-3 mb-3.5">
+                            <p className="font-semibold text-[#2C221E]">{v.exampleTr}</p>
                             <p className="mt-0.5">{v.exampleUz}</p>
                           </div>
                         </div>
                         <button
                           onClick={() => handleToggleVocab(v.id)}
-                          className={`w-full py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-                            mastered
-                              ? 'bg-[#9E7311] text-white'
-                              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          className={`w-full py-2 text-xs font-semibold rounded-full cursor-pointer ${
+                            mastered ? 'vocab-action-btn-mastered' : 'vocab-action-btn'
                           }`}
                         >
                           {mastered ? 'Oʻzlashtirilgan' : 'Yodladim deb belgilash'}
@@ -991,23 +1804,23 @@ export function LessonView({
               <div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                   <div>
-                    <h2 className="font-display text-2xl font-semibold text-[#0B1F3A]">
+                    <h2 className="font-display text-2xl font-semibold text-[#2C221E]">
                       Dinleme mashqi ({listeningItems.length} ta savol)
                     </h2>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-[#7D7067] mt-1">
                       Bitta audioni tinglang — savollar audio matn ketma-ketligiga mos ravishda tuzilgan.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                    <div className="inline-flex items-center p-0.5 bg-[#F4EEE7] rounded-lg border border-[#E8DFD6]">
                       {([0.85, 1.0] as const).map((spd) => (
                         <button
                           key={spd}
                           onClick={() => setPlaybackSpeed(spd)}
                           className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer tabular-nums ${
                             playbackSpeed === spd
-                              ? 'bg-white text-[#0B1F3A] shadow-sm'
-                              : 'text-slate-600 hover:text-[#0B1F3A]'
+                              ? 'bg-white text-[#2C221E] shadow-sm'
+                              : 'text-[#6B5E56] hover:text-[#2C221E]'
                           }`}
                         >
                           {spd === 0.85 ? '0.85x Sekin' : '1.0x Oddiy'}
@@ -1016,7 +1829,7 @@ export function LessonView({
                     </div>
                     <button
                       onClick={() => setShowListeningTranscript((p) => !p)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] border border-slate-300 rounded-lg hover:border-[#0B1F3A] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#2C221E] border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] transition-colors cursor-pointer"
                     >
                       {showListeningTranscript ? (
                         <>
@@ -1034,16 +1847,16 @@ export function LessonView({
                 </div>
 
                 {/* Single Audio Player Card */}
-                <div className="p-4 sm:p-5 bg-[#F8FAFC] border border-slate-200 rounded-xl mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div className="p-4 sm:p-5 bg-[#FBF8F5] border border-[#E8DFD6] rounded-xl mb-6 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-[#C8102E]/10 text-[#C8102E] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-[#B85C4F]/10 text-[#B85C4F] flex items-center justify-center shrink-0">
                       <Headphones className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#0B1F3A]">
+                      <p className="text-sm font-semibold text-[#2C221E]">
                         Asosiy Dinleme audiosi — {lesson.titleUz}
                       </p>
-                      <p className="text-xs text-slate-500 tabular-nums">
+                      <p className="text-xs text-[#7D7067] tabular-nums">
                         {speakingKey === 'listen'
                           ? 'Ijro etilmoqda... savollarga ketma-ket javob bering'
                           : `${listeningItems.length} ta ketma-ket savol uchun yagona audio`}
@@ -1058,8 +1871,8 @@ export function LessonView({
                     }
                     className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white rounded-lg transition-colors shrink-0 cursor-pointer ${
                       speakingKey === 'listen'
-                        ? 'bg-[#0B1F3A] hover:bg-[#132D52]'
-                        : 'bg-[#C8102E] hover:bg-[#A00C24]'
+                        ? 'bg-[#2C221E] hover:bg-[#3D312B]'
+                        : 'bg-[#B85C4F] hover:bg-[#944237]'
                     }`}
                   >
                     {speakingKey === 'listen' ? (
@@ -1077,12 +1890,12 @@ export function LessonView({
                 </div>
 
                 {showListeningTranscript && (
-                  <div className="p-4 bg-[#F8FAFC] border border-slate-200 rounded-lg mb-6 text-sm space-y-2">
-                    <p className="font-medium text-[#0B1F3A] leading-relaxed">
+                  <div className="p-4 bg-[#FBF8F5] border border-[#E8DFD6] rounded-lg mb-6 text-sm space-y-2">
+                    <p className="font-medium text-[#2C221E] leading-relaxed">
                       “{lesson.listeningScriptTr}”
                     </p>
-                    <p className="text-slate-500 leading-relaxed">
-                      {lesson.listeningTranslationUz}
+                    <p className="text-[#7D7067] leading-relaxed">
+                      {viewLesson.listeningTranslationUz}
                     </p>
                   </div>
                 )}
@@ -1095,10 +1908,10 @@ export function LessonView({
                     return (
                       <div
                         key={qIdx}
-                        className="p-4 sm:p-5 border border-slate-200 rounded-xl bg-white space-y-3"
+                        className="p-4 sm:p-5 border border-[#E8DFD6] rounded-xl bg-white space-y-3"
                       >
-                        <p className="text-sm font-semibold text-[#0B1F3A]">
-                          <span className="text-[#C8102E] tabular-nums mr-1.5">
+                        <p className="text-sm font-semibold text-[#2C221E]">
+                          <span className="text-[#B85C4F] tabular-nums mr-1.5">
                             {qIdx + 1}-savol.
                           </span>
                           {q.promptUz}
@@ -1107,16 +1920,16 @@ export function LessonView({
                           {q.options.map((opt, oIdx) => {
                             const isChosen = chosen === oIdx;
                             const isCorrect = result ? oIdx === result.correctIndex : false;
-                            let style = 'border-slate-200 hover:border-[#0B1F3A] text-slate-700';
+                            let style = 'border-[#E8DFD6] hover:border-[#2C221E] text-[#4E423B]';
                             if (result !== null) {
                               if (isCorrect) {
                                 style =
                                   'border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold';
                               } else if (isChosen) {
-                                style = 'border-[#C8102E] bg-[#C8102E]/5 text-[#A00C24]';
+                                style = 'border-[#B85C4F] bg-[#B85C4F]/5 text-[#944237]';
                               }
                             } else if (isChosen) {
-                              style = 'border-[#0B1F3A] bg-slate-50 text-[#0B1F3A]';
+                              style = 'border-[#2C221E] bg-[#FBF8F5] text-[#2C221E]';
                             }
                             return (
                               <button
@@ -1132,7 +1945,7 @@ export function LessonView({
                         {result && (
                           <p
                             className={`text-xs font-semibold ${
-                              result.isCorrect ? 'text-emerald-700' : 'text-[#A00C24]'
+                              result.isCorrect ? 'text-emerald-700' : 'text-[#944237]'
                             }`}
                           >
                             {result.isCorrect
@@ -1147,13 +1960,13 @@ export function LessonView({
 
                 {/* Listening Summary Bar */}
                 {answeredCount > 0 && (
-                  <div className="mt-5 p-4 bg-[#F8FAFC] border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm font-semibold text-[#0B1F3A] tabular-nums">
+                  <div className="mt-5 p-4 bg-[#FBF8F5] border border-[#E8DFD6] rounded-xl flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm font-semibold text-[#2C221E] tabular-nums">
                       Dinleme natijasi: {correctListenCount} / {listeningItems.length} toʻgʻri ({listenPct}%)
                     </p>
                     <button
                       onClick={handleResetListening}
-                      className="text-xs font-semibold text-[#0B1F3A] border border-slate-300 px-3 py-1.5 rounded-lg hover:border-[#0B1F3A] cursor-pointer"
+                      className="text-xs font-semibold text-[#2C221E] border border-[#D9CFC5] px-3 py-1.5 rounded-lg hover:border-[#2C221E] cursor-pointer"
                     >
                       Qayta boshlash
                     </button>
@@ -1162,13 +1975,13 @@ export function LessonView({
               </div>
 
               {/* Dialogue Reference Section */}
-              <div className="pt-8 border-t border-slate-200">
+              <div className="pt-8 border-t border-[#E8DFD6]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                   <div>
-                    <h3 className="font-display text-xl font-semibold text-[#0B1F3A]">
+                    <h3 className="font-display text-xl font-semibold text-[#2C221E]">
                       Mavzuga oid muloqot (Dialog — {lesson.dialogue.length} qism)
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-[#7D7067] mt-1">
                       Erkak va ayol ovozlarida tabiiy turkcha suhbatni tinglab takrorlang.
                     </p>
                   </div>
@@ -1177,8 +1990,8 @@ export function LessonView({
                       onClick={handlePlayFullDialogue}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                         playingFullDialogue
-                          ? 'bg-[#0B1F3A] text-white hover:bg-[#132D52]'
-                          : 'bg-[#0B1F3A] text-white hover:bg-[#132D52]'
+                          ? 'bg-[#2C221E] text-white hover:bg-[#3D312B]'
+                          : 'bg-[#2C221E] text-white hover:bg-[#3D312B]'
                       }`}
                     >
                       {playingFullDialogue ? (
@@ -1195,33 +2008,33 @@ export function LessonView({
                     </button>
                     <button
                       onClick={() => setShowUzbekDialogue((p) => !p)}
-                      className="text-xs font-semibold text-[#0B1F3A] border border-slate-300 px-3 py-1.5 rounded-lg hover:border-[#0B1F3A] cursor-pointer"
+                      className="text-xs font-semibold text-[#2C221E] border border-[#D9CFC5] px-3 py-1.5 rounded-lg hover:border-[#2C221E] cursor-pointer"
                     >
                       {showUzbekDialogue ? 'Tarjimani yashirish' : 'Tarjimani koʻrsatish'}
                     </button>
                   </div>
                 </div>
                 <div className="space-y-3">
-                  {lesson.dialogue.map((line, i) => {
+                  {viewLesson.dialogue.map((line, i) => {
                     const isActive = speakingKey === `d-${i}`;
                     return (
                       <div
                         key={i}
                         className={`p-4 border rounded-lg flex items-start justify-between gap-4 transition-colors ${
                           isActive
-                            ? 'border-[#C8102E] bg-[#C8102E]/5'
-                            : 'border-slate-200 bg-white'
+                            ? 'border-[#B85C4F] bg-[#B85C4F]/5'
+                            : 'border-[#E8DFD6] bg-white'
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#C8102E] mb-1 tabular-nums">
+                          <p className="text-xs font-semibold text-[#B85C4F] mb-1 tabular-nums">
                             {i + 1}. {line.speaker}
                           </p>
-                          <p className="text-sm sm:text-base font-medium text-[#0B1F3A]">
+                          <p className="text-sm sm:text-base font-medium text-[#2C221E]">
                             {line.textTr}
                           </p>
                           {showUzbekDialogue && (
-                            <p className="text-sm text-slate-500 mt-1">{line.textUz}</p>
+                            <p className="text-sm text-[#7D7067] mt-1">{line.textUz}</p>
                           )}
                         </div>
                         <button
@@ -1238,8 +2051,8 @@ export function LessonView({
                           aria-label={isActive ? 'Toʻxtatish' : 'Tinglash'}
                           className={`p-2 rounded-lg shrink-0 cursor-pointer transition-colors ${
                             isActive
-                              ? 'bg-[#C8102E] text-white'
-                              : 'text-slate-500 hover:text-[#C8102E] hover:bg-slate-50'
+                              ? 'bg-[#B85C4F] text-white'
+                              : 'text-[#7D7067] hover:text-[#B85C4F] hover:bg-[#FBF8F5]'
                           }`}
                         >
                           {isActive ? (
@@ -1269,23 +2082,23 @@ export function LessonView({
               {/* Header & Controls */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-2xl font-semibold text-[#0B1F3A]">
+                  <h2 className="font-display text-2xl font-semibold text-[#2C221E]">
                     Okuma mashqi ({totalQ} ta savol)
                   </h2>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-[#7D7067] mt-1">
                     Matnni diqqat bilan oʻqing va quyidagi savollarga ketma-ket javob bering.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                  <div className="inline-flex items-center p-0.5 bg-[#F4EEE7] rounded-lg border border-[#E8DFD6]">
                     {([0.85, 1.0] as const).map((spd) => (
                       <button
                         key={spd}
                         onClick={() => setPlaybackSpeed(spd)}
                         className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer tabular-nums ${
                           playbackSpeed === spd
-                            ? 'bg-white text-[#0B1F3A] shadow-sm'
-                            : 'text-slate-600 hover:text-[#0B1F3A]'
+                            ? 'bg-white text-[#2C221E] shadow-sm'
+                            : 'text-[#6B5E56] hover:text-[#2C221E]'
                         }`}
                       >
                         {spd === 0.85 ? '0.85x Sekin' : '1.0x Oddiy'}
@@ -1294,7 +2107,7 @@ export function LessonView({
                   </div>
                   <button
                     onClick={() => setShowReadingTranslation((p) => !p)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] border border-slate-300 rounded-lg hover:border-[#0B1F3A] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#2C221E] border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] transition-colors cursor-pointer"
                   >
                     {showReadingTranslation ? (
                       <>
@@ -1312,16 +2125,16 @@ export function LessonView({
               </div>
 
               {/* Editorial Reading Card */}
-              <article className="bg-[#F8FAFC] border border-slate-200 rounded-xl p-5 sm:p-7 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-slate-200/80">
+              <article className="reading-passage-card rounded-2xl p-5 sm:p-7 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[#D9CFC5]/60">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#9E7311] mb-1 tabular-nums">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#727760] mb-1 tabular-nums">
                       {lesson.levelCode} · Okuma
                     </p>
-                    <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#0B1F3A]">
+                    <h3 className="font-display text-xl sm:text-2xl font-semibold reading-passage-title">
                       {reading.titleTr}
                     </h3>
-                    <p className="text-sm text-slate-600 mt-0.5">{reading.titleUz}</p>
+                    <p className="text-sm text-[#6B5E56] mt-0.5">{reading.titleUz}</p>
                   </div>
                   <button
                     onClick={() =>
@@ -1331,8 +2144,8 @@ export function LessonView({
                     }
                     className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white rounded-lg transition-colors shrink-0 cursor-pointer ${
                       speakingKey === 'reading'
-                        ? 'bg-[#0B1F3A] hover:bg-[#132D52]'
-                        : 'bg-[#C8102E] hover:bg-[#A00C24]'
+                        ? 'bg-[#2C221E] hover:bg-[#3D312B]'
+                        : 'bg-[#B85C4F] hover:bg-[#944237]'
                     }`}
                   >
                     {speakingKey === 'reading' ? (
@@ -1349,16 +2162,16 @@ export function LessonView({
                   </button>
                 </div>
 
-                <p className="text-base sm:text-[17px] leading-[1.8] text-[#0B1F3A] font-medium">
+                <p className="text-base sm:text-[17px] leading-[1.85] reading-passage-body font-medium">
                   {reading.textTr}
                 </p>
 
                 {showReadingTranslation && (
-                  <div className="pt-4 border-t border-slate-200/80">
-                    <p className="text-xs font-semibold text-slate-500 mb-1.5">
+                  <div className="pt-4 border-t border-[#E8DFD6]/80">
+                    <p className="text-xs font-semibold text-[#7D7067] mb-1.5">
                       Oʻzbekcha tarjimasi
                     </p>
-                    <p className="text-sm sm:text-base leading-relaxed text-slate-600">
+                    <p className="text-sm sm:text-base leading-relaxed text-[#6B5E56]">
                       {reading.translationUz}
                     </p>
                   </div>
@@ -1366,18 +2179,18 @@ export function LessonView({
 
                 {/* Key Words Glossary Strip */}
                 {reading.keyWords.length > 0 && (
-                  <div className="pt-4 border-t border-slate-200/80">
-                    <p className="text-xs font-semibold text-[#0B1F3A] mb-2.5">
+                  <div className="pt-4 border-t border-[#E8DFD6]/80">
+                    <p className="text-xs font-semibold text-[#2C221E] mb-2.5">
                       Tayanch soʻzlar
                     </p>
                     <div className="grid sm:grid-cols-3 gap-2.5">
                       {reading.keyWords.map((kw, idx) => (
                         <div
                           key={idx}
-                          className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                          className="px-3 py-2 bg-white border border-[#E8DFD6] rounded-lg text-xs"
                         >
-                          <p className="font-semibold text-[#0B1F3A]">{kw.tr}</p>
-                          <p className="text-slate-500 mt-0.5">{kw.uz}</p>
+                          <p className="font-semibold text-[#2C221E]">{kw.tr}</p>
+                          <p className="text-[#7D7067] mt-0.5">{kw.uz}</p>
                         </div>
                       ))}
                     </div>
@@ -1393,10 +2206,10 @@ export function LessonView({
                   return (
                     <div
                       key={qIdx}
-                      className="p-4 sm:p-5 border border-slate-200 rounded-xl bg-white space-y-3"
+                      className="p-4 sm:p-5 border border-[#E8DFD6] rounded-xl bg-white space-y-3"
                     >
-                      <p className="text-sm font-semibold text-[#0B1F3A]">
-                        <span className="text-[#C8102E] tabular-nums mr-1.5">
+                      <p className="text-sm font-semibold text-[#2C221E]">
+                        <span className="text-[#B85C4F] tabular-nums mr-1.5">
                           {qIdx + 1}-savol.
                         </span>
                         {q.promptUz}
@@ -1405,16 +2218,16 @@ export function LessonView({
                         {q.options.map((opt, oIdx) => {
                           const isChosen = chosen === oIdx;
                           const isCorrect = result ? oIdx === result.correctIndex : false;
-                          let style = 'border-slate-200 hover:border-[#0B1F3A] text-slate-700';
+                          let style = 'border-[#E8DFD6] hover:border-[#2C221E] text-[#4E423B]';
                           if (result !== null) {
                             if (isCorrect) {
                               style =
                                 'border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold';
                             } else if (isChosen) {
-                              style = 'border-[#C8102E] bg-[#C8102E]/5 text-[#A00C24]';
+                              style = 'border-[#B85C4F] bg-[#B85C4F]/5 text-[#944237]';
                             }
                           } else if (isChosen) {
-                            style = 'border-[#0B1F3A] bg-slate-50 text-[#0B1F3A]';
+                            style = 'border-[#2C221E] bg-[#FBF8F5] text-[#2C221E]';
                           }
                           return (
                             <button
@@ -1430,7 +2243,7 @@ export function LessonView({
                       {result && (
                         <p
                           className={`text-xs font-semibold ${
-                            result.isCorrect ? 'text-emerald-700' : 'text-[#A00C24]'
+                            result.isCorrect ? 'text-emerald-700' : 'text-[#944237]'
                           }`}
                         >
                           {result.isCorrect
@@ -1445,13 +2258,13 @@ export function LessonView({
 
               {/* Okuma Summary Bar */}
               {answeredCount > 0 && (
-                <div className="p-4 bg-[#F8FAFC] border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-[#0B1F3A] tabular-nums">
+                <div className="p-4 bg-[#FBF8F5] border border-[#E8DFD6] rounded-xl flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-[#2C221E] tabular-nums">
                     Okuma natijasi: {correctCount} / {totalQ} toʻgʻri ({scorePct}%)
                   </p>
                   <button
                     onClick={handleResetReading}
-                    className="text-xs font-semibold text-[#0B1F3A] border border-slate-300 px-3 py-1.5 rounded-lg hover:border-[#0B1F3A] cursor-pointer"
+                    className="text-xs font-semibold text-[#2C221E] border border-[#D9CFC5] px-3 py-1.5 rounded-lg hover:border-[#2C221E] cursor-pointer"
                   >
                     Qayta boshlash
                   </button>
@@ -1474,27 +2287,27 @@ export function LessonView({
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#9E7311] mb-1 tabular-nums">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#727760] mb-1 tabular-nums">
                     {lesson.levelCode} · Yazma
                   </p>
-                  <h2 className="font-display text-2xl font-semibold text-[#0B1F3A]">
+                  <h2 className="font-display text-2xl font-semibold text-[#2C221E]">
                     {writing.titleUz}
                   </h2>
-                  <p className="text-sm text-slate-600 mt-1.5 leading-relaxed max-w-3xl">
+                  <p className="text-sm text-[#6B5E56] mt-1.5 leading-relaxed max-w-3xl">
                     {writing.scenarioUz}
                   </p>
                 </div>
                 <div className="w-full sm:w-48 shrink-0">
-                  <div className="flex items-center justify-between text-xs text-slate-600 mb-1 tabular-nums">
+                  <div className="flex items-center justify-between text-xs text-[#6B5E56] mb-1 tabular-nums">
                     <span>Soʻz soni</span>
-                    <span className="font-semibold text-[#0B1F3A]">
+                    <span className="font-semibold text-[#2C221E]">
                       {draftWords} / {writing.minWords} ({writing.recommendedWords})
                     </span>
                   </div>
-                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-2 bg-[#F4EEE7] rounded-full overflow-hidden">
                     <div
                       className={`h-full transition-all duration-300 ${
-                        draftWords >= writing.minWords ? 'bg-emerald-600' : 'bg-[#9E7311]'
+                        draftWords >= writing.minWords ? 'bg-emerald-600' : 'bg-[#727760]'
                       }`}
                       style={{ width: `${wordPct}%` }}
                     />
@@ -1504,8 +2317,8 @@ export function LessonView({
 
               {/* Key Phrases + Checklist */}
               <div className="grid md:grid-cols-12 gap-4">
-                <div className="md:col-span-7 p-4 bg-[#F8FAFC] border border-slate-200 rounded-xl space-y-2.5">
-                  <p className="text-xs font-semibold text-[#0B1F3A]">
+                <div className="md:col-span-7 p-4 bg-[#FBF8F5] border border-[#E8DFD6] rounded-xl space-y-2.5">
+                  <p className="text-xs font-semibold text-[#2C221E]">
                     Tavsiya etilgan iboralar (bosib matnga qoʻshing)
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -1519,24 +2332,24 @@ export function LessonView({
                           className={`text-left px-3 py-1.5 rounded-lg border text-xs transition-colors cursor-pointer ${
                             isUsed
                               ? 'border-emerald-600 bg-emerald-50 text-emerald-900'
-                              : 'border-slate-200 bg-white text-[#0B1F3A] hover:border-[#0B1F3A]'
+                              : 'border-[#E8DFD6] bg-white text-[#2C221E] hover:border-[#2C221E]'
                           }`}
                         >
                           <span className="font-semibold">{kp.tr}</span>
-                          <span className="text-slate-500 ml-1.5">— {kp.uz}</span>
+                          <span className="text-[#7D7067] ml-1.5">— {kp.uz}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
-                <div className="md:col-span-5 p-4 bg-[#F8FAFC] border border-slate-200 rounded-xl space-y-2">
-                  <p className="text-xs font-semibold text-[#0B1F3A]">
+                <div className="md:col-span-5 p-4 bg-[#FBF8F5] border border-[#E8DFD6] rounded-xl space-y-2">
+                  <p className="text-xs font-semibold text-[#2C221E]">
                     Baholash mezonlari
                   </p>
-                  <ul className="space-y-1.5 text-xs text-slate-600">
+                  <ul className="space-y-1.5 text-xs text-[#6B5E56]">
                     {writing.checklistUz.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#9E7311] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#727760] shrink-0 mt-0.5" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -1547,7 +2360,7 @@ export function LessonView({
               {/* Editor Card */}
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-600">
+                  <span className="text-xs font-semibold text-[#6B5E56]">
                     Turkcha harflar:
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -1556,7 +2369,7 @@ export function LessonView({
                         key={ch}
                         type="button"
                         onClick={() => handleInsertIntoWriting(ch)}
-                        className="w-8 h-8 text-sm font-semibold bg-white border border-slate-200 rounded-md text-[#0B1F3A] hover:border-[#0B1F3A] hover:bg-slate-50 transition-colors cursor-pointer"
+                        className="w-8 h-8 text-sm font-semibold bg-white border border-[#E8DFD6] rounded-md text-[#2C221E] hover:border-[#2C221E] hover:bg-[#FBF8F5] transition-colors cursor-pointer"
                       >
                         {ch}
                       </button>
@@ -1570,12 +2383,12 @@ export function LessonView({
                   value={writingDraft}
                   onChange={(e) => handleWritingDraftChange(e.target.value)}
                   placeholder="Javobingizni turk tilida shu yerga yozing... (qoralama avtomatik saqlanadi)"
-                  className="w-full p-4 text-sm sm:text-base leading-relaxed text-[#0B1F3A] bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-[#0B1F3A] resize-y"
+                  className="w-full p-4 text-sm sm:text-base leading-relaxed text-[#2C221E] bg-white border border-[#D9CFC5] rounded-xl focus:outline-none focus:border-[#2C221E] resize-y"
                 />
               </div>
 
               {writingError && (
-                <p className="text-xs font-medium text-[#C8102E]">{writingError}</p>
+                <p className="text-xs font-medium text-[#B85C4F]">{writingError}</p>
               )}
 
               {/* Actions */}
@@ -1583,13 +2396,13 @@ export function LessonView({
                 <button
                   onClick={handleCheckWriting}
                   disabled={checkingWriting}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0B1F3A] rounded-lg hover:bg-[#132D52] transition-colors disabled:opacity-60 cursor-pointer"
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   {checkingWriting ? 'Tekshirilmoqda...' : 'Tekshirish'}
                 </button>
                 <button
                   onClick={handleShowWritingModel}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#0B1F3A] bg-white border border-slate-300 rounded-lg hover:border-[#0B1F3A] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#2C221E] bg-white border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] transition-colors cursor-pointer"
                 >
                   {writingModel ? (
                     <>
@@ -1606,7 +2419,7 @@ export function LessonView({
                 {writingDraft && (
                   <button
                     onClick={handleClearWriting}
-                    className="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-[#C8102E] transition-colors cursor-pointer"
+                    className="px-4 py-2.5 text-sm font-medium text-[#6B5E56] hover:text-[#B85C4F] transition-colors cursor-pointer"
                   >
                     Tozalash
                   </button>
@@ -1615,43 +2428,43 @@ export function LessonView({
 
               {/* Instant Evaluation Card */}
               {writingResult && (
-                <div className="p-5 bg-[#F8FAFC] border border-slate-200 rounded-xl space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                <div className="p-5 bg-[#FBF8F5] border border-[#E8DFD6] rounded-xl space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E8DFD6]">
                     <div>
-                      <p className="text-xs font-semibold text-slate-500">
+                      <p className="text-xs font-semibold text-[#7D7067]">
                         Yozma baho (avtomatik tahlil)
                       </p>
-                      <p className="font-display text-2xl font-semibold text-[#0B1F3A] tabular-nums">
+                      <p className="font-display text-2xl font-semibold text-[#2C221E] tabular-nums">
                         {writingResult.score} / 100
                       </p>
                     </div>
-                    <div className="flex flex-wrap gap-4 text-xs text-slate-600 tabular-nums">
+                    <div className="flex flex-wrap gap-4 text-xs text-[#6B5E56] tabular-nums">
                       <span>
                         Soʻzlar:{' '}
-                        <strong className={writingResult.wordCount >= writingResult.minWords ? 'text-emerald-700' : 'text-[#9E7311]'}>
+                        <strong className={writingResult.wordCount >= writingResult.minWords ? 'text-emerald-700' : 'text-[#727760]'}>
                           {writingResult.wordCount} / {writingResult.minWords}
                         </strong>
                       </span>
                       <span>
-                        Gaplar: <strong className="text-[#0B1F3A]">{writingResult.sentenceCount}</strong>
+                        Gaplar: <strong className="text-[#2C221E]">{writingResult.sentenceCount}</strong>
                       </span>
                       <span>
                         Iboralar:{' '}
-                        <strong className="text-[#0B1F3A]">
+                        <strong className="text-[#2C221E]">
                           {writingResult.usedPhrases.length} / {writing.keyPhrases.length}
                         </strong>
                       </span>
                       <span>
                         Tinish belgilari:{' '}
-                        <strong className={writingResult.hasPunctuation && writingResult.hasCapitalization ? 'text-emerald-700' : 'text-[#9E7311]'}>
+                        <strong className={writingResult.hasPunctuation && writingResult.hasCapitalization ? 'text-emerald-700' : 'text-[#727760]'}>
                           {writingResult.hasPunctuation && writingResult.hasCapitalization ? 'Toʻgʻri' : 'Tekshiring'}
                         </strong>
                       </span>
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <p className="text-xs font-semibold text-[#0B1F3A]">Tavsiyalar:</p>
-                    <ul className="space-y-1 text-sm text-slate-700">
+                    <p className="text-xs font-semibold text-[#2C221E]">Tavsiyalar:</p>
+                    <ul className="space-y-1 text-sm text-[#4E423B]">
                       {writingResult.tipsUz.map((tip, idx) => (
                         <li key={idx}>• {tip}</li>
                       ))}
@@ -1662,20 +2475,20 @@ export function LessonView({
 
               {/* Model Answer Card */}
               {writingModel && (
-                <article className="p-5 sm:p-6 bg-white border border-[#9E7311]/40 rounded-xl space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <article className="p-5 sm:p-6 bg-white border border-[#727760]/40 rounded-xl space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#F1EAE2]">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-[#9E7311]">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-[#727760]">
                         Namuna javob
                       </p>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className="text-xs text-[#7D7067] mt-0.5">
                         Matnni tinglab oʻz javobingiz bilan solishtiring.
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => setShowWritingModelUz((p) => !p)}
-                        className="px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] border border-slate-300 rounded-lg hover:border-[#0B1F3A] cursor-pointer"
+                        className="px-3 py-1.5 text-xs font-semibold text-[#2C221E] border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] cursor-pointer"
                       >
                         {showWritingModelUz ? 'Tarjimani yashirish' : 'Tarjimani koʻrsatish'}
                       </button>
@@ -1687,8 +2500,8 @@ export function LessonView({
                         }
                         className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white rounded-lg cursor-pointer ${
                           speakingKey === 'writing-model'
-                            ? 'bg-[#0B1F3A] hover:bg-[#132D52]'
-                            : 'bg-[#C8102E] hover:bg-[#A00C24]'
+                            ? 'bg-[#2C221E] hover:bg-[#3D312B]'
+                            : 'bg-[#B85C4F] hover:bg-[#944237]'
                         }`}
                       >
                         {speakingKey === 'writing-model' ? (
@@ -1705,11 +2518,11 @@ export function LessonView({
                       </button>
                     </div>
                   </div>
-                  <p className="text-base leading-[1.8] text-[#0B1F3A] font-medium">
+                  <p className="text-base leading-[1.8] text-[#2C221E] font-medium">
                     {writingModel.modelAnswerTr}
                   </p>
                   {showWritingModelUz && (
-                    <p className="text-sm leading-relaxed text-slate-600 pt-3 border-t border-slate-100">
+                    <p className="text-sm leading-relaxed text-[#6B5E56] pt-3 border-t border-[#F1EAE2]">
                       {writingModel.modelAnswerUz}
                     </p>
                   )}
@@ -1735,25 +2548,25 @@ export function LessonView({
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#9E7311] mb-1 tabular-nums">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#727760] mb-1 tabular-nums">
                     {lesson.levelCode} · Konuşma
                   </p>
-                  <h2 className="font-display text-2xl font-semibold text-[#0B1F3A]">
+                  <h2 className="font-display text-2xl font-semibold text-[#2C221E]">
                     {speaking.titleUz}
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
+                  <p className="text-xs sm:text-sm text-[#6B5E56] mt-1 max-w-2xl">
                     {speaking.scenarioUz}
                   </p>
                 </div>
-                <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200 shrink-0 w-fit">
+                <div className="inline-flex items-center p-0.5 bg-[#F4EEE7] rounded-lg border border-[#E8DFD6] shrink-0 w-fit">
                   {([0.85, 1.0] as const).map((spd) => (
                     <button
                       key={spd}
                       onClick={() => setPlaybackSpeed(spd)}
                       className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer tabular-nums ${
                         playbackSpeed === spd
-                          ? 'bg-white text-[#0B1F3A] shadow-sm'
-                          : 'text-slate-600 hover:text-[#0B1F3A]'
+                          ? 'bg-white text-[#2C221E] shadow-sm'
+                          : 'text-[#6B5E56] hover:text-[#2C221E]'
                       }`}
                     >
                       {spd === 0.85 ? '0.85x Sekin' : '1.0x Oddiy'}
@@ -1763,11 +2576,11 @@ export function LessonView({
               </div>
 
               {speakingError && (
-                <div className="px-4 py-3 bg-[#C8102E]/5 border border-[#C8102E]/25 rounded-lg text-xs sm:text-sm text-[#8F0A20] flex items-center justify-between gap-3">
+                <div className="px-4 py-3 bg-[#B85C4F]/5 border border-[#B85C4F]/25 rounded-lg text-xs sm:text-sm text-[#8F0A20] flex items-center justify-between gap-3">
                   <span>{speakingError}</span>
                   <button
                     onClick={() => setSpeakingError('')}
-                    className="text-xs font-semibold text-[#C8102E] hover:underline shrink-0 cursor-pointer"
+                    className="text-xs font-semibold text-[#B85C4F] hover:underline shrink-0 cursor-pointer"
                   >
                     Yopish
                   </button>
@@ -1777,25 +2590,30 @@ export function LessonView({
               {/* Shadowing / Repeat Cards */}
               <div className="space-y-4">
                 {speaking.phrases.map((phrase, idx) => {
+                  const targetKey = `phrase-${idx}`;
                   const isPlaying = speakingKey === `sp-${idx}`;
-                  const isRec = recordingKey === `phrase-${idx}`;
+                  const isRec = recordingKey === targetKey;
+                  const isAnalyzing = analyzingKey === targetKey;
+                  const hasRecording = Boolean(recordedAudioUrls[targetKey]);
+                  const isPlayingRec = playingRecordedKey === targetKey;
+                  const notice = recordingNotice[targetKey];
                   const result = speakingResults[idx];
                   const transcriptVal = speakingTranscripts[idx] ?? '';
                   return (
                     <div
                       key={idx}
-                      className="p-4 sm:p-5 bg-[#F8FAFC] border border-slate-200 rounded-xl space-y-3"
+                      className="p-4 sm:p-5 bg-[#FBF8F5] border border-[#E8DFD6] rounded-xl space-y-3"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#C8102E] mb-1 tabular-nums">
+                          <p className="text-xs font-semibold text-[#B85C4F] mb-1 tabular-nums">
                             {idx + 1}-gap
                           </p>
-                          <p className="font-display text-lg font-semibold text-[#0B1F3A] leading-snug">
+                          <p className="font-display text-lg font-semibold text-[#2C221E] leading-snug">
                             {phrase.tr}
                           </p>
-                          <p className="text-sm text-slate-600 mt-0.5">{phrase.uz}</p>
-                          <p className="text-xs text-[#9E7311] mt-1">
+                          <p className="text-sm text-[#6B5E56] mt-0.5">{phrase.uz}</p>
+                          <p className="text-xs text-[#727760] mt-1">
                             Talaffuz eslatmasi: {phrase.tipUz}
                           </p>
                         </div>
@@ -1808,8 +2626,8 @@ export function LessonView({
                             }
                             className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                               isPlaying
-                                ? 'bg-[#0B1F3A] text-white border-[#0B1F3A]'
-                                : 'bg-white text-[#0B1F3A] border-slate-300 hover:border-[#0B1F3A]'
+                                ? 'bg-[#2C221E] text-white border-[#2C221E]'
+                                : 'bg-white text-[#2C221E] border-[#D9CFC5] hover:border-[#2C221E]'
                             }`}
                           >
                             {isPlaying ? (
@@ -1819,33 +2637,67 @@ export function LessonView({
                               </>
                             ) : (
                               <>
-                                <Volume2 className="w-3.5 h-3.5 text-[#C8102E]" />
+                                <Volume2 className="w-3.5 h-3.5 text-[#B85C4F]" />
                                 Tinglash
                               </>
                             )}
                           </button>
                           <button
-                            onClick={() => handleStartRecording(`phrase-${idx}`, idx)}
-                            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white rounded-lg transition-colors cursor-pointer ${
+                            onClick={() => void handleStartRecording(targetKey, idx)}
+                            disabled={isAnalyzing}
+                            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed tabular-nums ${
                               isRec
-                                ? 'bg-[#0B1F3A] hover:bg-[#132D52]'
-                                : 'bg-[#C8102E] hover:bg-[#A00C24]'
+                                ? 'bg-[#2C221E] hover:bg-[#3D312B]'
+                                : 'bg-[#B85C4F] hover:bg-[#944237]'
                             }`}
                           >
-                            {isRec ? (
+                            {isAnalyzing ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                Tekshirilmoqda...
+                              </>
+                            ) : isRec ? (
                               <>
                                 <MicOff className="w-3.5 h-3.5" />
-                                Tinglanmoqda... (toʻxtatish)
+                                Yozilmoqda... ({formatRecordSeconds(recordSeconds)})
                               </>
                             ) : (
                               <>
                                 <Mic className="w-3.5 h-3.5" />
-                                Talaffuz qilish
+                                Yozib olish
                               </>
                             )}
                           </button>
+                          {hasRecording && !isRec && (
+                            <button
+                              onClick={() => handlePlayRecorded(targetKey)}
+                              className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                                isPlayingRec
+                                  ? 'bg-[#C99B2E] text-white border-[#C99B2E]'
+                                  : 'bg-white text-[#2C221E] border-[#D9CFC5] hover:border-[#2C221E]'
+                              }`}
+                            >
+                              {isPlayingRec ? (
+                                <>
+                                  <Square className="w-3.5 h-3.5 fill-current" />
+                                  Toʻxtatish
+                                </>
+                              ) : (
+                                <>
+                                  <Play className="w-3.5 h-3.5 text-[#727760]" />
+                                  Oʻz ovozimni tinglash
+                                </>
+                              )}
+                            </button>
+                          )}
                         </div>
                       </div>
+
+                      {notice && (
+                        <p className="text-xs text-[#727760] bg-[#C99B2E]/10 border border-[#C99B2E]/25 rounded-lg px-3 py-2">
+                          {notice}
+                        </p>
+                      )}
 
                       {/* Manual / Recognized Transcript Row */}
                       <div className="flex flex-col sm:flex-row gap-2 pt-2">
@@ -1859,11 +2711,11 @@ export function LessonView({
                             }))
                           }
                           placeholder="Mikrofon matni bu yerda chiqadi (yoki qoʻlda kiriting)..."
-                          className="flex-1 px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg text-[#0B1F3A] focus:outline-none focus:border-[#0B1F3A]"
+                          className="flex-1 px-3 py-2 text-xs sm:text-sm bg-white border border-[#E8DFD6] rounded-lg text-[#2C221E] focus:outline-none focus:border-[#2C221E]"
                         />
                         <button
                           onClick={() => handleCheckSpeaking(idx)}
-                          className="px-4 py-2 text-xs font-semibold text-[#0B1F3A] bg-white border border-slate-300 rounded-lg hover:border-[#0B1F3A] shrink-0 cursor-pointer"
+                          className="px-4 py-2 text-xs font-semibold text-[#2C221E] bg-white border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] shrink-0 cursor-pointer"
                         >
                           Tekshirish
                         </button>
@@ -1871,16 +2723,16 @@ export function LessonView({
 
                       {/* Word-by-word Accuracy Result */}
                       {result && (
-                        <div className="p-3.5 bg-white border border-slate-200 rounded-lg space-y-2">
+                        <div className="p-3.5 bg-white border border-[#E8DFD6] rounded-lg space-y-2">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span
                               className={`text-xs font-semibold tabular-nums ${
-                                result.score >= 70 ? 'text-emerald-700' : 'text-[#A00C24]'
+                                result.score >= 70 ? 'text-emerald-700' : 'text-[#944237]'
                               }`}
                             >
                               Aniqlik: {result.score}% ({result.matchedCount}/{result.totalCount} soʻz)
                             </span>
-                            <span className="text-xs text-slate-500">{result.feedbackUz}</span>
+                            <span className="text-xs text-[#7D7067]">{result.feedbackUz}</span>
                           </div>
                           <div className="flex flex-wrap gap-1.5">
                             {result.wordResults.map((wr, wIdx) => (
@@ -1889,7 +2741,7 @@ export function LessonView({
                                 className={`px-2 py-0.5 text-xs font-medium rounded border ${
                                   wr.matched
                                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                                    : 'bg-[#C8102E]/5 border-[#C8102E]/25 text-[#A00C24]'
+                                    : 'bg-[#B85C4F]/5 border-[#B85C4F]/25 text-[#944237]'
                                 }`}
                               >
                                 {wr.word}
@@ -1905,13 +2757,13 @@ export function LessonView({
 
               {/* Speaking Summary Bar */}
               {practicedCount > 0 && (
-                <div className="p-4 bg-[#F8FAFC] border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-[#0B1F3A] tabular-nums">
+                <div className="p-4 bg-[#FBF8F5] border border-[#E8DFD6] rounded-xl flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-[#2C221E] tabular-nums">
                     Konuşma natijasi: {practicedCount} / {totalPhrases} gap mashq qilindi · Oʻrtacha aniqlik: {avgScore}%
                   </p>
                   <button
                     onClick={handleResetSpeaking}
-                    className="text-xs font-semibold text-[#0B1F3A] border border-slate-300 px-3 py-1.5 rounded-lg hover:border-[#0B1F3A] cursor-pointer"
+                    className="text-xs font-semibold text-[#2C221E] border border-[#D9CFC5] px-3 py-1.5 rounded-lg hover:border-[#2C221E] cursor-pointer"
                   >
                     Qayta boshlash
                   </button>
@@ -1919,20 +2771,20 @@ export function LessonView({
               )}
 
               {/* Mini-Roleplay Section */}
-              <div className="pt-6 border-t border-slate-200 space-y-4">
+              <div className="pt-6 border-t border-[#E8DFD6] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-display text-xl font-semibold text-[#0B1F3A]">
+                    <h3 className="font-display text-xl font-semibold text-[#2C221E]">
                       Mini-muloqot (Rol oʻyini)
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[#7D7067] mt-0.5">
                       Suhbatdosh savolini tinglang va baland ovozda erkin javob bering.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => setShowRoleplayTranslation((p) => !p)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] border border-slate-300 rounded-lg hover:border-[#0B1F3A] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#2C221E] border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] cursor-pointer"
                     >
                       {showRoleplayTranslation ? (
                         <>
@@ -1948,24 +2800,24 @@ export function LessonView({
                     </button>
                     <button
                       onClick={() => setShowRoleplayReplies((p) => !p)}
-                      className="px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] border border-slate-300 rounded-lg hover:border-[#0B1F3A] cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-semibold text-[#2C221E] border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] cursor-pointer"
                     >
                       {showRoleplayReplies ? 'Namunalarni yashirish' : 'Namuna javoblar'}
                     </button>
                   </div>
                 </div>
 
-                <div className="p-5 bg-white border border-slate-200 rounded-xl space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div className="p-5 bg-white border border-[#E8DFD6] rounded-xl space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#F1EAE2]">
                     <div>
-                      <p className="text-xs font-semibold text-[#C8102E] mb-1">
+                      <p className="text-xs font-semibold text-[#B85C4F] mb-1">
                         {speaking.roleplaySpeaker}
                       </p>
-                      <p className="font-display text-lg font-semibold text-[#0B1F3A]">
+                      <p className="font-display text-lg font-semibold text-[#2C221E]">
                         “{speaking.roleplayPromptTr}”
                       </p>
                       {showRoleplayTranslation && (
-                        <p className="text-sm text-slate-500 mt-1">
+                        <p className="text-sm text-[#7D7067] mt-1">
                           {speaking.roleplayPromptUz}
                         </p>
                       )}
@@ -1983,8 +2835,8 @@ export function LessonView({
                       }
                       className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white rounded-lg shrink-0 cursor-pointer ${
                         speakingKey === 'roleplay-q'
-                          ? 'bg-[#0B1F3A] hover:bg-[#132D52]'
-                          : 'bg-[#C8102E] hover:bg-[#A00C24]'
+                          ? 'bg-[#2C221E] hover:bg-[#3D312B]'
+                          : 'bg-[#B85C4F] hover:bg-[#944237]'
                       }`}
                     >
                       {speakingKey === 'roleplay-q' ? (
@@ -2005,52 +2857,223 @@ export function LessonView({
                     <input
                       type="text"
                       value={roleplayAnswer}
-                      onChange={(e) => setRoleplayAnswer(e.target.value)}
+                      onChange={(e) => {
+                        setRoleplayAnswer(e.target.value);
+                        if (roleplayError) setRoleplayError('');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !checkingRoleplay && roleplayAnswer.trim()) {
+                          e.preventDefault();
+                          void handleCheckRoleplay();
+                        }
+                      }}
                       placeholder="Javobingiz bu yerda aks etadi (yoki yozishingiz mumkin)..."
-                      className="flex-1 px-3.5 py-2.5 text-sm bg-[#F8FAFC] border border-slate-200 rounded-lg text-[#0B1F3A] focus:outline-none focus:border-[#0B1F3A]"
+                      className="flex-1 px-3.5 py-2.5 text-sm bg-[#FBF8F5] border border-[#E8DFD6] rounded-lg text-[#2C221E] focus:outline-none focus:border-[#2C221E]"
                     />
-                    <button
-                      onClick={() => handleStartRecording('roleplay')}
-                      className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white rounded-lg shrink-0 cursor-pointer ${
-                        recordingKey === 'roleplay'
-                          ? 'bg-[#0B1F3A] hover:bg-[#132D52]'
-                          : 'bg-[#C8102E] hover:bg-[#A00C24]'
-                      }`}
-                    >
-                      {recordingKey === 'roleplay' ? (
-                        <>
-                          <MicOff className="w-3.5 h-3.5" />
-                          Toʻxtatish
-                        </>
-                      ) : (
-                        <>
-                          <Mic className="w-3.5 h-3.5" />
-                          Javob berish
-                        </>
-                      )}
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={() => void handleStartRecording('roleplay')}
+                        disabled={analyzingKey === 'roleplay'}
+                        className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white rounded-lg cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed tabular-nums ${
+                          recordingKey === 'roleplay'
+                            ? 'bg-[#2C221E] hover:bg-[#3D312B]'
+                            : 'bg-[#B85C4F] hover:bg-[#944237]'
+                        }`}
+                      >
+                        {analyzingKey === 'roleplay' ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            Tekshirilmoqda...
+                          </>
+                        ) : recordingKey === 'roleplay' ? (
+                          <>
+                            <MicOff className="w-3.5 h-3.5" />
+                            Yozilmoqda... ({formatRecordSeconds(recordSeconds)})
+                          </>
+                        ) : (
+                          <>
+                            <Mic className="w-3.5 h-3.5" />
+                            Javob berish
+                          </>
+                        )}
+                      </button>
+                      <button
+                        onClick={() => void handleCheckRoleplay()}
+                        disabled={checkingRoleplay || analyzingKey === 'roleplay'}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#2C221E] bg-white border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {checkingRoleplay ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            Tekshirilmoqda...
+                          </>
+                        ) : (
+                          'Tekshirish'
+                        )}
+                      </button>
+                    </div>
                   </div>
 
+                  {roleplayError && (
+                    <p className="text-xs text-[#8F0A20] bg-[#B85C4F]/5 border border-[#B85C4F]/25 rounded-lg px-3 py-2">
+                      {roleplayError}
+                    </p>
+                  )}
+
+                  {(recordedAudioUrls.roleplay || recordingNotice.roleplay) && (
+                    <div className="flex flex-wrap items-center gap-3">
+                      {recordedAudioUrls.roleplay && recordingKey !== 'roleplay' && (
+                        <button
+                          onClick={() => handlePlayRecorded('roleplay')}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                            playingRecordedKey === 'roleplay'
+                              ? 'bg-[#C99B2E] text-white border-[#C99B2E]'
+                              : 'bg-white text-[#2C221E] border-[#D9CFC5] hover:border-[#2C221E]'
+                          }`}
+                        >
+                          {playingRecordedKey === 'roleplay' ? (
+                            <>
+                              <Square className="w-3.5 h-3.5 fill-current" />
+                              Toʻxtatish
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-3.5 h-3.5 text-[#727760]" />
+                              Oʻz ovozimni tinglash
+                            </>
+                          )}
+                        </button>
+                      )}
+                      {recordingNotice.roleplay && (
+                        <p className="text-xs text-[#727760] bg-[#C99B2E]/10 border border-[#C99B2E]/25 rounded-lg px-3 py-1.5">
+                          {recordingNotice.roleplay}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Mini-muloqot evaluation & recommendation card */}
+                  {roleplayResult && (
+                    <div className="p-4 bg-[#FBF8F5] border border-[#E8DFD6] rounded-xl space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E8DFD6]">
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2
+                            className={`w-4 h-4 shrink-0 ${
+                              roleplayResult.score >= 65
+                                ? 'text-emerald-600'
+                                : 'text-[#727760]'
+                            }`}
+                          />
+                          <span className="text-sm font-semibold text-[#2C221E]">
+                            {roleplayResult.levelLabelUz}
+                          </span>
+                        </div>
+                        <span
+                          className={`text-xs font-bold tabular-nums px-2.5 py-1 rounded-md border ${
+                            roleplayResult.score >= 85
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : roleplayResult.score >= 65
+                                ? 'bg-[#C99B2E]/10 text-[#727760] border-[#C99B2E]/30'
+                                : 'bg-[#B85C4F]/5 text-[#944237] border-[#B85C4F]/25'
+                          }`}
+                        >
+                          Baho: {roleplayResult.score}%
+                        </span>
+                      </div>
+
+                      <p className="text-sm text-[#2C221E] leading-relaxed">
+                        {roleplayResult.feedbackUz}
+                      </p>
+
+                      {roleplayResult.matchedKeywords.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs font-medium text-[#7D7067] mr-1">
+                            Mavzuga mos soʻzlar:
+                          </span>
+                          {roleplayResult.matchedKeywords.map((kw, kwIdx) => (
+                            <span
+                              key={kwIdx}
+                              className="px-2 py-0.5 text-xs font-medium rounded bg-emerald-50 border border-emerald-200 text-emerald-800"
+                            >
+                              {kw}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {roleplayResult.tipsUz.length > 0 && (
+                        <div className="space-y-1">
+                          <p className="text-xs font-semibold text-[#727760]">
+                            Tavsiyalar:
+                          </p>
+                          <ul className="space-y-1 text-xs sm:text-sm text-[#6B5E56] list-disc pl-5">
+                            {roleplayResult.tipsUz.map((tip, tIdx) => (
+                              <li key={tIdx}>{tip}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      <div className="p-3 bg-white border border-[#E8DFD6] rounded-lg flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#727760] mb-0.5">
+                            Tavsiya etilgan tabiiy javob
+                          </p>
+                          <p className="text-sm font-medium text-[#2C221E]">
+                            {roleplayResult.bestSampleTr}
+                          </p>
+                          <p className="text-xs text-[#7D7067] mt-0.5">
+                            {roleplayResult.bestSampleUz}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() =>
+                            speakingKey === 'roleplay-best'
+                              ? handleStopAudio()
+                              : handleSpeak('roleplay-best', roleplayResult.bestSampleTr, 'dialogue')
+                          }
+                          className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border shrink-0 cursor-pointer ${
+                            speakingKey === 'roleplay-best'
+                              ? 'bg-[#2C221E] text-white border-[#2C221E]'
+                              : 'bg-white text-[#2C221E] border-[#D9CFC5] hover:border-[#2C221E]'
+                          }`}
+                        >
+                          {speakingKey === 'roleplay-best' ? (
+                            <>
+                              <Square className="w-3.5 h-3.5 fill-current" />
+                              Toʻxtatish
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="w-3.5 h-3.5 text-[#B85C4F]" />
+                              Tinglash
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {showRoleplayReplies && (
-                    <div className="pt-3 border-t border-slate-100 space-y-2.5">
-                      <p className="text-xs font-semibold text-[#9E7311]">
+                    <div className="pt-3 border-t border-[#F1EAE2] space-y-2.5">
+                      <p className="text-xs font-semibold text-[#727760]">
                         Namuna javob variantlari:
                       </p>
                       {speaking.suggestedReplies.map((rep, rIdx) => (
                         <div
                           key={rIdx}
-                          className="p-3 bg-[#F8FAFC] border border-slate-200 rounded-lg flex items-center justify-between gap-3"
+                          className="p-3 bg-[#FBF8F5] border border-[#E8DFD6] rounded-lg flex items-center justify-between gap-3"
                         >
                           <div>
-                            <p className="text-sm font-medium text-[#0B1F3A]">{rep.tr}</p>
-                            <p className="text-xs text-slate-500 mt-0.5">{rep.uz}</p>
+                            <p className="text-sm font-medium text-[#2C221E]">{rep.tr}</p>
+                            <p className="text-xs text-[#7D7067] mt-0.5">{rep.uz}</p>
                           </div>
                           <button
                             onClick={() =>
                               handleSpeak(`rep-${rIdx}`, rep.tr, 'dialogue')
                             }
                             aria-label="Namunani tinglash"
-                            className="p-2 text-[#C8102E] hover:bg-[#C8102E]/10 rounded-lg shrink-0 cursor-pointer"
+                            className="p-2 text-[#B85C4F] hover:bg-[#B85C4F]/10 rounded-lg shrink-0 cursor-pointer"
                           >
                             <Volume2 className="w-4 h-4" />
                           </button>
@@ -2067,168 +3090,421 @@ export function LessonView({
         {tab === 'exercises' && (
           <div className="space-y-6">
             {/* Two-part exercise header and switcher */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E8DFD6]">
               <div>
-                <h2 className="font-display text-2xl font-semibold text-[#0B1F3A]">
+                <h2 className="font-display text-2xl font-semibold text-[#2C221E]">
                   Interaktiv mashqlar
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                <p className="text-xs sm:text-sm text-[#7D7067] mt-1">
                   Mashqlar ikki qismdan iborat: grammatika va mavzuga oid lugʻat sinovlari.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 w-fit shrink-0">
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F4EEE7] rounded-lg border border-[#E8DFD6] w-fit shrink-0">
                 <button
-                  onClick={() => setExercisePart('grammar')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  onClick={() => {
+                    setExercisePart('grammar');
+                    if (grammarQuizQuestions.length === 0 && !grammarQuizLoading) {
+                      void loadGrammarQuiz(grammarQuizSeed);
+                    }
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
                     exercisePart === 'grammar'
-                      ? 'bg-white text-[#0B1F3A] shadow-sm'
-                      : 'text-slate-600 hover:text-[#0B1F3A]'
+                      ? 'bg-white text-[#2C221E] shadow-sm'
+                      : 'text-[#6B5E56] hover:text-[#2C221E]'
                   }`}
                 >
                   <BookOpen className="w-3.5 h-3.5" />
-                  Grammatika mashqlari ({lesson.exercises.length})
+                  Grammatika mashqlari ({grammarQuizQuestions.length || 24})
                 </button>
                 <button
                   onClick={handleOpenVocabExercises}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
                     exercisePart === 'vocab'
-                      ? 'bg-white text-[#0B1F3A] shadow-sm'
-                      : 'text-slate-600 hover:text-[#0B1F3A]'
+                      ? 'bg-white text-[#2C221E] shadow-sm'
+                      : 'text-[#6B5E56] hover:text-[#2C221E]'
                   }`}
                 >
                   <Volume2 className="w-3.5 h-3.5" />
-                  Lugʻat mashqlari ({vocabQuizQuestions.length || Math.min(8, lesson.vocabulary.length)})
+                  Lugʻat mashqlari ({vocabQuizQuestions.length || Math.min(24, lesson.vocabulary.length)})
                 </button>
               </div>
             </div>
 
-            {exercisePart === 'grammar' && (
-              <div className="space-y-5">
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-[#0B1F3A]">
-                    1-qism: Grammatika mashqlari
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {lesson.grammarTitleUz} mavzusini mustahkamlash uchun savollar.
-                  </p>
-                </div>
-
-                {lesson.exercises.map((ex, i) => {
-                  const fb = exerciseResult?.feedback.find((f) => f.exerciseId === ex.id);
-                  const isRight = Boolean(fb?.isCorrect);
-                  return (
-                    <div key={ex.id} className="p-5 border border-slate-200 rounded-xl space-y-3">
-                      <p className="text-sm font-semibold text-[#0B1F3A]">
-                        {i + 1}. {ex.promptUz}
+            {exercisePart === 'grammar' && (() => {
+              const answeredCount = grammarQuizQuestions.filter((q) => {
+                const raw = grammarQuizAnswers[q.id] ?? '';
+                if (q.type === 'matching' && q.matchLeft) {
+                  return isMatchingComplete(raw, q.matchLeft.length);
+                }
+                return raw.trim().length > 0;
+              }).length;
+              const unansweredCount = Math.max(0, grammarQuizQuestions.length - answeredCount);
+              const progressPct =
+                grammarQuizQuestions.length > 0
+                  ? Math.round((answeredCount / grammarQuizQuestions.length) * 100)
+                  : 0;
+              return (
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-xl font-semibold text-[#2C221E]">
+                        1-qism: Grammatika mashqlari
+                      </h3>
+                      <p className="text-xs text-[#7D7067] mt-0.5 tabular-nums">
+                        {lesson.grammarTitleUz} mavzusi va dialog misollaridan tuzilgan {grammarQuizQuestions.length || 24} ta mashq.
                       </p>
-                      {ex.sentenceTr && (
-                        <p className="text-sm font-mono text-slate-600 bg-slate-50 px-3 py-2 rounded">
-                          {ex.sentenceTr}
-                        </p>
-                      )}
-                      {ex.type === 'multiple_choice' && ex.options ? (
-                        <div className="grid sm:grid-cols-2 gap-2.5">
-                          {ex.options.map((opt) => (
-                            <button
-                              key={opt}
-                              onClick={() => {
-                                setExerciseAnswers((prev) => ({ ...prev, [ex.id]: opt }));
-                                setExerciseResult(null);
-                              }}
-                              className={`text-left px-4 py-2.5 text-sm border rounded-lg transition-colors cursor-pointer ${
-                                exerciseAnswers[ex.id] === opt
-                                  ? 'border-[#0B1F3A] bg-[#0B1F3A] text-white'
-                                  : 'border-slate-200 hover:border-[#0B1F3A] text-slate-700'
-                              }`}
-                            >
-                              {opt}
-                            </button>
-                          ))}
-                        </div>
-                      ) : (
-                        <input
-                          type="text"
-                          value={exerciseAnswers[ex.id] || ''}
-                          onChange={(e) => {
-                            setExerciseAnswers((prev) => ({ ...prev, [ex.id]: e.target.value }));
-                            setExerciseResult(null);
-                          }}
-                          placeholder="Javobingizni yozing..."
-                          className="w-full sm:w-80 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:border-[#0B1F3A] focus:outline-none"
-                        />
-                      )}
-                      {fb && (
-                        <p
-                          className={`text-xs font-medium ${
-                            isRight ? 'text-emerald-700' : 'text-[#A00C24]'
-                          }`}
-                        >
-                          {isRight
-                            ? `Toʻgʻri! ${fb.explanationUz}`
-                            : `Xato. Toʻgʻri javob: "${fb.correctAnswer}". ${fb.explanationUz}`}
-                        </p>
-                      )}
                     </div>
-                  );
-                })}
-
-                {exerciseError && (
-                  <p className="text-xs font-medium text-[#C8102E]">{exerciseError}</p>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                  <div className="flex flex-wrap items-center gap-4">
                     <button
-                      onClick={handleCheckExercises}
-                      disabled={checkingExercises}
-                      className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0B1F3A] rounded-lg hover:bg-[#132D52] transition-colors disabled:opacity-60 cursor-pointer"
+                      onClick={() => void loadGrammarQuiz(grammarQuizSeed + 1)}
+                      disabled={grammarQuizLoading}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#2C221E] bg-white border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] transition-colors disabled:opacity-60 cursor-pointer"
                     >
-                      {checkingExercises ? 'Tekshirilmoqda...' : 'Javoblarni tekshirish'}
+                      <RotateCw className={`w-3.5 h-3.5 ${grammarQuizLoading ? 'animate-spin' : ''}`} />
+                      Yangi savollar
                     </button>
-                    {exerciseResult && (
-                      <p className="text-sm font-semibold text-[#0B1F3A] tabular-nums">
-                        Grammatika natijasi: {exerciseScore}% ({exerciseResult.correctCount}/{exerciseResult.totalCount})
-                      </p>
-                    )}
                   </div>
-                  <button
-                    onClick={handleOpenVocabExercises}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9E7311] hover:underline cursor-pointer"
-                  >
-                    2-qism: Lugʻat mashqlariga oʻtish
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            )}
 
-            {exercisePart === 'vocab' && (
+                  {grammarQuizQuestions.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs text-[#7D7067] tabular-nums">
+                        <span>Javob berildi: {answeredCount} / {grammarQuizQuestions.length}</span>
+                        <span>{progressPct}%</span>
+                      </div>
+                      <div className="h-1.5 bg-[#F4EEE7] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#2C221E] transition-all duration-200"
+                          style={{ width: `${progressPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {grammarQuizLoading ? (
+                    <div className="py-12 text-center text-sm text-[#7D7067] border border-dashed border-[#E8DFD6] rounded-xl">
+                      Grammatika mashqlari tayyorlanmoqda...
+                    </div>
+                  ) : grammarQuizQuestions.length === 0 ? (
+                    <div className="py-12 text-center text-sm text-[#7D7067] border border-dashed border-[#E8DFD6] rounded-xl space-y-3">
+                      <p>{grammarQuizError || 'Grammatika mashqlarini yuklash uchun tugmani bosing.'}</p>
+                      <button
+                        onClick={() => void loadGrammarQuiz(grammarQuizSeed)}
+                        className="px-4 py-2 text-xs font-semibold text-white bg-[#2C221E] rounded-lg cursor-pointer"
+                      >
+                        Mashqlarni yuklash
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="space-y-4">
+                        {grammarQuizQuestions.map((gq, idx) => {
+                          const fb = grammarQuizResult?.feedback.find((f) => f.questionId === gq.id);
+                          const isRight = Boolean(fb?.isCorrect);
+                          const selected = grammarQuizAnswers[gq.id] || '';
+                          const isOriginal = gq.kind === 'original_mc' || gq.kind === 'original_fill';
+                          const kindLabel =
+                            gq.kind === 'original_mc' || gq.kind === 'original_fill'
+                              ? 'Asosiy qoida'
+                              : gq.kind === 'sentence_build'
+                                ? 'Soʻzlardan gap tuzish'
+                                : gq.kind === 'matching'
+                                  ? 'Eşleştirme (Moslashtirish)'
+                                  : gq.kind === 'fill_grammar_type'
+                                    ? 'Yozib toʻldirish'
+                                    : gq.kind === 'fill_grammar'
+                                      ? 'Grammatik qoʻshimcha'
+                                      : gq.kind === 'tr_match'
+                                        ? 'Oʻzbekcha → Turkcha'
+                                        : gq.kind === 'uz_match'
+                                          ? 'Turkcha → Oʻzbekcha'
+                                          : 'Soʻz tartibi';
+                          return (
+                            <div
+                              key={gq.id}
+                              className="p-5 border border-[#E8DFD6] rounded-xl bg-white space-y-3"
+                            >
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-[#B85C4F] mb-1 tabular-nums">
+                                    {idx + 1}-savol · {kindLabel}
+                                  </p>
+                                  <p className="text-sm font-semibold text-[#2C221E]">
+                                    {gq.promptUz}
+                                  </p>
+                                  {gq.hintUz && (
+                                    <p className="text-xs text-[#727760] mt-1">{gq.hintUz}</p>
+                                  )}
+                                </div>
+                                {gq.audioTextTr && (
+                                  <button
+                                    onClick={() => handleSpeak(`gq-${gq.id}`, gq.audioTextTr!, 'sentence')}
+                                    aria-label="Gapni tinglash"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#2C221E] bg-[#FBF8F5] border border-[#E8DFD6] rounded-lg hover:border-[#2C221E] shrink-0 cursor-pointer"
+                                  >
+                                    <Volume2 className="w-3.5 h-3.5 text-[#B85C4F]" />
+                                    {speakingKey === `gq-${gq.id}` ? 'Oʻqilmoqda...' : 'Tinglash'}
+                                  </button>
+                                )}
+                              </div>
+
+                              {gq.sentenceTr && (
+                                <p className="text-sm sm:text-base font-medium text-[#2C221E] bg-[#FBF8F5] px-3.5 py-2.5 rounded-lg border border-[#E8DFD6]/80">
+                                  {gq.sentenceTr}
+                                </p>
+                              )}
+
+                              {gq.type === 'sentence_build' && gq.shuffledWords ? (
+                                <SentenceBuilderWidget
+                                  key={`${gq.id}-${grammarQuizSeed}`}
+                                  shuffledWords={gq.shuffledWords}
+                                  value={selected}
+                                  checked={Boolean(fb)}
+                                  isRight={isRight}
+                                  correctAnswer={fb?.correctAnswer}
+                                  onSpeakCorrect={(text) => handleSpeak(`gq-ans-${gq.id}`, text, 'sentence')}
+                                  onChange={(nextSentence) => {
+                                    setGrammarQuizAnswers((prev) => ({ ...prev, [gq.id]: nextSentence }));
+                                    setGrammarQuizResult(null);
+                                  }}
+                                />
+                              ) : gq.type === 'matching' && gq.matchLeft && gq.matchRight ? (
+                                <MatchingWidget
+                                  key={`${gq.id}-${grammarQuizSeed}`}
+                                  leftItems={gq.matchLeft}
+                                  rightItems={gq.matchRight}
+                                  value={selected}
+                                  pairFeedback={fb?.pairFeedback}
+                                  onSpeak={(text) => handleSpeak(`gq-m-${gq.id}-${text.slice(0, 8)}`, text, 'sentence')}
+                                  onChange={(jsonMap) => {
+                                    setGrammarQuizAnswers((prev) => ({ ...prev, [gq.id]: jsonMap }));
+                                    setGrammarQuizResult(null);
+                                  }}
+                                />
+                              ) : gq.type === 'multiple_choice' && gq.options ? (
+                                <div className="grid sm:grid-cols-2 gap-2.5">
+                                  {gq.options.map((opt) => {
+                                    const isChosen = isSameAnswer(selected, opt);
+                                    const isCorrectOpt = fb ? isSameAnswer(opt, fb.correctAnswer) : false;
+                                    let style = 'border-[#E8DFD6] hover:border-[#2C221E] text-[#4E423B]';
+                                    let badge: string | null = null;
+                                    let badgeStyle = '';
+                                    if (fb) {
+                                      if (isChosen && isCorrectOpt) {
+                                        style = 'border-emerald-600 bg-emerald-50 text-emerald-950 font-semibold';
+                                        badge = '✓ Sizning javobingiz';
+                                        badgeStyle = 'text-emerald-700';
+                                      } else if (isChosen && !isCorrectOpt) {
+                                        style = 'border-[#B85C4F] bg-[#B85C4F]/5 text-[#944237] font-medium';
+                                        badge = '✗ Sizning javobingiz';
+                                        badgeStyle = 'text-[#944237]';
+                                      } else if (!isChosen && isCorrectOpt) {
+                                        style = 'border-dashed border-emerald-500 bg-emerald-50/40 text-emerald-900 font-medium';
+                                        badge = 'Toʻgʻri javob';
+                                        badgeStyle = 'text-emerald-700';
+                                      }
+                                    } else if (isChosen) {
+                                      style = 'border-[#2C221E] bg-[#2C221E] text-white';
+                                    }
+                                    return (
+                                      <button
+                                        key={opt}
+                                        type="button"
+                                        onClick={() => {
+                                          setGrammarQuizAnswers((prev) => ({ ...prev, [gq.id]: opt }));
+                                          setGrammarQuizResult(null);
+                                          if (isOriginal) {
+                                            setExerciseAnswers((prev) => ({ ...prev, [gq.id]: opt }));
+                                          }
+                                        }}
+                                        className={`text-left px-4 py-2.5 text-sm border rounded-lg transition-colors cursor-pointer flex items-center justify-between gap-2 ${style}`}
+                                      >
+                                        <span>{opt}</span>
+                                        {badge && (
+                                          <span className={`text-[11px] font-semibold whitespace-nowrap shrink-0 ${badgeStyle}`}>
+                                            {badge}
+                                          </span>
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                <div className="space-y-1.5">
+                                  <input
+                                    type="text"
+                                    value={selected}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setGrammarQuizAnswers((prev) => ({ ...prev, [gq.id]: val }));
+                                      setGrammarQuizResult(null);
+                                      if (isOriginal) {
+                                        setExerciseAnswers((prev) => ({ ...prev, [gq.id]: val }));
+                                      }
+                                    }}
+                                    placeholder="Javobingizni yozing..."
+                                    className="w-full sm:w-80 px-3.5 py-2 text-sm border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
+                                  />
+                                  <TurkishCharStrip
+                                    onInsert={(ch) => {
+                                      setGrammarQuizAnswers((prev) => ({
+                                        ...prev,
+                                        [gq.id]: (prev[gq.id] || '') + ch,
+                                      }));
+                                      if (isOriginal) {
+                                        setExerciseAnswers((ep) => ({
+                                          ...ep,
+                                          [gq.id]: (ep[gq.id] || '') + ch,
+                                        }));
+                                      }
+                                      setGrammarQuizResult(null);
+                                    }}
+                                  />
+                                </div>
+                              )}
+
+                              {fb && gq.type !== 'matching' && (() => {
+                                const isUnanswered = selected.trim().length === 0;
+                                if (isRight) {
+                                  return (
+                                    <p className="text-xs font-medium text-emerald-700">
+                                      Toʻgʻri! {fb.explanationUz}
+                                    </p>
+                                  );
+                                }
+                                if (isUnanswered) {
+                                  return (
+                                    <p className="text-xs font-medium text-[#727760]">
+                                      {formatFeedbackLine(
+                                        'Javob belgilanmagan. Toʻgʻri javob',
+                                        fb.correctAnswer,
+                                        fb.explanationUz,
+                                      )}
+                                    </p>
+                                  );
+                                }
+                                return (
+                                  <p className="text-xs font-medium text-[#944237]">
+                                    {formatFeedbackLine(
+                                      `Xato. Sizning javobingiz: "${selected.trim()}" · Toʻgʻri javob`,
+                                      fb.correctAnswer,
+                                      fb.explanationUz,
+                                    )}
+                                  </p>
+                                );
+                              })()}
+                              {fb && gq.type === 'matching' && (
+                                <p
+                                  className={`text-xs font-medium ${
+                                    isRight
+                                      ? 'text-emerald-700'
+                                      : selected.trim().length === 0
+                                        ? 'text-[#727760]'
+                                        : 'text-[#944237]'
+                                  }`}
+                                >
+                                  {selected.trim().length === 0
+                                    ? `Javob belgilanmagan. ${fb.explanationUz}`
+                                    : fb.explanationUz}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {grammarQuizError && (
+                        <p className="text-xs font-medium text-[#B85C4F]">{grammarQuizError}</p>
+                      )}
+
+                      {unansweredCount > 0 && !grammarQuizResult && (
+                        <p className="text-xs font-medium text-[#727760] bg-[#C99B2E]/10 border border-[#C99B2E]/30 rounded-lg px-3.5 py-2 tabular-nums">
+                          Diqqat: {unansweredCount} ta savolga hali javob belgilanmagan. Tekshirishdan oldin barchasini toʻldirishingiz mumkin.
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                        <div className="flex flex-wrap items-center gap-4">
+                          <button
+                            onClick={() => void handleCheckGrammarQuiz()}
+                            disabled={checkingGrammarQuiz}
+                            className="px-5 py-2.5 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] transition-colors disabled:opacity-60 cursor-pointer"
+                          >
+                            {checkingGrammarQuiz ? 'Tekshirilmoqda...' : 'Javoblarni tekshirish'}
+                          </button>
+                          {grammarQuizResult && (
+                            <p className="text-sm font-semibold text-[#2C221E] tabular-nums">
+                              Grammatika natijasi: {grammarQuizResult.score}% ({grammarQuizResult.correctCount}/{grammarQuizResult.totalCount})
+                            </p>
+                          )}
+                        </div>
+                        <button
+                          onClick={handleOpenVocabExercises}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#727760] hover:underline cursor-pointer"
+                        >
+                          2-qism: Lugʻat mashqlariga oʻtish
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })()}
+
+            {exercisePart === 'vocab' && (() => {
+              const vAnsweredCount = vocabQuizQuestions.filter((q) => {
+                const raw = vocabQuizAnswers[q.id] ?? '';
+                if (q.kind === 'matching' && q.matchLeft) {
+                  return isMatchingComplete(raw, q.matchLeft.length);
+                }
+                return raw.trim().length > 0;
+              }).length;
+              const vUnansweredCount = Math.max(0, vocabQuizQuestions.length - vAnsweredCount);
+              const vProgressPct =
+                vocabQuizQuestions.length > 0
+                  ? Math.round((vAnsweredCount / vocabQuizQuestions.length) * 100)
+                  : 0;
+              return (
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-display text-xl font-semibold text-[#0B1F3A]">
+                    <h3 className="font-display text-xl font-semibold text-[#2C221E]">
                       2-qism: Lugʻat mashqlari
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                      Darsdagi {lesson.vocabulary.length} ta soʻzdan tuzilgan tasodifiy 8 ta savol (tarjima va gap ichida qoʻllash).
+                    <p className="text-xs text-[#7D7067] mt-0.5 tabular-nums">
+                      Darsdagi {lesson.vocabulary.length} ta soʻzdan tuzilgan {vocabQuizQuestions.length || Math.min(24, lesson.vocabulary.length)} ta savol (tarjima va gap ichida qoʻllash).
                     </p>
                   </div>
                   <button
                     onClick={() => void loadVocabQuiz(vocabQuizSeed + 1)}
                     disabled={vocabQuizLoading}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0B1F3A] bg-white border border-slate-300 rounded-lg hover:border-[#0B1F3A] transition-colors disabled:opacity-60 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#2C221E] bg-white border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] transition-colors disabled:opacity-60 cursor-pointer"
                   >
                     <RotateCw className={`w-3.5 h-3.5 ${vocabQuizLoading ? 'animate-spin' : ''}`} />
                     Yangi savollar
                   </button>
                 </div>
 
+                {vocabQuizQuestions.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs text-[#7D7067] tabular-nums">
+                      <span>Javob berildi: {vAnsweredCount} / {vocabQuizQuestions.length}</span>
+                      <span>{vProgressPct}%</span>
+                    </div>
+                    <div className="h-1.5 bg-[#F4EEE7] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[#B85C4F] transition-all duration-200"
+                        style={{ width: `${vProgressPct}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 {vocabQuizLoading ? (
-                  <div className="py-12 text-center text-sm text-slate-500 border border-dashed border-slate-200 rounded-xl">
+                  <div className="py-12 text-center text-sm text-[#7D7067] border border-dashed border-[#E8DFD6] rounded-xl">
                     Lugʻat mashqlari tayyorlanmoqda...
                   </div>
                 ) : vocabQuizQuestions.length === 0 ? (
-                  <div className="py-12 text-center text-sm text-slate-500 border border-dashed border-slate-200 rounded-xl">
+                  <div className="py-12 text-center text-sm text-[#7D7067] border border-dashed border-[#E8DFD6] rounded-xl">
                     {vocabQuizError || 'Ushbu dars uchun lugʻat mashqlari topilmadi.'}
                   </div>
                 ) : (
@@ -2237,88 +3513,183 @@ export function LessonView({
                       {vocabQuizQuestions.map((vq, idx) => {
                         const fb = vocabQuizResult?.feedback.find((f) => f.questionId === vq.id);
                         const isRight = Boolean(fb?.isCorrect);
-                        const selected = vocabQuizAnswers[vq.id];
+                        const selected = vocabQuizAnswers[vq.id] || '';
                         return (
                           <div
                             key={vq.id}
-                            className="p-5 border border-slate-200 rounded-xl bg-white space-y-3"
+                            className="p-5 border border-[#E8DFD6] rounded-xl bg-white space-y-3"
                           >
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0">
-                                <p className="text-xs font-semibold text-[#9E7311] mb-1 tabular-nums">
+                                <p className="text-xs font-semibold text-[#727760] mb-1 tabular-nums">
                                   {idx + 1}-savol ·{' '}
-                                  {vq.kind === 'tr_to_uz'
-                                    ? 'Turkcha → Oʻzbekcha'
-                                    : vq.kind === 'uz_to_tr'
-                                      ? 'Oʻzbekcha → Turkcha'
-                                      : 'Gap ichida qoʻllash'}
+                                  {vq.kind === 'matching'
+                                    ? 'Eşleştirme (Juftlashtirish)'
+                                    : vq.kind === 'typing_tr'
+                                      ? 'Turkcha yozish'
+                                      : vq.kind === 'tr_to_uz'
+                                        ? 'Turkcha → Oʻzbekcha'
+                                        : vq.kind === 'uz_to_tr'
+                                          ? 'Oʻzbekcha → Turkcha'
+                                          : 'Gap ichida qoʻllash'}
                                 </p>
-                                <p className="text-sm font-semibold text-[#0B1F3A]">
+                                <p className="text-sm font-semibold text-[#2C221E]">
                                   {vq.promptUz}
                                 </p>
+                                {vq.hintUz && (
+                                  <p className="text-xs text-[#7D7067] mt-1">{vq.hintUz}</p>
+                                )}
                               </div>
                               {vq.audioTextTr && (
                                 <button
                                   onClick={() => handleSpeak(`vq-${vq.id}`, vq.audioTextTr!, 'word')}
                                   aria-label="Soʻzni tinglash"
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0B1F3A] bg-slate-50 border border-slate-200 rounded-lg hover:border-[#0B1F3A] shrink-0 cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#2C221E] bg-[#FBF8F5] border border-[#E8DFD6] rounded-lg hover:border-[#2C221E] shrink-0 cursor-pointer"
                                 >
-                                  <Volume2 className="w-3.5 h-3.5 text-[#C8102E]" />
+                                  <Volume2 className="w-3.5 h-3.5 text-[#B85C4F]" />
                                   {speakingKey === `vq-${vq.id}` ? 'Oʻqilmoqda...' : 'Tinglash'}
                                 </button>
                               )}
                             </div>
 
                             {vq.wordTr && (
-                              <p className="font-display text-lg font-semibold text-[#0B1F3A] bg-[#F8FAFC] px-3.5 py-2 rounded-lg border border-slate-200/80 w-fit">
+                              <p className="font-display text-lg font-semibold text-[#2C221E] bg-[#FBF8F5] px-3.5 py-2 rounded-lg border border-[#E8DFD6]/80 w-fit">
                                 {vq.wordTr}
                               </p>
                             )}
 
                             {vq.sentenceTr && (
-                              <p className="text-sm sm:text-base font-medium text-[#0B1F3A] bg-[#F8FAFC] px-3.5 py-2.5 rounded-lg border border-slate-200/80">
+                              <p className="text-sm sm:text-base font-medium text-[#2C221E] bg-[#FBF8F5] px-3.5 py-2.5 rounded-lg border border-[#E8DFD6]/80">
                                 {vq.sentenceTr}
                               </p>
                             )}
 
-                            <div className="grid sm:grid-cols-2 gap-2.5">
-                              {vq.options.map((opt) => {
-                                const isChosen = selected === opt;
-                                const isCorrectOpt = fb ? opt === fb.correctAnswer : false;
-                                let style = 'border-slate-200 hover:border-[#0B1F3A] text-slate-700';
-                                if (fb) {
-                                  if (isCorrectOpt) {
-                                    style =
-                                      'border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold';
+                            {vq.kind === 'matching' && vq.matchLeft && vq.matchRight ? (
+                              <MatchingWidget
+                                key={`${vq.id}-${vocabQuizSeed}`}
+                                leftItems={vq.matchLeft}
+                                rightItems={vq.matchRight}
+                                value={selected}
+                                pairFeedback={fb?.pairFeedback}
+                                onSpeak={(text) => handleSpeak(`vq-m-${vq.id}-${text.slice(0, 8)}`, text, 'word')}
+                                onChange={(jsonMap) => {
+                                  setVocabQuizAnswers((prev) => ({ ...prev, [vq.id]: jsonMap }));
+                                  setVocabQuizResult(null);
+                                }}
+                              />
+                            ) : vq.kind === 'typing_tr' ? (
+                              <div className="space-y-1.5">
+                                <input
+                                  type="text"
+                                  value={selected}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setVocabQuizAnswers((prev) => ({ ...prev, [vq.id]: val }));
+                                    setVocabQuizResult(null);
+                                  }}
+                                  placeholder="Turkcha soʻzni yozing..."
+                                  className="w-full sm:w-80 px-3.5 py-2 text-sm border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
+                                />
+                                <TurkishCharStrip
+                                  onInsert={(ch) => {
+                                    setVocabQuizAnswers((prev) => ({
+                                      ...prev,
+                                      [vq.id]: (prev[vq.id] || '') + ch,
+                                    }));
+                                    setVocabQuizResult(null);
+                                  }}
+                                />
+                              </div>
+                            ) : (
+                              <div className="grid sm:grid-cols-2 gap-2.5">
+                                {vq.options.map((opt) => {
+                                  const isChosen = isSameAnswer(selected, opt);
+                                  const isCorrectOpt = fb ? isSameAnswer(opt, fb.correctAnswer) : false;
+                                  let style = 'border-[#E8DFD6] hover:border-[#2C221E] text-[#4E423B]';
+                                  let badge: string | null = null;
+                                  let badgeStyle = '';
+                                  if (fb) {
+                                    if (isChosen && isCorrectOpt) {
+                                      style = 'border-emerald-600 bg-emerald-50 text-emerald-950 font-semibold';
+                                      badge = '✓ Sizning javobingiz';
+                                      badgeStyle = 'text-emerald-700';
+                                    } else if (isChosen && !isCorrectOpt) {
+                                      style = 'border-[#B85C4F] bg-[#B85C4F]/5 text-[#944237] font-medium';
+                                      badge = '✗ Sizning javobingiz';
+                                      badgeStyle = 'text-[#944237]';
+                                    } else if (!isChosen && isCorrectOpt) {
+                                      style = 'border-dashed border-emerald-500 bg-emerald-50/40 text-emerald-900 font-medium';
+                                      badge = 'Toʻgʻri javob';
+                                      badgeStyle = 'text-emerald-700';
+                                    }
                                   } else if (isChosen) {
-                                    style = 'border-[#C8102E] bg-[#C8102E]/5 text-[#A00C24]';
+                                    style = 'border-[#2C221E] bg-[#2C221E] text-white';
                                   }
-                                } else if (isChosen) {
-                                  style = 'border-[#0B1F3A] bg-[#0B1F3A] text-white';
-                                }
-                                return (
-                                  <button
-                                    key={opt}
-                                    onClick={() => {
-                                      setVocabQuizAnswers((prev) => ({ ...prev, [vq.id]: opt }));
-                                      setVocabQuizResult(null);
-                                    }}
-                                    className={`text-left px-4 py-2.5 text-sm border rounded-lg transition-colors cursor-pointer ${style}`}
-                                  >
-                                    {opt}
-                                  </button>
-                                );
-                              })}
-                            </div>
+                                  return (
+                                    <button
+                                      key={opt}
+                                      type="button"
+                                      onClick={() => {
+                                        setVocabQuizAnswers((prev) => ({ ...prev, [vq.id]: opt }));
+                                        setVocabQuizResult(null);
+                                      }}
+                                      className={`text-left px-4 py-2.5 text-sm border rounded-lg transition-colors cursor-pointer flex items-center justify-between gap-2 ${style}`}
+                                    >
+                                      <span>{opt}</span>
+                                      {badge && (
+                                        <span className={`text-[11px] font-semibold whitespace-nowrap shrink-0 ${badgeStyle}`}>
+                                          {badge}
+                                        </span>
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
 
-                            {fb && (
+                            {fb && vq.kind !== 'matching' && (() => {
+                              const isUnanswered = selected.trim().length === 0;
+                              if (isRight) {
+                                return (
+                                  <p className="text-xs font-medium text-emerald-700">
+                                    Toʻgʻri! {fb.explanationUz}
+                                  </p>
+                                );
+                              }
+                              if (isUnanswered) {
+                                return (
+                                  <p className="text-xs font-medium text-[#727760]">
+                                    {formatFeedbackLine(
+                                      'Javob belgilanmagan. Toʻgʻri javob',
+                                      fb.correctAnswer,
+                                      fb.explanationUz,
+                                    )}
+                                  </p>
+                                );
+                              }
+                              return (
+                                <p className="text-xs font-medium text-[#944237]">
+                                  {formatFeedbackLine(
+                                    `Notoʻgʻri. Sizning javobingiz: "${selected.trim()}" · Toʻgʻri javob`,
+                                    fb.correctAnswer,
+                                    fb.explanationUz,
+                                  )}
+                                </p>
+                              );
+                            })()}
+                            {fb && vq.kind === 'matching' && (
                               <p
                                 className={`text-xs font-medium ${
-                                  isRight ? 'text-emerald-700' : 'text-[#A00C24]'
+                                  isRight
+                                    ? 'text-emerald-700'
+                                    : selected.trim().length === 0
+                                      ? 'text-[#727760]'
+                                      : 'text-[#944237]'
                                 }`}
                               >
-                                {isRight ? 'Toʻgʻri! ' : `Notoʻgʻri. Toʻgʻri javob: "${fb.correctAnswer}". `}
-                                {fb.explanationUz}
+                                {selected.trim().length === 0
+                                  ? `Javob belgilanmagan. ${fb.explanationUz}`
+                                  : fb.explanationUz}
                               </p>
                             )}
                           </div>
@@ -2327,7 +3698,13 @@ export function LessonView({
                     </div>
 
                     {vocabQuizError && (
-                      <p className="text-xs font-medium text-[#C8102E]">{vocabQuizError}</p>
+                      <p className="text-xs font-medium text-[#B85C4F]">{vocabQuizError}</p>
+                    )}
+
+                    {vUnansweredCount > 0 && !vocabQuizResult && (
+                      <p className="text-xs font-medium text-[#727760] bg-[#C99B2E]/10 border border-[#C99B2E]/30 rounded-lg px-3.5 py-2 tabular-nums">
+                        Diqqat: {vUnansweredCount} ta savolga hali javob belgilanmagan. Tekshirishdan oldin barchasini toʻldirishingiz mumkin.
+                      </p>
                     )}
 
                     <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
@@ -2335,19 +3712,19 @@ export function LessonView({
                         <button
                           onClick={handleCheckVocabQuiz}
                           disabled={checkingVocabQuiz}
-                          className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0B1F3A] rounded-lg hover:bg-[#132D52] transition-colors disabled:opacity-60 cursor-pointer"
+                          className="px-5 py-2.5 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] transition-colors disabled:opacity-60 cursor-pointer"
                         >
                           {checkingVocabQuiz ? 'Tekshirilmoqda...' : 'Javoblarni tekshirish'}
                         </button>
                         {vocabQuizResult && (
-                          <p className="text-sm font-semibold text-[#0B1F3A] tabular-nums">
+                          <p className="text-sm font-semibold text-[#2C221E] tabular-nums">
                             Lugʻat mashqlari natijasi: {vocabQuizResult.score}% ({vocabQuizResult.correctCount}/{vocabQuizResult.totalCount})
                           </p>
                         )}
                       </div>
                       <button
                         onClick={() => setExercisePart('grammar')}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1F3A] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2C221E] hover:underline cursor-pointer"
                       >
                         <ArrowLeft className="w-3.5 h-3.5" />
                         1-qism: Grammatika mashqlariga qaytish
@@ -2356,7 +3733,8 @@ export function LessonView({
                   </>
                 )}
               </div>
-            )}
+              );
+            })()}
           </div>
         )}
       </div>
@@ -2367,18 +3745,18 @@ export function LessonView({
           {prevLessonId && (
             <button
               onClick={() => onOpenLesson(prevLessonId)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#0B1F3A] bg-white border border-slate-200 rounded-lg hover:border-[#0B1F3A] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#2C221E] bg-white border border-[#E8DFD6] rounded-lg hover:border-[#2C221E] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
-              Oldingi dars
+              {t.lesson.prevLesson}
             </button>
           )}
           {nextLessonId && (
             <button
               onClick={() => onOpenLesson(nextLessonId)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#0B1F3A] bg-white border border-slate-200 rounded-lg hover:border-[#0B1F3A] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#2C221E] bg-white border border-[#E8DFD6] rounded-lg hover:border-[#2C221E] transition-colors cursor-pointer"
             >
-              Keyingi dars
+              {t.lesson.nextLesson}
               <ArrowRight className="w-4 h-4" />
             </button>
           )}
@@ -2389,16 +3767,16 @@ export function LessonView({
           disabled={completing}
           className={`inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-lg transition-colors w-full sm:w-auto cursor-pointer ${
             localDone
-              ? 'bg-[#9E7311] text-white hover:bg-[#825e0d]'
-              : 'bg-[#C8102E] text-white hover:bg-[#A00C24]'
+              ? 'bg-[#727760] text-white hover:bg-[#825e0d]'
+              : 'bg-[#B85C4F] text-white hover:bg-[#944237]'
           }`}
         >
           <CheckCircle2 className="w-4 h-4" />
           {completing
-            ? 'Saqlanmoqda...'
+            ? '...'
             : localDone
-              ? 'Dars tugatilgan (Qayta saqlash)'
-              : 'Darsni yakunlash (+40 XP)'}
+              ? t.lesson.completedLabel
+              : `${t.lesson.markComplete} (+40 XP)`}
         </button>
       </div>
     </div>

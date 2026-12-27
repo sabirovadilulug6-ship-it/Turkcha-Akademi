@@ -1,6 +1,7 @@
-import { X } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { apiRequest } from '../lib/api';
+import { useLanguage } from '../lib/i18n';
 import type { LevelCode, UserProfile } from '../types/academy';
 
 export type AuthMode = 'login' | 'register' | 'reset' | 'admin';
@@ -9,14 +10,16 @@ interface AuthModalProps {
   open: boolean;
   initialMode: AuthMode;
   onClose: () => void;
-  onAuthenticated: (token: string, user: UserProfile) => void;
+  onAuthenticated: (token: string, user: UserProfile, usedMode?: AuthMode) => void;
 }
 
 export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthModalProps) {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [startingLevel, setStartingLevel] = useState<LevelCode>('A1');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -31,6 +34,7 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
     setMode(initialMode);
     setError('');
     setInfo('');
+    setShowPassword(false);
   }, [initialMode, open]);
 
   useEffect(() => {
@@ -61,13 +65,13 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
           method: 'POST',
           body: { fullName, email, password, startingLevel },
         });
-        onAuthenticated(res.token, res.user);
+        onAuthenticated(res.token, res.user, 'register');
       } else if (mode === 'login') {
         const res = await apiRequest<{ token: string; user: UserProfile }>('/api/auth/login', {
           method: 'POST',
           body: { email, password },
         });
-        onAuthenticated(res.token, res.user);
+        onAuthenticated(res.token, res.user, 'login');
       } else if (mode === 'reset') {
         const res = await apiRequest<{ message: string }>('/api/auth/password-reset-request', {
           method: 'POST',
@@ -80,13 +84,13 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
             method: 'POST',
             body: { fullName: fullName || 'Dilnoza Sabirova', email, password },
           });
-          onAuthenticated(res.token, res.user);
+          onAuthenticated(res.token, res.user, 'admin');
         } else {
           const res = await apiRequest<{ token: string; user: UserProfile }>('/api/admin/login', {
             method: 'POST',
             body: { email: email || undefined, passcode: password },
           });
-          onAuthenticated(res.token, res.user);
+          onAuthenticated(res.token, res.user, 'admin');
         }
       }
     } catch (err) {
@@ -97,36 +101,36 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#071529]/60 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-2xl p-6 sm:p-8 animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#211916]/60 backdrop-blur-sm p-4">
+      <div className="relative w-full max-w-md clay-card rounded-[30px] shadow-2xl p-6 sm:p-8 animate-fade-in">
         <button
           onClick={onClose}
-          aria-label="Yopish"
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-[#0B1F3A] rounded-lg transition-colors cursor-pointer"
+          aria-label={t.auth.close}
+          className="absolute top-4 right-4 p-2 text-[#9A8D84] hover:text-[#2C221E] rounded-lg transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h2 className="font-display text-2xl font-semibold text-[#0B1F3A] mb-1">
-          {mode === 'login' && 'Shaxsiy kabinetga kirish'}
-          {mode === 'register' && 'Talaba sifatida roʻyxatdan oʻtish'}
-          {mode === 'reset' && 'Parolni tiklash'}
-          {mode === 'admin' && (isFirstRunClaim ? 'Administrator hisobini faollashtirish' : 'Administrator kirishi')}
+        <h2 className="font-display text-2xl font-semibold text-[#2C221E] mb-1">
+          {mode === 'login' && t.auth.titleLogin}
+          {mode === 'register' && t.auth.titleRegister}
+          {mode === 'reset' && t.auth.titleReset}
+          {mode === 'admin' && (isFirstRunClaim ? t.auth.titleAdminClaim : t.auth.titleAdmin)}
         </h2>
-        <p className="text-sm text-slate-500 mb-6">
-          {mode === 'login' && 'Darslar, natijalar va sertifikatlaringizni davom ettiring.'}
-          {mode === 'register' && 'Bepul hisob oching va A1 dan C1 gacha 50 darsni boshlang.'}
-          {mode === 'reset' && 'Roʻyxatdan oʻtgan elektron pochta manzilingizni kiriting.'}
+        <p className="text-sm text-[#7D7067] mb-6">
+          {mode === 'login' && t.auth.subLogin}
+          {mode === 'register' && t.auth.subRegister}
+          {mode === 'reset' && t.auth.subReset}
           {mode === 'admin' &&
             (isFirstRunClaim
-              ? 'Birinchi marta sozlash: boshqaruv paneli uchun shaxsiy administrator parolini oʻrnating.'
+              ? t.auth.subAdminClaim
               : isSupabaseMode
-                ? 'Administrator huquqiga ega elektron pochta va parol bilan kiring.'
-                : 'Darslar, imtihonlar va sertifikatlarni boshqarish paneli.')}
+                ? t.auth.subAdminSupabase
+                : t.auth.subAdminLocal)}
         </p>
 
         {/* Mode Switcher */}
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg mb-6">
+        <div className="flex items-center gap-1 p-1 bg-[#F4EEE7] rounded-lg mb-6">
           {(['login', 'register', 'admin'] as const).map((tab) => (
             <button
               key={tab}
@@ -138,22 +142,22 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
               }}
               className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 mode === tab
-                  ? 'bg-white text-[#0B1F3A] shadow-sm'
-                  : 'text-slate-600 hover:text-[#0B1F3A]'
+                  ? 'bg-white text-[#2C221E] shadow-sm'
+                  : 'text-[#6B5E56] hover:text-[#2C221E]'
               }`}
             >
-              {tab === 'login' ? 'Kirish' : tab === 'register' ? 'Roʻyxatdan oʻtish' : 'Admin'}
+              {tab === 'login' ? t.auth.tabLogin : tab === 'register' ? t.auth.tabRegister : t.auth.tabAdmin}
             </button>
           ))}
         </div>
 
         {error && (
-          <div className="mb-4 px-4 py-3 text-sm text-[#A00C24] bg-[#C8102E]/5 border border-[#C8102E]/20 rounded-lg">
+          <div className="mb-4 px-4 py-3 text-sm text-[#944237] bg-[#B85C4F]/5 border border-[#B85C4F]/20 rounded-lg">
             {error}
           </div>
         )}
         {info && (
-          <div className="mb-4 px-4 py-3 text-sm text-[#0B1F3A] bg-[#0B1F3A]/5 border border-[#0B1F3A]/15 rounded-lg">
+          <div className="mb-4 px-4 py-3 text-sm text-[#2C221E] bg-[#2C221E]/5 border border-[#2C221E]/15 rounded-lg">
             {info}
           </div>
         )}
@@ -161,72 +165,95 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
         <form onSubmit={handleSubmit} className="space-y-4">
           {(mode === 'register' || isFirstRunClaim) && (
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                Toʻliq ism-familiya
+              <label className="block text-xs font-medium text-[#4E423B] mb-1.5">
+                {t.auth.fullName}
               </label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder={isFirstRunClaim ? 'Dilnoza Sabirova' : 'Masalan: Malika Karimova'}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:border-[#0B1F3A] focus:outline-none"
+                placeholder={isFirstRunClaim ? 'Dilnoza Sabirova' : t.auth.fullNamePlaceholder}
+                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
               />
+              {mode === 'register' && (
+                <div
+                  role="note"
+                  className="mt-2 flex items-start gap-2 rounded-lg border border-amber-300/90 bg-amber-50/90 px-3 py-2 text-xs leading-relaxed text-amber-950"
+                >
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+                  <span className="font-medium">{t.auth.fullNameCertWarning}</span>
+                </div>
+              )}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Elektron pochta {mode === 'admin' && !isFirstRunClaim && !isSupabaseMode ? '(ixtiyoriy)' : ''}
+            <label className="block text-xs font-medium text-[#4E423B] mb-1.5">
+              {t.auth.email} {mode === 'admin' && !isFirstRunClaim && !isSupabaseMode ? t.auth.optional : ''}
             </label>
             <input
               type="email"
+              name="email"
+              autoComplete="email"
               required={mode !== 'admin' || Boolean(isFirstRunClaim) || isSupabaseMode}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="ismingiz@email.com"
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:border-[#0B1F3A] focus:outline-none"
+              className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
             />
           </div>
 
           {mode !== 'reset' && (
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label className="block text-xs font-medium text-[#4E423B] mb-1.5">
                 {mode === 'admin'
                   ? isFirstRunClaim
-                    ? 'Yangi admin paroli (kamida 8 belgi)'
+                    ? t.auth.newAdminPassword
                     : isSupabaseMode
-                      ? 'Parol'
-                      : 'Administrator paroli'
-                  : 'Parol'}
+                      ? t.auth.password
+                      : t.auth.adminPassword
+                  : t.auth.password}
               </label>
-              <input
-                type="password"
-                required
-                minLength={mode === 'register' ? 6 : isFirstRunClaim ? 8 : 1}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:border-[#0B1F3A] focus:outline-none"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  autoComplete={mode === 'register' || isFirstRunClaim ? 'new-password' : 'current-password'}
+                  required
+                  minLength={mode === 'register' ? 6 : isFirstRunClaim ? 8 : 1}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full pl-3.5 pr-11 py-2.5 text-sm bg-white border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#7D7067] hover:text-[#2C221E] rounded-md transition-colors cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
           )}
 
           {mode === 'register' && (
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                Boshlangʻich darajangiz
+              <label className="block text-xs font-medium text-[#4E423B] mb-1.5">
+                {t.auth.startingLevel}
               </label>
               <select
                 value={startingLevel}
                 onChange={(e) => setStartingLevel(e.target.value as LevelCode)}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:border-[#0B1F3A] focus:outline-none"
+                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
               >
-                <option value="A1">A1 — Boshlangʻich (Noldan)</option>
-                <option value="A2">A2 — Asosiy daraja</option>
-                <option value="B1">B1 — Oʻrta daraja</option>
-                <option value="B2">B2 — Yuqori oʻrta</option>
-                <option value="C1">C1 — Mukammal daraja</option>
+                <option value="A1">{t.auth.levelA1}</option>
+                <option value="A2">{t.auth.levelA2}</option>
+                <option value="B1">{t.auth.levelB1}</option>
+                <option value="B2">{t.auth.levelB2}</option>
+                <option value="C1">{t.auth.levelC1}</option>
               </select>
             </div>
           )}
@@ -234,19 +261,19 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#0B1F3A] rounded-lg hover:bg-[#132D52] disabled:opacity-60 transition-colors cursor-pointer"
+            className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] disabled:opacity-60 transition-colors cursor-pointer"
           >
             {loading
-              ? 'Yuklanmoqda...'
+              ? t.auth.loading
               : mode === 'login'
-                ? 'Tizimga kirish'
+                ? t.auth.submitLogin
                 : mode === 'register'
-                  ? 'Hisob yaratish'
+                  ? t.auth.submitRegister
                   : mode === 'reset'
-                    ? 'Tiklash soʻrovini yuborish'
+                    ? t.auth.submitReset
                     : isFirstRunClaim
-                      ? 'Admin parolini oʻrnatish va kirish'
-                      : 'Admin panelga kirish'}
+                      ? t.auth.submitAdminClaim
+                      : t.auth.submitAdmin}
           </button>
         </form>
 
@@ -254,9 +281,9 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
           <button
             type="button"
             onClick={() => setMode('reset')}
-            className="mt-4 w-full text-center text-xs text-slate-500 hover:text-[#0B1F3A] transition-colors cursor-pointer"
+            className="mt-4 w-full text-center text-xs text-[#7D7067] hover:text-[#2C221E] transition-colors cursor-pointer"
           >
-            Parolni unutdingizmi?
+            {t.auth.forgotPassword}
           </button>
         )}
       </div>

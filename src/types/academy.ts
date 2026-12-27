@@ -57,7 +57,19 @@ export interface ExerciseCheckResult {
   feedback: ExerciseFeedbackItem[];
 }
 
-export type VocabQuizKind = 'tr_to_uz' | 'uz_to_tr' | 'fill_context';
+export type VocabQuizKind =
+  | 'tr_to_uz'
+  | 'uz_to_tr'
+  | 'fill_context'
+  | 'typing_tr'
+  | 'matching';
+
+export interface MatchingPairFeedback {
+  left: string;
+  selectedRight: string;
+  correctRight: string;
+  isCorrect: boolean;
+}
 
 export interface VocabQuizQuestion {
   id: string;
@@ -65,8 +77,11 @@ export interface VocabQuizQuestion {
   promptUz: string;
   wordTr?: string;
   sentenceTr?: string;
+  hintUz?: string;
   audioTextTr?: string;
   options: string[];
+  matchLeft?: Array<{ text: string; audioTextTr?: string }>;
+  matchRight?: string[];
 }
 
 export interface VocabQuizResponse {
@@ -80,6 +95,7 @@ export interface VocabQuizFeedbackItem {
   isCorrect: boolean;
   correctAnswer: string;
   explanationUz: string;
+  pairFeedback?: MatchingPairFeedback[];
 }
 
 export interface VocabQuizCheckResult {
@@ -87,6 +103,52 @@ export interface VocabQuizCheckResult {
   correctCount: number;
   totalCount: number;
   feedback: VocabQuizFeedbackItem[];
+}
+
+export type GrammarQuizKind =
+  | 'original_mc'
+  | 'original_fill'
+  | 'fill_grammar'
+  | 'fill_grammar_type'
+  | 'sentence_build'
+  | 'matching'
+  | 'tr_match'
+  | 'uz_match'
+  | 'word_order';
+
+export interface GrammarQuizQuestion {
+  id: string;
+  kind: GrammarQuizKind;
+  type: 'multiple_choice' | 'fill_blank' | 'sentence_build' | 'matching';
+  promptUz: string;
+  sentenceTr?: string;
+  hintUz?: string;
+  audioTextTr?: string;
+  options?: string[];
+  shuffledWords?: string[];
+  matchLeft?: Array<{ text: string; audioTextTr?: string }>;
+  matchRight?: string[];
+}
+
+export interface GrammarQuizResponse {
+  seed: number;
+  totalAvailable: number;
+  questions: GrammarQuizQuestion[];
+}
+
+export interface GrammarQuizFeedbackItem {
+  questionId: string;
+  isCorrect: boolean;
+  correctAnswer: string;
+  explanationUz: string;
+  pairFeedback?: MatchingPairFeedback[];
+}
+
+export interface GrammarQuizCheckResult {
+  score: number;
+  correctCount: number;
+  totalCount: number;
+  feedback: GrammarQuizFeedbackItem[];
 }
 
 export interface ListeningQuestionItem {
@@ -200,6 +262,26 @@ export interface SpeakingCheckResult {
   feedbackUz: string;
 }
 
+export interface RoleplayCheckResult {
+  score: number;
+  levelLabelUz: string;
+  transcript: string;
+  feedbackUz: string;
+  tipsUz: string[];
+  matchedKeywords: string[];
+  bestSampleTr: string;
+  bestSampleUz: string;
+  source: 'gemini' | 'local';
+}
+
+export interface SpeakingAudioAnalyzeResponse {
+  transcript: string;
+  source: 'gemini' | 'browser' | 'none';
+  geminiUnavailable?: boolean;
+  checkResult?: SpeakingCheckResult;
+  roleplayResult?: RoleplayCheckResult;
+}
+
 export interface Lesson {
   id: string;
   levelCode: LevelCode;
@@ -241,17 +323,42 @@ export interface LessonSummary {
   exerciseScore?: number;
 }
 
+export interface ExamSectionSummary {
+  sectionUz: string;
+  count: number;
+}
+
+export interface ExamSectionScore {
+  sectionUz: string;
+  correctCount: number;
+  totalCount: number;
+  score: number;
+}
+
+export interface ExamTopicScore {
+  lessonId: string;
+  topicUz: string;
+  correctCount: number;
+  totalCount: number;
+  score: number;
+}
+
 export interface ExamQuestionPublic {
   id: string;
   sectionUz: string;
+  topicUz?: string;
+  lessonId?: string;
   promptUz: string;
   contextTr?: string;
+  passageTitleUz?: string;
+  audioTextTr?: string;
   options: string[];
 }
 
 export interface ExamQuestionFull extends ExamQuestionPublic {
   correctIndex: number;
   explanationUz: string;
+  transcriptTr?: string;
 }
 
 export interface LevelExamPublic {
@@ -261,6 +368,8 @@ export interface LevelExamPublic {
   durationMinutes: number;
   passScore: number;
   questionCount: number;
+  topicCount?: number;
+  sections?: ExamSectionSummary[];
   questions: ExamQuestionPublic[];
 }
 
@@ -277,12 +386,15 @@ export interface ExamAttemptResult {
   correctCount: number;
   totalCount: number;
   submittedAt: string;
+  sectionScores?: ExamSectionScore[];
+  topicScores?: ExamTopicScore[];
   feedback?: Array<{
     questionId: string;
     selectedIndex: number;
     correctIndex: number;
     isCorrect: boolean;
     explanationUz: string;
+    transcriptTr?: string;
   }>;
   issuedCertificate?: CertificateRecord | null;
   issuedMasterCertificate?: CertificateRecord | null;
@@ -403,4 +515,69 @@ export interface AdminStudentRow {
   bestExamScore: number | null;
   createdAt: string;
   lastActiveAt: string;
+}
+
+export interface FounderChatMessage {
+  id: string;
+  clientMsgId?: string;
+  threadUserId: string;
+  senderUserId: string;
+  senderRole: 'student' | 'founder';
+  senderName: string;
+  senderEmail: string;
+  body: string;
+  createdAt: string;
+  readByFounder: boolean;
+  readByStudent: boolean;
+}
+
+export interface FounderChatThreadSummary {
+  threadUserId: string;
+  studentName: string;
+  studentEmail: string;
+  lastMessage: string;
+  lastSenderRole: 'student' | 'founder';
+  lastMessageAt: string;
+  unreadCount: number;
+  totalMessages: number;
+}
+
+export interface FounderChatStatus {
+  isFounder: boolean;
+  unreadCount: number;
+}
+
+export interface StudentReview {
+  id: string;
+  authorName: string;
+  levelCode: LevelCode;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  updatedAt: string;
+  isOwn?: boolean;
+}
+
+export interface ReviewsSummaryResponse {
+  studentCount: number;
+  totalReviews: number;
+  averageRating: number;
+  distribution: Record<1 | 2 | 3 | 4 | 5, number>;
+  reviews: StudentReview[];
+}
+
+export interface TranslatedLessonContent {
+  lessonId: string;
+  language: string;
+  title: string;
+  summary: string;
+  category: string;
+  grammarTitle: string;
+  grammarExplanation: string;
+  grammarExamples: Array<{ uz: string; noteUz?: string }>;
+  vocabulary: Array<{ id: string; meaningUz: string; exampleUz: string }>;
+  dialogue: string[];
+  listeningTranslation: string;
+  cached?: boolean;
+  updatedAt: string;
 }

@@ -1,11 +1,27 @@
-import { ArrowLeft, Award, CheckCircle2, Clock, Download, XCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Download,
+  Headphones,
+  Loader2,
+  PenLine,
+  Square,
+  Volume2,
+  XCircle,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { apiRequest } from '../lib/api';
+import { speakTurkishText, stopActiveAudio } from '../lib/audio';
+import { HERO_IMAGE, LEVEL_IMAGES, STORYBOOK_SKY_BG } from '../lib/images';
 import { downloadCertificatePdf } from '../lib/pdfCertificate';
 import type {
   CertificateRecord,
   DashboardData,
   ExamAttemptResult,
+  ExamSectionSummary,
   LevelCode,
   LevelExamPublic,
   UserProfile,
@@ -25,6 +41,20 @@ interface ExamCatalogItem {
   durationMinutes: number;
   passScore: number;
   questionCount: number;
+  topicCount?: number;
+  sections?: ExamSectionSummary[];
+}
+
+const SECTION_LABEL_UZ: Record<string, string> = {
+  Dinleme: 'Dinleme (Tinglash)',
+  Okuma: 'Okuma (Oʻqish)',
+  Grammatika: 'Grammatika',
+  'Lugʻat': 'Lugʻat va iboralar',
+  Yazma: 'Yazma va muloqot',
+};
+
+function getSectionDisplay(sectionUz: string): string {
+  return SECTION_LABEL_UZ[sectionUz] || sectionUz;
 }
 
 export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: ExamsViewProps) {
@@ -36,12 +66,24 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [timeLeftSec, setTimeLeftSec] = useState(0);
+  const [activeSection, setActiveSection] = useState<string>('ALL');
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
+  const [audioError, setAudioError] = useState('');
+  const [confirmUnanswered, setConfirmUnanswered] = useState(false);
+  const [expandedPassages, setExpandedPassages] = useState<Record<string, boolean>>({});
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong'>('all');
 
   useEffect(() => {
     apiRequest<{ exams: ExamCatalogItem[] }>('/api/exams')
       .then((res) => setCatalog(res.exams))
       .catch(() => setError('Imtihonlar roʻyxatini yuklab boʻlmadi.'))
       .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopActiveAudio();
+    };
   }, []);
 
   useEffect(() => {
@@ -52,25 +94,74 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
     return () => window.clearInterval(timer);
   }, [activeExam, result, timeLeftSec]);
 
+  const sections = useMemo<ExamSectionSummary[]>(() => {
+    if (!activeExam) return [];
+    if (activeExam.sections && activeExam.sections.length > 0) return activeExam.sections;
+    const map = new Map<string, number>();
+    for (const q of activeExam.questions) {
+      map.set(q.sectionUz, (map.get(q.sectionUz) ?? 0) + 1);
+    }
+    return Array.from(map.entries()).map(([sectionUz, count]) => ({ sectionUz, count }));
+  }, [activeExam]);
+
   const startExam = async (level: LevelCode) => {
     if (!user) {
       onRequireAuth();
       return;
     }
+    stopActiveAudio();
+    setSpeakingKey(null);
+    setAudioError('');
     setError('');
     setResult(null);
     setAnswers({});
+    setActiveSection('ALL');
+    setConfirmUnanswered(false);
+    setExpandedPassages({});
+    setReviewFilter('all');
     try {
       const res = await apiRequest<{ exam: LevelExamPublic }>(`/api/exams/${level}`);
       setActiveExam(res.exam);
       setTimeLeftSec(res.exam.durationMinutes * 60);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Imtihonni boshlab boʻlmadi.');
     }
   };
 
-  const handleSubmit = async () => {
+  const exitExam = () => {
+    stopActiveAudio();
+    setSpeakingKey(null);
+    setAudioError('');
+    setConfirmUnanswered(false);
+    setActiveExam(null);
+    setResult(null);
+  };
+
+  const handlePlayAudio = async (key: string, textTr: string, speed = 1.0) => {
+    if (speakingKey === key) {
+      stopActiveAudio();
+      setSpeakingKey(null);
+      return;
+    }
+    setAudioError('');
+    setSpeakingKey(key);
+    try {
+      await speakTurkishText(textTr, 'dialogue', speed, 'female');
+    } catch (err) {
+      setAudioError(
+        err instanceof Error ? err.message : 'Audioni ijro etib boʻlmadi. Qaytadan urinib koʻring.'
+      );
+    } finally {
+      setSpeakingKey((prev) => (prev === key ? null : prev));
+    }
+  };
+
+  const submitNow = async () => {
     if (!activeExam || submitting) return;
+    stopActiveAudio();
+    setSpeakingKey(null);
+    setConfirmUnanswered(false);
     setSubmitting(true);
     setError('');
     try {
@@ -79,12 +170,40 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
         body: { answers },
       });
       setResult(res);
+      setReviewFilter('all');
       onExamCompleted();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Imtihonni yuborishda xatolik.');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmitClick = () => {
+    if (!activeExam || submitting) return;
+    const unanswered = activeExam.questionCount - Object.keys(answers).length;
+    if (unanswered > 0 && !confirmUnanswered && timeLeftSec > 0) {
+      setConfirmUnanswered(true);
+      return;
+    }
+    void submitNow();
+  };
+
+  const jumpToQuestion = (qId: string, sectionUz: string) => {
+    if (activeSection !== 'ALL' && activeSection !== sectionUz) {
+      setActiveSection('ALL');
+    }
+    window.setTimeout(() => {
+      const el = document.getElementById(`exam-q-${qId}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 40);
+  };
+
+  const jumpToFirstUnanswered = () => {
+    if (!activeExam) return;
+    const missing = activeExam.questions.find((q) => answers[q.id] === undefined);
+    if (missing) jumpToQuestion(missing.id, missing.sectionUz);
   };
 
   const formatTimer = (sec: number) => {
@@ -95,7 +214,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-16 text-center text-sm text-slate-500">
+      <div className="max-w-5xl mx-auto px-4 py-16 text-center text-sm text-[#7D7067]">
         Imtihonlar yuklanmoqda...
       </div>
     );
@@ -104,80 +223,333 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
   // Active Exam Runner
   if (activeExam && !result) {
     const answeredCount = Object.keys(answers).length;
+    const unansweredCount = Math.max(0, activeExam.questionCount - answeredCount);
+    const progressPct =
+      activeExam.questionCount > 0
+        ? Math.round((answeredCount / activeExam.questionCount) * 100)
+        : 0;
+    const isLowTime = timeLeftSec > 0 && timeLeftSec <= 300;
+    const isTimeUp = timeLeftSec === 0;
+
+    const visibleQuestions =
+      activeSection === 'ALL'
+        ? activeExam.questions
+        : activeExam.questions.filter((q) => q.sectionUz === activeSection);
+
+    // Track which reading passages have already been shown in the current filtered view
+    const shownPassages = new Set<string>();
+
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200 mb-8">
-          <div>
-            <button
-              onClick={() => setActiveExam(null)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[#0B1F3A] mb-2 cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Imtihonlardan chiqish
-            </button>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B1F3A]">
-              {activeExam.titleUz}
-            </h1>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-in">
+        {/* Sticky Top Exam Header */}
+        <div className="sticky top-[76px] z-20 px-5 sm:px-6 py-4 bg-white border border-[#E8DFD6] rounded-2xl soft-card-shadow mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <button
+                type="button"
+                onClick={exitExam}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7D7067] hover:text-[#2C221E] mb-1 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Imtihonlardan chiqish
+              </button>
+              <h1 className="font-display text-xl sm:text-2xl font-semibold text-[#2C221E] truncate">
+                {activeExam.titleUz}
+              </h1>
+            </div>
+            <div className="flex items-center gap-3 text-xs sm:text-sm tabular-nums shrink-0">
+              <span className="text-[#6B5E56] font-medium">
+                {answeredCount}/{activeExam.questionCount} ({progressPct}%)
+              </span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-semibold ${
+                  isTimeUp
+                    ? 'bg-[#B85C4F] text-white'
+                    : isLowTime
+                      ? 'bg-[#B85C4F]/10 text-[#B85C4F] border border-[#B85C4F]/30'
+                      : 'bg-[#2C221E] text-white'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                {isTimeUp ? 'Vaqt tugadi' : formatTimer(timeLeftSec)}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-4 text-sm tabular-nums">
-            <span className="text-slate-600">
-              Javoblar: {answeredCount}/{activeExam.questionCount}
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0B1F3A] text-white rounded-lg font-mono text-xs">
-              <Clock className="w-3.5 h-3.5" />
-              {formatTimer(timeLeftSec)}
-            </span>
+
+          {/* Progress Bar */}
+          <div className="mt-3 h-1.5 bg-[#E8DFD6] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#2C221E] transition-all duration-200"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+
+          {/* Section Filter Tabs */}
+          {sections.length > 1 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveSection('ALL')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer tabular-nums ${
+                  activeSection === 'ALL'
+                    ? 'bg-[#2C221E] text-white border-[#2C221E]'
+                    : 'bg-white text-[#6B5E56] border-[#E8DFD6] hover:border-[#2C221E]'
+                }`}
+              >
+                Barchasi ({answeredCount}/{activeExam.questionCount})
+              </button>
+              {sections.map((sec) => {
+                const secQuestions = activeExam.questions.filter(
+                  (q) => q.sectionUz === sec.sectionUz
+                );
+                const secDone = secQuestions.filter((q) => answers[q.id] !== undefined).length;
+                const active = activeSection === sec.sectionUz;
+                return (
+                  <button
+                    key={sec.sectionUz}
+                    type="button"
+                    onClick={() => setActiveSection(sec.sectionUz)}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer tabular-nums ${
+                      active
+                        ? 'bg-[#2C221E] text-white border-[#2C221E]'
+                        : secDone === sec.count
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:border-emerald-400'
+                          : 'bg-white text-[#6B5E56] border-[#E8DFD6] hover:border-[#2C221E]'
+                    }`}
+                  >
+                    {sec.sectionUz} ({secDone}/{sec.count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Question Number Quick Navigator */}
+        <div className="bg-white border border-[#E8DFD6] rounded-xl p-4 mb-6">
+          <p className="text-xs font-medium text-[#7D7067] mb-2.5 tabular-nums">
+            Tezkor oʻtish ({activeExam.questionCount} savol · barcha {activeExam.topicCount || 10} ta mavzu):
+          </p>
+          <div className="flex flex-wrap gap-1">
+            {activeExam.questions.map((q, idx) => {
+              const isAnswered = answers[q.id] !== undefined;
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => jumpToQuestion(q.id, q.sectionUz)}
+                  title={`${idx + 1}-savol · ${q.sectionUz}${q.topicUz ? ` · ${q.topicUz}` : ''}`}
+                  className={`w-7 h-7 rounded-md text-[11px] font-semibold tabular-nums border transition-colors cursor-pointer ${
+                    isAnswered
+                      ? 'bg-[#2C221E] text-white border-[#2C221E]'
+                      : 'bg-white text-[#6B5E56] border-[#E8DFD6] hover:border-[#2C221E]'
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {error && (
-          <div className="mb-6 px-4 py-3 text-sm text-[#A00C24] bg-[#C8102E]/5 border border-[#C8102E]/20 rounded-lg">
-            {error}
+        {(error || audioError) && (
+          <div className="mb-6 px-4 py-3 text-sm text-[#944237] bg-[#B85C4F]/5 border border-[#B85C4F]/20 rounded-lg">
+            {error || audioError}
           </div>
         )}
 
-        <div className="space-y-6">
-          {activeExam.questions.map((q, idx) => (
-            <div key={q.id} className="bg-white border border-slate-200 rounded-xl p-6">
-              <p className="text-xs text-slate-500 mb-2 tabular-nums">
-                {idx + 1}-savol · {q.sectionUz}
-              </p>
-              <p className="text-base font-semibold text-[#0B1F3A] mb-3">{q.promptUz}</p>
-              {q.contextTr && (
-                <p className="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-4 mb-4 italic">
-                  “{q.contextTr}”
-                </p>
-              )}
-              <div className="grid sm:grid-cols-2 gap-2.5">
-                {q.options.map((opt, optIdx) => {
-                  const selected = answers[q.id] === optIdx;
-                  return (
-                    <button
-                      key={optIdx}
-                      onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
-                      className={`text-left px-4 py-3 text-sm border rounded-lg transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] font-medium'
-                          : 'bg-white text-slate-700 border-slate-200 hover:border-[#0B1F3A]'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
+        {/* Questions List */}
+        <div className="space-y-5">
+          {visibleQuestions.map((q) => {
+            const globalIdx = activeExam.questions.findIndex((item) => item.id === q.id);
+            const passageKey = q.passageTitleUz || '';
+            const isFirstOfPassage =
+              Boolean(passageKey && q.contextTr) && !shownPassages.has(passageKey);
+            if (isFirstOfPassage) {
+              shownPassages.add(passageKey);
+            }
+            const showPassageText =
+              Boolean(q.contextTr) &&
+              (!passageKey || isFirstOfPassage || Boolean(expandedPassages[q.id]));
+
+            const slowKey = `${q.id}-slow`;
+            const normKey = `${q.id}-norm`;
+
+            return (
+              <div key={q.id} id={`exam-q-${q.id}`} className="space-y-4">
+                {isFirstOfPassage && q.contextTr && (
+                  <div className="reading-passage-card rounded-2xl p-5 sm:p-6">
+                    <div className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold reading-passage-title mb-2.5">
+                      <BookOpen className="w-4 h-4 text-[#C47F6D] shrink-0" />
+                      <span>{passageKey}</span>
+                    </div>
+                    <p className="text-[15px] sm:text-base reading-passage-body leading-[1.8] font-serif">
+                      {q.contextTr}
+                    </p>
+                  </div>
+                )}
+
+                <div className="bg-white border border-[#E8DFD6] rounded-xl p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-xs font-semibold text-[#B85C4F] tabular-nums inline-flex items-center gap-1.5">
+                        {q.sectionUz === 'Dinleme' && <Headphones className="w-3.5 h-3.5" />}
+                        {q.sectionUz === 'Okuma' && <BookOpen className="w-3.5 h-3.5" />}
+                        {q.sectionUz === 'Yazma' && <PenLine className="w-3.5 h-3.5" />}
+                        {globalIdx + 1}-savol · {getSectionDisplay(q.sectionUz)}
+                      </p>
+                      {q.topicUz && (
+                        <span className="text-[11px] font-medium text-[#7D7067] bg-[#F4EEE7] border border-[#E8DFD6] rounded px-2 py-0.5">
+                          {q.topicUz}
+                        </span>
+                      )}
+                    </div>
+                    {passageKey && !isFirstOfPassage && q.contextTr && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedPassages((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+                        }
+                        className="text-xs font-medium text-[#2C221E] hover:underline cursor-pointer"
+                      >
+                        {expandedPassages[q.id] ? 'Matnni yopish' : 'Matnni koʻrish'}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Listening Audio Player */}
+                  {q.audioTextTr && (
+                    <div className="mb-4 p-4 rounded-xl bg-[#FBF8F5] border border-[#E8DFD6] flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 text-sm text-[#2C221E]">
+                        <Volume2 className="w-4 h-4 text-[#B85C4F] shrink-0" />
+                        <span className="font-medium">
+                          Audioni diqqat bilan tinglang va savolga javob bering
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void handlePlayAudio(normKey, q.audioTextTr!, 1.0)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] transition-colors cursor-pointer"
+                        >
+                          {speakingKey === normKey ? (
+                            <>
+                              <Square className="w-3.5 h-3.5" />
+                              Toʻxtatish
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="w-3.5 h-3.5" />
+                              Tinglash
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handlePlayAudio(slowKey, q.audioTextTr!, 0.8)}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#2C221E] bg-white border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] transition-colors cursor-pointer"
+                        >
+                          {speakingKey === slowKey ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : null}
+                          Sekin (0.8x)
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="text-base font-semibold text-[#2C221E] mb-3">{q.promptUz}</p>
+
+                  {/* Non-grouped context (e.g., word order tiles hint, dialogue offer, or re-opened passage) */}
+                  {showPassageText && !isFirstOfPassage && q.contextTr && (
+                    <p className="text-sm sm:text-[15px] reading-passage-card reading-passage-body rounded-xl p-4 mb-4 leading-[1.75] font-serif">
+                      {q.contextTr}
+                    </p>
+                  )}
+
+                  <div className="grid sm:grid-cols-2 gap-2.5">
+                    {q.options.map((opt, optIdx) => {
+                      const selected = answers[q.id] === optIdx;
+                      return (
+                        <button
+                          key={optIdx}
+                          type="button"
+                          onClick={() => {
+                            setAnswers((prev) => ({ ...prev, [q.id]: optIdx }));
+                            setConfirmUnanswered(false);
+                          }}
+                          className={`text-left px-4 py-3 text-sm border rounded-lg transition-colors cursor-pointer flex items-start gap-2.5 ${
+                            selected
+                              ? 'bg-[#2C221E] text-white border-[#2C221E] font-medium'
+                              : 'bg-white text-[#4E423B] border-[#E8DFD6] hover:border-[#2C221E]'
+                          }`}
+                        >
+                          <span
+                            className={`text-xs font-mono font-semibold shrink-0 mt-0.5 ${
+                              selected ? 'text-white/80' : 'text-[#9A8D84]'
+                            }`}
+                          >
+                            {String.fromCharCode(65 + optIdx)}.
+                          </span>
+                          <span>{opt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl p-6">
-          <p className="text-sm text-slate-600 tabular-nums">
-            Barcha savollar serverda avtomatik tekshiriladi. Oʻtish bali: {activeExam.passScore}%.
-          </p>
+        {/* Inline Unanswered Warning */}
+        {confirmUnanswered && unansweredCount > 0 && (
+          <div className="mt-6 p-4 rounded-xl border border-[#C99B2E]/50 bg-[#C99B2E]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-sm font-medium text-[#7A580A] tabular-nums">
+              Diqqat: {unansweredCount} ta savolga hali javob belgilanmagan. Baribir yakunlaysizmi?
+            </p>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={jumpToFirstUnanswered}
+                className="px-3.5 py-2 text-xs font-semibold text-[#2C221E] bg-white border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] cursor-pointer"
+              >
+                Javobsiz savolga oʻtish
+              </button>
+              <button
+                type="button"
+                onClick={() => void submitNow()}
+                disabled={submitting}
+                className="px-3.5 py-2 text-xs font-semibold text-white bg-[#B85C4F] rounded-lg hover:bg-[#944237] disabled:opacity-60 cursor-pointer"
+              >
+                Ha, topshirish
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Submit Footer */}
+        <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-[#E8DFD6] rounded-xl p-5 sm:p-6">
+          <div className="text-sm text-[#6B5E56] tabular-nums">
+            <p>
+              Javob berildi: <strong className="text-[#2C221E]">{answeredCount}</strong> /{' '}
+              {activeExam.questionCount} · Oʻtish bali: {activeExam.passScore}%
+            </p>
+            {unansweredCount > 0 && !confirmUnanswered && (
+              <button
+                type="button"
+                onClick={jumpToFirstUnanswered}
+                className="text-xs font-medium text-[#727760] hover:underline mt-0.5 cursor-pointer"
+              >
+                {unansweredCount} ta savol qoldi — birinchisiga oʻtish
+              </button>
+            )}
+          </div>
           <button
-            onClick={handleSubmit}
+            type="button"
+            onClick={handleSubmitClick}
             disabled={submitting}
-            className="px-6 py-3 text-sm font-semibold text-white bg-[#C8102E] rounded-lg hover:bg-[#A00C24] disabled:opacity-60 transition-colors cursor-pointer"
+            className="px-6 py-3 text-sm font-semibold text-white bg-[#B85C4F] rounded-lg hover:bg-[#944237] disabled:opacity-60 transition-colors cursor-pointer"
           >
             {submitting ? 'Baholanmoqda...' : 'Imtihonni yakunlash va tekshirish'}
           </button>
@@ -191,18 +563,23 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
     const renderCertCard = (cert: CertificateRecord, label: string) => (
       <div
         key={cert.id}
-        className="p-5 border border-[#C9A23F] bg-[#F7F1E1]/50 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        className="p-5 border border-[#C47F6D] bg-[#F6E5DE]/50 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
         <div>
-          <p className="font-mono text-xs text-[#9E7311] tabular-nums">{label} · {cert.id}</p>
-          <p className="font-display text-lg font-semibold text-[#0B1F3A] mt-0.5">{cert.titleUz}</p>
-          <p className="text-xs text-slate-600 mt-0.5">
+          <p className="font-mono text-xs text-[#727760] tabular-nums">
+            {label} · {cert.id}
+          </p>
+          <p className="font-display text-lg font-semibold text-[#2C221E] mt-0.5">
+            {cert.titleUz}
+          </p>
+          <p className="text-xs text-[#6B5E56] mt-0.5">
             Natija: {cert.score}% · Raqamli imzo: {cert.signatureHash}
           </p>
         </div>
         <button
+          type="button"
           onClick={() => downloadCertificatePdf(cert)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#0B1F3A] rounded-lg hover:bg-[#132D52] transition-colors shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] transition-colors shrink-0 cursor-pointer"
         >
           <Download className="w-4 h-4" />
           PDF yuklab olish
@@ -210,63 +587,215 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
       </div>
     );
 
+    const reviewItems = activeExam.questions
+      .map((q, idx) => ({
+        q,
+        idx,
+        fb: result.feedback?.find((f) => f.questionId === q.id),
+      }))
+      .filter(({ fb }) => (reviewFilter === 'wrong' ? !fb?.isCorrect : true));
+
+    const wrongCount = activeExam.questions.filter(
+      (q) => !result.feedback?.find((f) => f.questionId === q.id)?.isCorrect
+    ).length;
+
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in">
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-4 bg-slate-100">
+        <div className="bg-white border border-[#E8DFD6] rounded-xl p-8 text-center mb-6">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full mb-4 bg-[#F4EEE7]">
             {result.passed ? (
-              <Award className="w-7 h-7 text-[#9E7311]" />
+              <Award className="w-7 h-7 text-[#727760]" />
             ) : (
-              <XCircle className="w-7 h-7 text-[#C8102E]" />
+              <XCircle className="w-7 h-7 text-[#B85C4F]" />
             )}
           </div>
-          <h1 className="font-display text-3xl font-semibold text-[#0B1F3A] mb-2">
+          <h1 className="font-display text-3xl font-semibold text-[#2C221E] mb-2">
             {result.passed
               ? 'Tabriklaymiz! Imtihondan oʻtdingiz'
               : 'Bu safar ball yetarli boʻlmadi'}
           </h1>
-          <p className="font-mono text-4xl font-semibold text-[#0B1F3A] tabular-nums my-3">
+          <p className="font-mono text-4xl font-semibold text-[#2C221E] tabular-nums my-3">
             {result.score}%
           </p>
-          <p className="text-sm text-slate-600 tabular-nums">
-            Toʻgʻri javoblar: {result.correctCount} / {result.totalCount} · Oʻtish bali: {activeExam.passScore}%
+          <p className="text-sm text-[#6B5E56] tabular-nums">
+            Toʻgʻri javoblar: {result.correctCount} / {result.totalCount} · Oʻtish bali:{' '}
+            {activeExam.passScore}%
           </p>
         </div>
 
+        {/* Per-section Score Breakdown */}
+        {result.sectionScores && result.sectionScores.length > 0 && (
+          <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 mb-6">
+            <h2 className="font-display text-xl font-semibold text-[#2C221E] mb-4">
+              Boʻlimlar boʻyicha natija
+            </h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {result.sectionScores.map((sec) => (
+                <div
+                  key={sec.sectionUz}
+                  className="p-3.5 rounded-lg border border-[#E8DFD6] bg-[#FBF8F5]"
+                >
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#2C221E] mb-1.5 tabular-nums">
+                    <span>{getSectionDisplay(sec.sectionUz)}</span>
+                    <span
+                      className={
+                        sec.score >= activeExam.passScore
+                          ? 'text-emerald-700'
+                          : 'text-[#B85C4F]'
+                      }
+                    >
+                      {sec.correctCount}/{sec.totalCount} ({sec.score}%)
+                    </span>
+                  </div>
+                  <div className="h-1.5 bg-[#E8DFD6] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full transition-all ${
+                        sec.score >= activeExam.passScore ? 'bg-emerald-600' : 'bg-[#B85C4F]'
+                      }`}
+                      style={{ width: `${sec.score}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Per-topic Score Breakdown (all 10 lessons!) */}
+        {result.topicScores && result.topicScores.length > 0 && (
+          <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 mb-6">
+            <h2 className="font-display text-xl font-semibold text-[#2C221E] mb-1">
+              Mavzular boʻyicha natija
+            </h2>
+            <p className="text-xs text-[#7D7067] mb-4">
+              Qaysi mavzularni yaxshi oʻzlashtirganingiz va qaysilarini takrorlash kerakligini koʻring.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {result.topicScores.map((ts) => (
+                <div
+                  key={ts.lessonId}
+                  className="p-3.5 rounded-lg border border-[#E8DFD6] bg-[#FBF8F5]"
+                >
+                  <div className="flex items-start justify-between gap-2 text-xs font-semibold text-[#2C221E] mb-1.5">
+                    <span className="leading-snug">{ts.topicUz}</span>
+                    <span
+                      className={`tabular-nums shrink-0 ${
+                        ts.score >= activeExam.passScore
+                          ? 'text-emerald-700'
+                          : 'text-[#B85C4F]'
+                      }`}
+                    >
+                      {ts.correctCount}/{ts.totalCount} ({ts.score}%)
+                    </span>
+                  </div>
+                  <div className="h-1.5 bg-[#E8DFD6] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full transition-all ${
+                        ts.score >= activeExam.passScore ? 'bg-emerald-600' : 'bg-[#B85C4F]'
+                      }`}
+                      style={{ width: `${ts.score}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {(result.issuedCertificate || result.issuedMasterCertificate) && (
-          <div className="space-y-4 mb-8">
+          <div className="space-y-4 mb-6">
             {result.issuedCertificate &&
               renderCertCard(result.issuedCertificate, 'Daraja sertifikati berildi')}
             {result.issuedMasterCertificate &&
-              renderCertCard(result.issuedMasterCertificate, '6-chi Umumiy A1–C1 sertifikati berildi!')}
+              renderCertCard(
+                result.issuedMasterCertificate,
+                '6-chi Umumiy A1–C1 sertifikati berildi!'
+              )}
           </div>
         )}
 
         {result.feedback && (
-          <div className="bg-white border border-slate-200 rounded-xl p-6 mb-8 space-y-4">
-            <h2 className="font-display text-xl font-semibold text-[#0B1F3A]">Savollar tahlili</h2>
-            {activeExam.questions.map((q, idx) => {
-              const fb = result.feedback?.find((f) => f.questionId === q.id);
+          <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 mb-8 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-xl font-semibold text-[#2C221E]">
+                Savollar tahlili
+              </h2>
+              {wrongCount > 0 && (
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setReviewFilter('all')}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg border cursor-pointer tabular-nums ${
+                      reviewFilter === 'all'
+                        ? 'bg-[#2C221E] text-white border-[#2C221E]'
+                        : 'bg-white text-[#6B5E56] border-[#E8DFD6]'
+                    }`}
+                  >
+                    Barchasi ({activeExam.questions.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReviewFilter('wrong')}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg border cursor-pointer tabular-nums ${
+                      reviewFilter === 'wrong'
+                        ? 'bg-[#B85C4F] text-white border-[#B85C4F]'
+                        : 'bg-white text-[#B85C4F] border-[#B85C4F]/30'
+                    }`}
+                  >
+                    Xatolar ({wrongCount})
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {reviewItems.map(({ q, idx, fb }) => {
+              const unanswered = !fb || fb.selectedIndex < 0;
               return (
-                <div key={q.id} className="pt-4 border-t border-slate-100 first:pt-0 first:border-t-0">
+                <div
+                  key={q.id}
+                  className="pt-4 border-t border-[#F1EAE2] first:pt-0 first:border-t-0"
+                >
                   <div className="flex items-start gap-2.5">
                     {fb?.isCorrect ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-1 shrink-0" />
+                    ) : unanswered ? (
+                      <Clock className="w-4 h-4 text-[#727760] mt-1 shrink-0" />
                     ) : (
-                      <XCircle className="w-4 h-4 text-[#C8102E] mt-1 shrink-0" />
+                      <XCircle className="w-4 h-4 text-[#B85C4F] mt-1 shrink-0" />
                     )}
-                    <div>
-                      <p className="text-sm font-semibold text-[#0B1F3A]">
-                        {idx + 1}. {q.promptUz}
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="text-[11px] font-semibold text-[#9A8D84] tabular-nums">
+                        {idx + 1}-savol · {getSectionDisplay(q.sectionUz)}
+                        {q.topicUz ? ` · ${q.topicUz}` : ''}
                       </p>
-                      <p className="text-xs text-slate-600 mt-1">
+                      <p className="text-sm font-semibold text-[#2C221E]">{q.promptUz}</p>
+
+                      {fb?.transcriptTr && (
+                        <p className="text-xs text-[#6B5E56] italic bg-[#FBF8F5] border border-[#E8DFD6] rounded-lg px-3 py-2">
+                          Audio matni: “{fb.transcriptTr}”
+                        </p>
+                      )}
+
+                      {fb && !fb.isCorrect && (
+                        <p
+                          className={`text-xs font-medium ${
+                            unanswered ? 'text-[#727760]' : 'text-[#944237]'
+                          }`}
+                        >
+                          {unanswered
+                            ? 'Javob belgilanmagan.'
+                            : `Sizning javobingiz: "${q.options[fb.selectedIndex] ?? ''}"`}
+                        </p>
+                      )}
+
+                      <p className="text-xs text-emerald-700 font-medium">
                         Toʻgʻri javob:{' '}
-                        <span className="font-semibold text-[#0B1F3A]">
+                        <span className="font-semibold">
                           {fb ? q.options[fb.correctIndex] : ''}
                         </span>
                       </p>
                       {fb?.explanationUz && (
-                        <p className="text-xs text-slate-500 mt-0.5">{fb.explanationUz}</p>
+                        <p className="text-xs text-[#7D7067]">{fb.explanationUz}</p>
                       )}
                     </div>
                   </div>
@@ -278,22 +807,19 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
 
         <div className="flex flex-wrap items-center justify-center gap-4">
           <button
-            onClick={() => {
-              setActiveExam(null);
-              setResult(null);
-            }}
-            className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0B1F3A] rounded-lg hover:bg-[#132D52] cursor-pointer"
+            type="button"
+            onClick={exitExam}
+            className="px-5 py-2.5 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] cursor-pointer"
           >
             Imtihonlar roʻyxatiga qaytish
           </button>
-          {!result.passed && (
-            <button
-              onClick={() => startExam(activeExam.levelCode)}
-              className="px-5 py-2.5 text-sm font-semibold text-[#C8102E] border border-[#C8102E]/40 rounded-lg hover:bg-[#C8102E]/5 cursor-pointer"
-            >
-              Qayta topshirish
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => startExam(activeExam.levelCode)}
+            className="px-5 py-2.5 text-sm font-semibold text-[#B85C4F] border border-[#B85C4F]/40 rounded-lg hover:bg-[#B85C4F]/5 cursor-pointer"
+          >
+            Qayta topshirish
+          </button>
         </div>
       </div>
     );
@@ -302,18 +828,34 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
   // Exams Catalog View
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 animate-fade-in">
-      <div className="max-w-3xl mb-10">
-        <p className="text-xs font-medium text-[#C8102E] mb-2">Rasmiy baholash tizimi</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0B1F3A] mb-3">
-          5 ta final daraja imtihoni (A1–C1)
-        </h1>
-        <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-          Har bir imtihon serverda xavfsiz tekshiriladi. 70% va undan yuqori natija bilan oʻtsangiz, QR-kodli PDF sertifikat avtomatik yaratiladi. Barcha 5 ta darajadan oʻtgach, 6-chi umumiy A1–C1 sertifikati beriladi.
-        </p>
+      <div className="clay-frame rounded-[34px] mb-10">
+        <div className="story-page-banner rounded-[26px] px-6 sm:px-9 py-8 sm:py-10">
+          <img
+            src={STORYBOOK_SKY_BG}
+            alt=""
+            aria-hidden="true"
+            className="story-banner-img absolute inset-0 w-full h-full object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 story-banner-scrim"
+          />
+          <div className="relative z-10 max-w-3xl">
+            <p className="text-xs font-semibold story-banner-kicker mb-2">Rasmiy baholash tizimi</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold story-banner-title mb-3 leading-tight">
+              5 ta final daraja imtihoni (A1–C1)
+            </h1>
+            <p className="text-sm sm:text-base story-banner-text leading-relaxed">
+              Har bir daraja imtihoni oʻtilgan <strong className="text-white">barcha 10 ta mavzuni</strong> teng qamrab oladi
+              (80 savol: Dinleme, Okuma, Grammatika, Lugʻat va Yazma). 70% va undan yuqori natija bilan
+              oʻtsangiz, boʻlim va mavzular tahlili hamda QR-kodli PDF sertifikat avtomatik beriladi.
+            </p>
+          </div>
+        </div>
       </div>
 
       {error && (
-        <div className="mb-6 px-4 py-3 text-sm text-[#A00C24] bg-[#C8102E]/5 border border-[#C8102E]/20 rounded-lg">
+        <div className="mb-6 px-4 py-3 text-sm text-[#944237] bg-[#B85C4F]/5 border border-[#B85C4F]/20 rounded-lg">
           {error}
         </div>
       )}
@@ -324,58 +866,108 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
           return (
             <div
               key={exam.levelCode}
-              className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between"
+              className="bg-white border border-[#E8DFD6] rounded-xl overflow-hidden flex flex-col justify-between"
             >
               <div>
-                <p className="text-xs text-slate-500 mb-2 tabular-nums">
-                  {exam.levelCode} · {exam.questionCount} savol · {exam.durationMinutes} daqiqa
-                </p>
-                <h2 className="font-display text-xl font-semibold text-[#0B1F3A] mb-2">
-                  {exam.titleUz}
-                </h2>
-                <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                  {exam.descriptionUz}
-                </p>
-                {lvlProg && lvlProg.bestExamScore !== null && (
-                  <p
-                    className={`text-xs font-semibold tabular-nums mb-4 ${
-                      lvlProg.examPassed ? 'text-[#9E7311]' : 'text-[#C8102E]'
-                    }`}
-                  >
-                    Eng yaxshi natijangiz: {lvlProg.bestExamScore}%{' '}
-                    {lvlProg.examPassed ? '(Oʻtilgan)' : '(Qayta topshiring)'}
+                <div className="aspect-[3/2] bg-[#F4EEE7] overflow-hidden relative">
+                  <img
+                    src={LEVEL_IMAGES[exam.levelCode]}
+                    alt={`${exam.levelCode} — ${exam.titleUz}`}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                  {lvlProg?.examPassed && (
+                    <span className="absolute top-3 right-3 px-2.5 py-1 text-xs font-semibold text-white bg-[#727760]/95 backdrop-blur-sm rounded-md">
+                      Oʻtilgan
+                    </span>
+                  )}
+                </div>
+                <div className="p-6 pb-4">
+                  <p className="text-xs text-[#7D7067] mb-2 tabular-nums">
+                    {exam.questionCount} savol ·{' '}
+                    {exam.topicCount ? `${exam.topicCount} mavzu · ` : ''}
+                    {exam.durationMinutes} daqiqa · Oʻtish: {exam.passScore}%
                   </p>
-                )}
+                  <h2 className="font-display text-xl font-semibold text-[#2C221E] mb-2">
+                    {exam.titleUz}
+                  </h2>
+                  <p className="text-sm text-[#6B5E56] leading-relaxed mb-4">
+                    {exam.descriptionUz}
+                  </p>
+
+                  {exam.sections && exam.sections.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {exam.sections.map((sec) => (
+                        <span
+                          key={sec.sectionUz}
+                          className="px-2 py-0.5 text-[11px] font-medium bg-[#F4EEE7] text-[#6B5E56] rounded border border-[#E8DFD6] tabular-nums"
+                        >
+                          {sec.sectionUz}: {sec.count}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {lvlProg && lvlProg.bestExamScore !== null && (
+                    <p
+                      className={`text-xs font-semibold tabular-nums ${
+                        lvlProg.examPassed ? 'text-[#727760]' : 'text-[#B85C4F]'
+                      }`}
+                    >
+                      Eng yaxshi natijangiz: {lvlProg.bestExamScore}%{' '}
+                      {lvlProg.examPassed ? '(Oʻtilgan)' : '(Qayta topshiring)'}
+                    </p>
+                  )}
+                </div>
               </div>
-              <button
-                onClick={() => startExam(exam.levelCode)}
-                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#0B1F3A] rounded-lg hover:bg-[#132D52] transition-colors cursor-pointer"
-              >
-                {user
-                  ? lvlProg?.examPassed
-                    ? 'Qayta topshirish'
-                    : 'Imtihonni boshlash'
-                  : 'Kirib boshlash'}
-              </button>
+              <div className="px-6 pb-6">
+                <button
+                  type="button"
+                  onClick={() => startExam(exam.levelCode)}
+                  className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] transition-colors cursor-pointer"
+                >
+                  {user
+                    ? lvlProg?.examPassed
+                      ? 'Qayta topshirish'
+                      : 'Imtihonni boshlash'
+                    : 'Kirib boshlash'}
+                </button>
+              </div>
             </div>
           );
         })}
 
         {/* 6th Master Certificate Info Card */}
-        <div className="bg-[#0B1F3A] text-white rounded-xl p-6 flex flex-col justify-between">
+        <div className="bg-[#2C221E] text-white rounded-xl overflow-hidden flex flex-col justify-between">
           <div>
-            <p className="text-xs text-[#C9A23F] mb-2">6-chi yakuniy sertifikat</p>
-            <h2 className="font-display text-xl font-semibold mb-2">
-              A1–C1 Umumiy Mukammallik Sertifikati
-            </h2>
-            <p className="text-sm text-slate-200 leading-relaxed">
-              A1, A2, B1, B2 va C1 final imtihonlarining barchasidan oʻtgach, sizga avtomatik ravishda oliy toifali A1–C1 umumiy PDF sertifikati taqdim etiladi.
+            <div className="aspect-[3/2] relative overflow-hidden hero-emblem-card p-3">
+              <img
+                src={HERO_IMAGE}
+                alt="A1–C1 Umumiy Mukammallik Sertifikati"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-contain object-center hero-emblem-img"
+              />
+              <span className="absolute top-3 left-3 px-2.5 py-1 text-xs font-semibold tracking-wide text-[#2C221E] bg-[#F1D8CE] rounded-md">
+                A1–C1
+              </span>
+            </div>
+            <div className="p-6 pb-4">
+              <p className="text-xs text-[#C47F6D] mb-2">6-chi yakuniy sertifikat</p>
+              <h2 className="font-display text-xl font-semibold mb-2">
+                A1–C1 Umumiy Mukammallik Sertifikati
+              </h2>
+              <p className="text-sm text-[#EAE2D9] leading-relaxed">
+                A1, A2, B1, B2 va C1 final imtihonlarining barchasidan oʻtgach, sizga avtomatik
+                ravishda oliy toifali A1–C1 umumiy PDF sertifikati taqdim etiladi.
+              </p>
+            </div>
+          </div>
+          <div className="px-6 pb-6">
+            <p className="pt-4 border-t border-white/15 font-mono text-xs text-[#F1D8CE] tabular-nums">
+              Oʻtilgan darajalar:{' '}
+              {dashboard ? dashboard.levelProgress.filter((l) => l.examPassed).length : 0} / 5
             </p>
           </div>
-          <p className="mt-6 pt-4 border-t border-white/15 font-mono text-xs text-[#E8CF8A] tabular-nums">
-            Oʻtilgan darajalar:{' '}
-            {dashboard ? dashboard.levelProgress.filter((l) => l.examPassed).length : 0} / 5
-          </p>
         </div>
       </div>
     </div>

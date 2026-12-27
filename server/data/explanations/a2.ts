@@ -11,7 +11,7 @@ Turk tilidagi **-dı** zamoni **oʻzingiz koʻrgan, ishtirok etgan yoki 100% ani
 | **a, ı** | **-dı** (*al**dı**, kal**dı**, anla**dı***) | **-tı** (*bak**tı**, yap**tı**, çık**tı***) |
 | **e, i** | **-di** (*gel**di**, bil**di**, izle**di***) | **-ti** (*git**ti**, iç**ti**, geç**ti***) |
 | **o, u** | **-du** (*oku**du**, bul**du**, uyu**du***) | **-tu** (*koş**tu**, tut**tu**, konuş**tu***) |
-| **ö, ü** | **-dü** (*gör**dü**, dön**dü**, yürü**dü***) | **-tü** (*düş**tü**, öp**tü**, seç**ti***) |
+| **ö, ü** | **-dü** (*gör**dü**, dön**dü**, yürü**dü***) | **-tü** (*düş**tü**, öp**tü**, bük**tü***) |
 
 ### Toʻliq tuslanish jadvali (Boʻlishli / Boʻlishsiz / Soʻroq)
 | Shaxs | Boʻlishli (*gelmek*) | Boʻlishsiz (*gelmemek*) | Boʻlishli soʻroq | Boʻlishsiz soʻroq |
@@ -359,7 +359,7 @@ Shifokor qabulida yoki dorixonada eng asosiy qolip:
 | *Gözler**im** yanıyor.* | Koʻzlarim achishyapti. | koʻplik + egalik |
 | *Sırt**ım** / Bel**im** ağrıyor.* | Orqam / belim ogʻriyapti. | |
 
-### Muhim: 6 ta tana a'zosida **unli tushishi (ünlü düşmesi)**
+### Muhim: 7 ta tana a'zosida **unli tushishi (ünlü düşmesi)**
 Ikki boʻgʻinli bu soʻzlarga unli bilan boshlanadigan qoʻshimcha (egalik/kelishik) qoʻshilganda **ikkinchi boʻgʻindagi unli tushadi**:
 - *kar**ı**n* → **karnım**, **karnı**, **karnımız** (qorin)
 - *bur**u**n* → **burnum**, **burnu**, **burnun** (burun)
@@ -368,6 +368,11 @@ Ikki boʻgʻinli bu soʻzlarga unli bilan boshlanadigan qoʻshimcha (egalik/keli
 - *göğ**ü**s* → **göğsüm**, **göğsü** (koʻkrak)
 - *bey**i**n* → **beynim**, **beyni** (miya)
 - *om**u**z* → **omzum**, **omzu** (yelka)
+
+### Asosiy tana a'zolari lugʻati (boshdan oyoqqacha)
+- **Bosh:** *baş / kafa* (bosh), *saç* (soch), *alın* (peshona — *alnım*!), *göz* (koʻz), *kulak* (quloq), *burun* (burun), *ağız* (ogʻiz), *dudak* (lab), *diş* (tish), *dil* (til), *boğaz* (tomoq), *boyun* (boʻyin).
+- **Tana va qoʻl:** *omuz* (yelka), *göğüs* (koʻkrak), *kalp / yürek* (yurak), *sırt* (orqa/yelka), *bel* (bel), *karın / mide* (qorin / oshqozon), *kol* (bilak/qoʻl), *dirsek* (tirsak), *el* (kaft/qoʻl), *parmak* (barmoq).
+- **Oyoq:** *bacak* (son/oyoq), *diz* (tizza), *ayak* (oyoq/panja), *topuk* (tovon).
 
 ### Shifokor qabulidagi asosiy alomatlar va iboralar
 | Turkcha ibora | Oʻzbekcha |

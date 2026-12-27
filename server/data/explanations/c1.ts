@@ -321,8 +321,8 @@ Oʻzbek va turk tillari qardosh boʻlgani uchun minglab umumiy ildizli soʻzlar 
 | **sıra** | sira (hech) | **navbat / parta / qator** | *asla / hiç* |
 | **kızmak** | qizmoq | **jahli chiqmoq / xafa boʻlmoq** | *ısınmak* |
 | **çirkin** | chirkin (chirigan) | **xunuk / koʻrimsiz** | *çürük* |
-| **misal / örnek** | — | **misol / namuna** | *örnek* |
-| **subay** | — | **ofitser / zobit** | — |
+| **misal / örnek** | misol | **misol / namuna** *(koʻplik: **misaller**)* | *örnek* |
+| **subay** | *(adashmang: "soʻy/bosh" emas)* | **ofitser / zobit** | *askerî yetkili / subay* |
 
 ### Eng kulgili va eng xavfli 3 ta real xato!
 1. *"Beni **düşündün** mü?"* → "Meni tushundingmi?" **EMAS!** Bu **"Meni oʻyladingmi?"** degani! ("Tushundingmi?" = *Beni **anladın** mı?*)

@@ -77,7 +77,11 @@ function base64ToBlobUrl(base64: string, mimeType: string): string {
 
 function normalizeTurkishText(text: string): string {
   return text
-    .replace(/\*\*\*|\*\*|\*/g, '')
+    .replace(/`{1,3}[^`]*`{1,3}/g, ' ')
+    .replace(/\*\*\*|\*\*|\*|__|_/g, '')
+    .replace(/^#+\s*/gm, '')
+    .replace(/^[•\-*]\s+/gm, '')
+    .replace(/[’‘`]/g, "'")
     .replace(/→|=>/g, ', ')
     .replace(/[—–]/g, '. ')
     .replace(/\s+/g, ' ')
@@ -138,15 +142,26 @@ function waitForVoices(): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
+function isStrictlyTurkishVoice(v: SpeechSynthesisVoice): boolean {
+  const lang = (v.lang || '').trim().toLowerCase();
+  const name = (v.name || '').trim().toLowerCase();
+  // Strictly accept only tr / tr-TR / tr_TR locales and reject multilingual/English voices
+  if (!/^tr([-_]tr)?$/.test(lang)) return false;
+  if (/\b(english|en[-_]|american|british|multilingual|samantha|alex|daniel|karen|david|zira|mark)\b/.test(name)) {
+    return false;
+  }
+  return true;
+}
+
 function pickBestTurkishVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
-  const trVoices = voices.filter((v) => /^tr([-_]|$)/i.test((v.lang || '').trim()));
+  const trVoices = voices.filter(isStrictlyTurkishVoice);
   if (trVoices.length === 0) return null;
 
   const scoreVoice = (v: SpeechSynthesisVoice): number => {
     const name = (v.name || '').toLowerCase();
     const lang = (v.lang || '').toLowerCase();
     let score = 0;
-    if (lang === 'tr-tr' || lang === 'tr_tr') score += 50;
+    if (lang === 'tr-tr' || lang === 'tr_tr') score += 60;
     PREFERRED_TURKISH_VOICE_HINTS.forEach((hint, idx) => {
       if (name.includes(hint)) score += 30 - idx;
     });
@@ -159,21 +174,21 @@ function pickBestTurkishVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVo
 
 const NATURAL_AUDIO_BASE_RATE: Record<TurkishSpeechMode, number> = {
   word: 1.0,
-  sentence: 1.05,
-  dialogue: 1.06,
+  sentence: 1.0,
+  dialogue: 1.0,
 };
 
 const NATURAL_BROWSER_BASE_RATE: Record<TurkishSpeechMode, number> = {
-  word: 0.94,
-  sentence: 1.06,
-  dialogue: 1.08,
+  word: 0.92,
+  sentence: 0.96,
+  dialogue: 0.96,
 };
 
 function pickTurkishVoiceForGender(
   voices: SpeechSynthesisVoice[],
   gender: TurkishVoiceGender
 ): SpeechSynthesisVoice | null {
-  const trVoices = voices.filter((v) => /^tr([-_]|$)/i.test((v.lang || '').trim()));
+  const trVoices = voices.filter(isStrictlyTurkishVoice);
   if (trVoices.length === 0) return null;
   const genderHints =
     gender === 'male' ? ['ahmet', 'tolga', 'cem', 'male'] : ['emel', 'yelda', 'filiz', 'female'];
@@ -193,9 +208,9 @@ function speakWithTurkishVoice(
     const utterance = new SpeechSynthesisUtterance(text);
     currentUtterance = utterance;
     utterance.voice = trVoice;
-    utterance.lang = trVoice.lang || 'tr-TR';
+    utterance.lang = 'tr-TR';
     const rawRate = NATURAL_BROWSER_BASE_RATE[mode] * speedMultiplier;
-    utterance.rate = Math.min(1.4, Math.max(0.7, rawRate));
+    utterance.rate = Math.min(1.3, Math.max(0.65, rawRate));
 
     utterance.onend = () => {
       if (currentUtterance === utterance) currentUtterance = null;
@@ -249,12 +264,18 @@ interface PitchAwareAudio extends HTMLAudioElement {
   webkitPreservesPitch?: boolean;
 }
 
+export interface SpeakTurkishCallbacks {
+  onPlaying?: () => void;
+  onProgress?: (percent: number) => void;
+}
+
 function playAudioUrl(
   url: string,
   fallbackText: string,
   mode: TurkishSpeechMode,
   speedMultiplier = 1.0,
-  gender: TurkishVoiceGender = 'female'
+  gender: TurkishVoiceGender = 'female',
+  callbacks?: SpeakTurkishCallbacks
 ): Promise<'server' | 'browser'> {
   return new Promise((resolve, reject) => {
     const audio: PitchAwareAudio = new Audio(url);
@@ -262,28 +283,85 @@ function playAudioUrl(
     audio.mozPreservesPitch = true;
     audio.webkitPreservesPitch = true;
     const targetRate = NATURAL_AUDIO_BASE_RATE[mode] * speedMultiplier;
-    audio.playbackRate = Math.min(1.45, Math.max(0.7, targetRate));
+    audio.playbackRate = Math.min(1.3, Math.max(0.65, targetRate));
     currentAudio = audio;
+
+    audio.onplay = () => {
+      callbacks?.onPlaying?.();
+    };
+    audio.ontimeupdate = () => {
+      if (audio.duration && Number.isFinite(audio.duration) && audio.duration > 0) {
+        const pct = Math.min(100, Math.round((audio.currentTime / audio.duration) * 100));
+        callbacks?.onProgress?.(pct);
+      }
+    };
     audio.onended = () => {
+      callbacks?.onProgress?.(100);
       if (currentAudio === audio) currentAudio = null;
       resolve('server');
     };
-    const handleFailure = () => {
-      if (currentAudio === audio) currentAudio = null;
+    const handleFailure = (err?: unknown) => {
+      if (currentAudio !== audio) {
+        resolve('server');
+        return;
+      }
+      currentAudio = null;
+      // Do not switch to browser voice if the failure was just an autoplay block
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        resolve('server');
+        return;
+      }
       playGenuineBrowserTurkishSpeech(fallbackText, mode, speedMultiplier, gender)
-        .then(resolve)
+        .then((src) => {
+          callbacks?.onPlaying?.();
+          resolve(src);
+        })
         .catch(reject);
     };
-    audio.onerror = handleFailure;
+    audio.onerror = () => handleFailure();
     audio.play().catch(handleFailure);
   });
+}
+
+async function fetchServerTurkishAudio(
+  clean: string,
+  mode: TurkishSpeechMode,
+  gender: TurkishVoiceGender
+): Promise<{ data: string; mimeType: string }> {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await apiRequest<{ data: string; mimeType: string }>('/api/audio/tts', {
+        method: 'POST',
+        body: {
+          text: clean,
+          voice: gender === 'male' ? 'Puck' : 'Kore',
+          mode,
+          gender,
+        },
+      });
+      if (!res?.data || res.data.length < 100) {
+        throw new Error('Turkcha audio maʼlumoti boʻsh qaytdi.');
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    }
+  }
+  throw lastErr instanceof Error
+    ? lastErr
+    : new Error('Haqiqiy turkcha audio hozircha mavjud emas.');
 }
 
 export async function speakTurkishText(
   text: string,
   mode: TurkishSpeechMode = 'sentence',
   speedMultiplier = 1.0,
-  gender: TurkishVoiceGender = 'female'
+  gender: TurkishVoiceGender = 'female',
+  callbacks?: SpeakTurkishCallbacks
 ): Promise<'server' | 'browser'> {
   stopActiveAudio();
   const clean = normalizeTurkishText(text);
@@ -291,33 +369,26 @@ export async function speakTurkishText(
     throw new Error('Oʻqiladigan turkcha matn topilmadi.');
   }
 
-  const cacheKey = `${gender}:${mode}:${clean}`;
+  const cacheKey = `v3:${gender}:${mode}:${clean}`;
   const cachedUrl = getCachedAudio(cacheKey);
   if (cachedUrl) {
-    return playAudioUrl(cachedUrl, clean, mode, speedMultiplier, gender);
+    return playAudioUrl(cachedUrl, clean, mode, speedMultiplier, gender, callbacks);
   }
 
   try {
-    const res = await apiRequest<{ data: string; mimeType: string }>('/api/audio/tts', {
-      method: 'POST',
-      body: {
-        text: clean,
-        voice: gender === 'male' ? 'Puck' : 'Kore',
-        mode,
-        gender,
-      },
-    });
+    const res = await fetchServerTurkishAudio(clean, mode, gender);
     const blobUrl = base64ToBlobUrl(res.data, res.mimeType || 'audio/mpeg');
     setCachedAudio(cacheKey, blobUrl);
-    return playAudioUrl(blobUrl, clean, mode, speedMultiplier, gender);
+    return playAudioUrl(blobUrl, clean, mode, speedMultiplier, gender, callbacks);
   } catch (serverErr) {
     const serverMsg =
       serverErr instanceof Error && serverErr.message
         ? serverErr.message
         : 'Haqiqiy turkcha audio hozircha mavjud emas.';
 
-    // Only fall back to browser speech if the device actually has a genuine Turkish (tr/tr-TR) voice
+    // Only fall back to browser speech if the device actually has a genuine Turkish (tr-TR) voice
     try {
+      callbacks?.onPlaying?.();
       return await playGenuineBrowserTurkishSpeech(clean, mode, speedMultiplier, gender);
     } catch {
       throw new Error(serverMsg);

@@ -1,4 +1,5 @@
 import type {
+  MatchingPairFeedback,
   VocabItem,
   VocabQuizCheckResult,
   VocabQuizFeedbackItem,
@@ -40,17 +41,31 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function normTr(s: string): string {
+  return s
+    .normalize('NFC')
+    .replace(/[’‘`´]/g, "'")
+    .replace(/\s+/g, ' ')
+    .toLocaleLowerCase('tr-TR')
+    .trim();
+}
+
+function stripOuterPunct(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^["'“”‘’(\[]+|["'“”‘’).,!?;:…\]]+$/g, '')
+    .trim();
+}
+
 function maskWordInExample(exampleTr: string, wordTr: string): string | null {
   const cleanWord = wordTr.trim();
   if (!cleanWord || cleanWord.length < 3) return null;
-  // Exact match first (case-insensitive Turkish-aware)
   const exactIdx = exampleTr
     .toLocaleLowerCase('tr-TR')
     .indexOf(cleanWord.toLocaleLowerCase('tr-TR'));
   if (exactIdx !== -1) {
     return `${exampleTr.slice(0, exactIdx)}______${exampleTr.slice(exactIdx + cleanWord.length)}`;
   }
-  // Try stem (first word or prefix minus 2 chars for agglutinative suffixes)
   const firstToken = cleanWord.split(/[\s,/]/)[0]?.trim() ?? '';
   if (firstToken.length >= 5) {
     const stem = firstToken.slice(0, Math.max(4, firstToken.length - 2));
@@ -68,11 +83,10 @@ function buildOptions(
   rng: () => number,
   count = 4,
 ): string[] {
-  const norm = (s: string) => s.toLocaleLowerCase('tr-TR').trim();
-  const seen = new Set<string>([norm(correct)]);
+  const seen = new Set<string>([normTr(correct)]);
   const distractors: string[] = [];
   for (const item of shuffleWithRng(pool, rng)) {
-    const n = norm(item);
+    const n = normTr(item);
     if (!n || seen.has(n)) continue;
     seen.add(n);
     distractors.push(item);
@@ -82,17 +96,19 @@ function buildOptions(
 }
 
 /**
- * Generates 8 varied, deterministic vocabulary exercises from a lesson's 50–80 word pool.
- * Strictly omits correctAnswer from the returned questions.
+ * Generates 24 diverse vocabulary exercises from a lesson's 55–57 word pool:
+ * 4x matching (eşleştirme blocks × 4 pairs = 16 words), 4x typing_tr (write in Turkish),
+ * 4x fill_context, 7x tr_to_uz (with audio), and 5x uz_to_tr.
+ * Strictly omits correctAnswer from returned questions.
  */
 export function buildVocabQuiz(
   lessonId: string,
   vocabulary: VocabItem[],
   seed = 0,
-  questionCount = 8,
+  questionCount = 24,
 ): VocabQuizResponse {
   const safeSeed = Number.isFinite(seed) ? Math.floor(Math.abs(seed)) : 0;
-  const rng = mulberry32(hashString(`${lessonId}:${safeSeed}`));
+  const rng = mulberry32(hashString(`vq2:${lessonId}:${safeSeed}`));
 
   if (!Array.isArray(vocabulary) || vocabulary.length < 4) {
     return { seed: safeSeed, totalVocab: vocabulary?.length ?? 0, questions: [] };
@@ -104,44 +120,108 @@ export function buildVocabQuiz(
   const uzPool = vocabulary.map((v) => v.meaningUz);
   const trPool = vocabulary.map((v) => v.wordTr);
 
-  // Pick up to 2 items with clean maskable context sentences first
-  const contextItems: Array<{ item: VocabItem; masked: string }> = [];
+  const matchingQuestions: VocabQuizQuestion[] = [];
+  const typingQuestions: VocabQuizQuestion[] = [];
+  const ctxQuestions: VocabQuizQuestion[] = [];
+  const trToUzQuestions: VocabQuizQuestion[] = [];
+  const uzToTrQuestions: VocabQuizQuestion[] = [];
+
   const usedIds = new Set<string>();
-  for (const item of shuffled) {
-    if (contextItems.length >= 2) break;
-    if (!item.exampleTr || item.wordTr.includes('/')) continue;
-    const masked = maskWordInExample(item.exampleTr, item.wordTr);
-    if (masked && masked !== item.exampleTr) {
-      contextItems.push({ item, masked });
-      usedIds.add(item.id);
+
+  // 1) Up to 4 interactive matching blocks (4 Turkish words <-> 4 Uzbek meanings each)
+  const matchBlockTarget = targetCount >= 16 ? 4 : Math.floor(targetCount / 6);
+  for (let block = 0; block < matchBlockTarget; block++) {
+    const picked: VocabItem[] = [];
+    const blockUz = new Set<string>();
+    const blockTr = new Set<string>();
+    for (const item of shuffled) {
+      if (picked.length >= 4) break;
+      if (usedIds.has(item.id)) continue;
+      if (item.id.includes('~') || item.id.includes('|')) continue;
+      const uKey = normTr(item.meaningUz);
+      const tKey = normTr(item.wordTr);
+      if (blockUz.has(uKey) || blockTr.has(tKey)) continue;
+      blockUz.add(uKey);
+      blockTr.add(tKey);
+      picked.push(item);
+    }
+    if (picked.length === 4) {
+      picked.forEach((p) => usedIds.add(p.id));
+      matchingQuestions.push({
+        id: `vq|matching|${picked.map((p) => p.id).join('~')}`,
+        kind: 'matching',
+        promptUz: 'Eşleştirme: Turkcha soʻzlarni oʻzbekcha maʼnosi bilan juftlang.',
+        options: [],
+        matchLeft: picked.map((p) => ({ text: p.wordTr, audioTextTr: p.wordTr })),
+        matchRight: shuffleWithRng(
+          picked.map((p) => p.meaningUz),
+          rng,
+        ),
+      });
     }
   }
 
-  const remaining = shuffled.filter((v) => !usedIds.has(v.id));
-  const questions: VocabQuizQuestion[] = [];
+  // 2) Up to 4 typing_tr questions (Uzbek -> type the Turkish word!)
+  const typingTarget = Math.min(4, Math.max(2, Math.floor(targetCount * 0.17)));
+  for (const item of shuffled) {
+    if (typingQuestions.length >= typingTarget) break;
+    if (usedIds.has(item.id)) continue;
+    if (item.wordTr.includes('/') || item.wordTr.includes('(')) continue;
+    usedIds.add(item.id);
+    typingQuestions.push({
+      id: `vq|typing_tr|${item.id}`,
+      kind: 'typing_tr',
+      promptUz: `“${item.meaningUz}” maʼnosini beruvchi turkcha soʻzni yozing:`,
+      hintUz: item.pronunciationUz ? `Talaffuz ishorasi: [${item.pronunciationUz}]` : undefined,
+      options: [],
+    });
+  }
 
-  // 4x tr_to_uz
-  const trToUzCount = Math.min(4, targetCount - contextItems.length, remaining.length);
-  for (let i = 0; i < trToUzCount; i++) {
+  // 3) Up to 4 fill_context questions
+  const contextTarget = Math.min(4, Math.max(2, Math.floor(targetCount * 0.17)));
+  for (const item of shuffled) {
+    if (ctxQuestions.length >= contextTarget) break;
+    if (usedIds.has(item.id)) continue;
+    if (!item.exampleTr || item.wordTr.includes('/')) continue;
+    const masked = maskWordInExample(item.exampleTr, item.wordTr);
+    if (masked && masked !== item.exampleTr) {
+      usedIds.add(item.id);
+      ctxQuestions.push({
+        id: `vq|fill_context|${item.id}`,
+        kind: 'fill_context',
+        promptUz: `Gapning mazmuniga mos turkcha soʻzni tanlang (${item.exampleUz}).`,
+        sentenceTr: masked,
+        options: buildOptions(item.wordTr, trPool, rng),
+      });
+    }
+  }
+
+  // 4) Remaining split between tr_to_uz (~58%) and uz_to_tr (~42%)
+  const remaining = shuffled.filter((v) => !usedIds.has(v.id));
+  const mcNeeded = Math.max(
+    0,
+    targetCount - matchingQuestions.length - typingQuestions.length - ctxQuestions.length,
+  );
+  const trToUzTarget = Math.min(Math.ceil(mcNeeded * 0.58), remaining.length);
+  for (let i = 0; i < trToUzTarget; i++) {
     const item = remaining[i];
     usedIds.add(item.id);
-    questions.push({
+    trToUzQuestions.push({
       id: `vq|tr_to_uz|${item.id}`,
       kind: 'tr_to_uz',
-      promptUz: `Quyidagi turkcha soʻzning oʻzbekcha maʼnosi qaysi?`,
+      promptUz: 'Quyidagi turkcha soʻzning oʻzbekcha maʼnosi qaysi?',
       wordTr: item.wordTr,
       audioTextTr: item.wordTr,
       options: buildOptions(item.meaningUz, uzPool, rng),
     });
   }
 
-  // 2x uz_to_tr (or fill up to targetCount - contextItems.length)
   const afterTr = shuffled.filter((v) => !usedIds.has(v.id));
-  const uzToTrNeeded = Math.max(0, targetCount - questions.length - contextItems.length);
+  const uzToTrNeeded = Math.max(0, mcNeeded - trToUzQuestions.length);
   for (let i = 0; i < Math.min(uzToTrNeeded, afterTr.length); i++) {
     const item = afterTr[i];
     usedIds.add(item.id);
-    questions.push({
+    uzToTrQuestions.push({
       id: `vq|uz_to_tr|${item.id}`,
       kind: 'uz_to_tr',
       promptUz: `“${item.meaningUz}” maʼnosini beruvchi turkcha soʻzni toping.`,
@@ -149,15 +229,25 @@ export function buildVocabQuiz(
     });
   }
 
-  // Append fill_context questions
-  for (const ctx of contextItems) {
-    questions.push({
-      id: `vq|fill_context|${ctx.item.id}`,
-      kind: 'fill_context',
-      promptUz: `Gapning mazmuniga mos turkcha soʻzni tanlang (${ctx.item.exampleUz}).`,
-      sentenceTr: ctx.masked,
-      options: buildOptions(ctx.item.wordTr, trPool, rng),
-    });
+  // Interleave all 5 exercise kinds evenly
+  const queues = [
+    trToUzQuestions,
+    matchingQuestions,
+    typingQuestions,
+    uzToTrQuestions,
+    ctxQuestions,
+  ];
+  const cursors = queues.map(() => 0);
+  const questions: VocabQuizQuestion[] = [];
+  while (questions.length < targetCount) {
+    let added = false;
+    for (let qi = 0; qi < queues.length && questions.length < targetCount; qi++) {
+      if (cursors[qi] < queues[qi].length) {
+        questions.push(queues[qi][cursors[qi]++]);
+        added = true;
+      }
+    }
+    if (!added) break;
   }
 
   return {
@@ -168,7 +258,8 @@ export function buildVocabQuiz(
 }
 
 /**
- * Server-side grading for vocabulary quiz batches using authoritative lesson vocabulary.
+ * Authoritative server-side grader for all vocabulary quiz kinds
+ * (tr_to_uz, uz_to_tr, fill_context, typing_tr, and matching).
  */
 export function checkVocabQuiz(
   vocabulary: VocabItem[],
@@ -180,7 +271,6 @@ export function checkVocabQuiz(
     byId.set(v.id, v);
   }
 
-  const norm = (s: string) => s.toLocaleLowerCase('tr-TR').trim();
   const feedback: VocabQuizFeedbackItem[] = [];
   let correctCount = 0;
 
@@ -190,17 +280,70 @@ export function checkVocabQuiz(
       throw new Error('INVALID_QUESTION_ID');
     }
     const kind = parts[1] as VocabQuizKind;
-    const vocabId = parts[2];
-    if (kind !== 'tr_to_uz' && kind !== 'uz_to_tr' && kind !== 'fill_context') {
+    const payload = parts[2];
+    const userAnswer = typeof answers[qid] === 'string' ? answers[qid] : '';
+
+    if (kind === 'matching') {
+      const ids = payload.split('~').filter(Boolean);
+      if (ids.length === 0) throw new Error('INVALID_QUESTION_ID');
+
+      let parsedMap: Record<string, string> = {};
+      try {
+        const parsed = JSON.parse(userAnswer || '{}') as unknown;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          parsedMap = parsed as Record<string, string>;
+        }
+      } catch {
+        parsedMap = {};
+      }
+
+      const pairFeedback: MatchingPairFeedback[] = [];
+      let allMatched = true;
+      for (let i = 0; i < ids.length; i++) {
+        const item = byId.get(ids[i]);
+        if (!item) throw new Error('INVALID_QUESTION_ID');
+        const selectedRight = typeof parsedMap[String(i)] === 'string' ? parsedMap[String(i)] : '';
+        const isPairRight =
+          selectedRight.length > 0 && normTr(selectedRight) === normTr(item.meaningUz);
+        if (!isPairRight) allMatched = false;
+        pairFeedback.push({
+          left: item.wordTr,
+          selectedRight,
+          correctRight: item.meaningUz,
+          isCorrect: isPairRight,
+        });
+      }
+
+      if (allMatched) correctCount++;
+      const matchedNum = pairFeedback.filter((p) => p.isCorrect).length;
+      feedback.push({
+        questionId: qid,
+        isCorrect: allMatched,
+        correctAnswer: pairFeedback.map((p) => `${p.left} = ${p.correctRight}`).join(' · '),
+        explanationUz: `${matchedNum}/${pairFeedback.length} ta soʻz juftligi toʻgʻri topildi.`,
+        pairFeedback,
+      });
+      continue;
+    }
+
+    if (
+      kind !== 'tr_to_uz' &&
+      kind !== 'uz_to_tr' &&
+      kind !== 'fill_context' &&
+      kind !== 'typing_tr'
+    ) {
       throw new Error('INVALID_QUESTION_ID');
     }
-    const item = byId.get(vocabId);
+    const item = byId.get(payload);
     if (!item) {
       throw new Error('INVALID_QUESTION_ID');
     }
     const correctAnswer = kind === 'tr_to_uz' ? item.meaningUz : item.wordTr;
-    const userAnswer = typeof answers[qid] === 'string' ? answers[qid] : '';
-    const isCorrect = userAnswer.length > 0 && norm(userAnswer) === norm(correctAnswer);
+    const isCorrect =
+      userAnswer.trim().length > 0 &&
+      (kind === 'typing_tr'
+        ? normTr(stripOuterPunct(userAnswer)) === normTr(stripOuterPunct(correctAnswer))
+        : normTr(userAnswer) === normTr(correctAnswer));
     if (isCorrect) correctCount++;
 
     feedback.push({
@@ -208,7 +351,7 @@ export function checkVocabQuiz(
       isCorrect,
       correctAnswer,
       explanationUz:
-        kind === 'tr_to_uz'
+        kind === 'tr_to_uz' || kind === 'typing_tr'
           ? `${item.wordTr} [${item.pronunciationUz}] — ${item.meaningUz}. Misol: ${item.exampleTr}`
           : `${item.wordTr} [${item.pronunciationUz}] — ${item.meaningUz}.`,
     });

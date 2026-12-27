@@ -31,7 +31,7 @@ export async function generateCertificateQrDataUrl(certId: string): Promise<stri
     width: 320,
     margin: 1,
     color: {
-      dark: '#0B1F3A',
+      dark: '#3E0009',
       light: '#FFFFFF',
     },
   });
@@ -46,132 +46,184 @@ export async function downloadCertificatePdf(cert: CertificateRecord): Promise<v
 
   const w = 297;
   const h = 210;
+  const isMaster = cert.levelCode === 'ALL';
 
-  // Warm parchment-white academy backdrop
-  doc.setFillColor(252, 251, 248);
+  // Deep Turkish burgundy-crimson backdrop matching reference design
+  doc.setFillColor(109, 0, 17);
   doc.rect(0, 0, w, h, 'F');
 
-  // Deep navy outer border
-  doc.setDrawColor(11, 31, 58);
-  doc.setLineWidth(3.5);
-  doc.rect(10, 10, w - 20, h - 20);
+  // Subtle darker outer vignette bands
+  doc.setFillColor(62, 0, 9);
+  doc.triangle(0, 0, 132, 0, 0, 148, 'F');
+  doc.triangle(w, h, 218, h, w, 114, 'F');
 
-  // Subtle gold inner hairline frame
-  doc.setDrawColor(184, 134, 11);
-  doc.setLineWidth(0.7);
-  doc.rect(15, 15, w - 30, h - 30);
+  // Warm ruby central glow approximation
+  doc.setFillColor(138, 8, 25);
+  doc.ellipse(160, 96, 115, 82, 'F');
 
-  // Corner gold ticks
-  doc.setDrawColor(200, 16, 46);
+  // Re-lay clean corner shadow folds over central glow
+  doc.setFillColor(62, 0, 9);
+  doc.triangle(0, 0, 132, 0, 0, 148, 'F');
+  doc.triangle(w, h, 218, h, w, 114, 'F');
+
+  // Top-left glossy crimson ribbon
+  doc.setFillColor(176, 14, 30);
+  doc.triangle(0, 0, 62, 0, 0, 120, 'F');
+  doc.triangle(0, 138, 124, 0, 144, 0, 'F');
+  doc.triangle(0, 138, 144, 0, 0, 164, 'F');
+
+  // Top-left champagne gold metallic ribbon
+  doc.setFillColor(218, 178, 72);
+  doc.triangle(0, 152, 67, 0, 79, 0, 'F');
+  doc.triangle(0, 152, 79, 0, 0, 180, 'F');
+  doc.setFillColor(250, 232, 158);
+  doc.triangle(0, 158, 72, 0, 75, 0, 'F');
+  doc.triangle(0, 158, 75, 0, 0, 166, 'F');
+
+  // Fine gold slant line top-left
+  doc.setDrawColor(245, 220, 134);
   doc.setLineWidth(1.2);
-  doc.line(15, 23, 23, 15);
-  doc.line(w - 23, 15, w - 15, 23);
-  doc.line(15, h - 23, 23, h - 15);
-  doc.line(w - 23, h - 15, w - 15, h - 23);
+  doc.line(0, 130, 74, 0);
 
-  // Header brand
-  doc.setTextColor(11, 31, 58);
+  // Bottom-right glossy crimson ribbon
+  doc.setFillColor(176, 14, 30);
+  doc.triangle(234, h, w, 120, w, 140, 'F');
+  doc.triangle(234, h, w, 140, 248, h, 'F');
+
+  // Bottom-right champagne gold metallic ribbon
+  doc.setFillColor(218, 178, 72);
+  doc.triangle(262, h, w, 118, w, 133, 'F');
+  doc.triangle(262, h, w, 133, 272, h, 'F');
+  doc.setFillColor(250, 232, 158);
+  doc.triangle(266, h, w, 122, w, 126, 'F');
+
+  // Top-left gold award medallion with twin tails
+  doc.setFillColor(212, 170, 62);
+  doc.triangle(25, 36, 20, 56, 29, 51, 'F');
+  doc.triangle(29, 51, 32, 56, 33, 38, 'F');
+  doc.triangle(39, 36, 44, 56, 35, 51, 'F');
+  doc.triangle(35, 51, 32, 56, 31, 38, 'F');
+
+  doc.setFillColor(240, 205, 102);
+  doc.circle(32, 28, 13.5, 'F');
+  doc.setDrawColor(148, 105, 23);
+  doc.setLineWidth(0.7);
+  doc.circle(32, 28, 13.5, 'S');
+  doc.setFillColor(46, 0, 7);
+  doc.circle(32, 28, 10.6, 'F');
+  doc.setDrawColor(252, 231, 157);
+  doc.setLineWidth(0.5);
+  doc.circle(32, 28, 10.6, 'S');
+
+  doc.setTextColor(252, 231, 157);
   doc.setFont('times', 'bold');
-  doc.setFontSize(22);
-  doc.text('TURKCE AKADEMI', w / 2, 36, { align: 'center' });
-
+  doc.setFontSize(isMaster ? 7.5 : 10);
+  doc.text(isMaster ? 'A1-C1' : cert.levelCode, 32, 27, { align: 'center' });
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.5);
-  doc.setTextColor(184, 134, 11);
-  doc.text('XALQARO TURK TILI VA MADANIYATI AKADEMIYASI', w / 2, 43, { align: 'center' });
+  doc.setFontSize(5.8);
+  const yearStr = (() => {
+    try {
+      return String(new Date(cert.issuedAt).getFullYear());
+    } catch {
+      return '2026';
+    }
+  })();
+  doc.text(yearStr, 32, 32.5, { align: 'center' });
 
-  // Turkish red thin divider
-  doc.setDrawColor(200, 16, 46);
-  doc.setLineWidth(0.8);
-  doc.line(w / 2 - 28, 48, w / 2 + 28, 48);
-
-  // Certificate headline
-  doc.setTextColor(11, 31, 58);
-  doc.setFont('times', 'bold');
-  doc.setFontSize(34);
-  doc.text(cert.levelCode === 'ALL' ? 'MUKAMMALLIK SERTIFIKATI' : 'RASMIY SERTIFIKAT', w / 2, 68, {
-    align: 'center',
-  });
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(12);
-  doc.setTextColor(71, 85, 105);
-  doc.text('Ushbu hujjat quyidagi talabaga muvaffaqiyatli yakunlaganligi uchun taqdim etiladi:', w / 2, 82, {
-    align: 'center',
-  });
-
-  // Student Name
-  doc.setTextColor(11, 31, 58);
-  doc.setFont('times', 'bolditalic');
-  doc.setFontSize(30);
-  doc.text(transliterateForPdf(cert.studentName), w / 2, 100, { align: 'center' });
-
-  doc.setDrawColor(184, 134, 11);
-  doc.setLineWidth(0.4);
-  doc.line(w / 2 - 65, 105, w / 2 + 65, 105);
-
-  // Level & Description
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(15);
-  doc.setTextColor(200, 16, 46);
-  doc.text(transliterateForPdf(cert.titleUz), w / 2, 118, { align: 'center' });
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11.5);
-  doc.setTextColor(51, 65, 85);
-  const bodyLine =
-    cert.levelCode === 'ALL'
-      ? `A1 dan C1 gacha 50 ta dars va barcha 5 ta final imtihonni o'rtacha ${cert.score}% natija bilan tamomladi.`
-      : `${cert.levelCode} daraja dasturi va yakuniy imtihonini ${cert.score}% natija bilan muvaffaqiyatli topshirdi.`;
-  doc.text(bodyLine, w / 2, 127, { align: 'center' });
-
-  // Turkish Red Academic Seal (center bottom)
-  doc.setFillColor(200, 16, 46);
-  doc.circle(w / 2, 158, 13, 'F');
-  doc.setDrawColor(184, 134, 11);
-  doc.setLineWidth(0.9);
-  doc.circle(w / 2, 158, 15.2, 'S');
+  // Top-right white tracked heading
   doc.setTextColor(255, 255, 255);
-  doc.setFont('times', 'bold');
-  doc.setFontSize(11);
-  doc.text(cert.levelCode === 'ALL' ? 'A1-C1' : cert.levelCode, w / 2, 157, { align: 'center' });
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(6.5);
-  doc.text('TASDIQLANDI', w / 2, 162, { align: 'center' });
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(28);
+  doc.text(isMaster ? 'MUKAMMALLIK' : 'SERTIFIKAT', w - 24, 34, { align: 'right' });
 
-  // Left: Signature of Project Owner
-  doc.setTextColor(11, 31, 58);
-  doc.setFont('times', 'italic');
-  doc.setFontSize(16);
-  doc.text('Dilnoza Sabirova', 58, 158, { align: 'center' });
-  doc.setDrawColor(100, 116, 139);
-  doc.setLineWidth(0.4);
-  doc.line(30, 162, 86, 162);
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(71, 85, 105);
-  doc.text('Loyiha rahbari va muallif', 58, 168, { align: 'center' });
-  doc.text(`Berilgan sana: ${new Date(cert.issuedAt).toLocaleDateString('uz-UZ')}`, 58, 175, { align: 'center' });
+  doc.setFontSize(14);
+  doc.text(isMaster ? 'RASMIY SERTIFIKATI' : 'TURKCE AKADEMI', w - 24, 44, { align: 'right' });
 
-  // Right: QR Verification Code
-  const qrDataUrl = await generateCertificateQrDataUrl(cert.id);
-  doc.addImage(qrDataUrl, 'PNG', w - 68, 139, 34, 34);
-  doc.setFont('courier', 'bold');
+  doc.setDrawColor(255, 255, 255);
+  doc.setLineWidth(0.55);
+  doc.line(w - 118, 49, w - 24, 49);
+
+  // Center recipient focal block
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(248, 240, 240);
+  doc.text('TANTANALI RAVISHDA TAQDIM ETILADI', w / 2, 74, { align: 'center' });
+
+  // Recipient Name in gold italic serif
+  doc.setTextColor(247, 219, 130);
+  doc.setFont('times', 'bolditalic');
+  doc.setFontSize(40);
+  doc.text(transliterateForPdf(cert.studentName), w / 2, 95, { align: 'center' });
+
+  // Certificate Title & Description
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11.5);
+  doc.setTextColor(255, 255, 255);
+  doc.text(transliterateForPdf(cert.titleUz).toUpperCase(), w / 2, 111, { align: 'center' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(240, 232, 232);
+  const bodyLine = isMaster
+    ? `A1 dan C1 gacha barcha 50 ta akademik dars va 5 ta final imtihonni o'rtacha ${cert.score}% natija bilan muvaffaqiyatli tamomlaganligi uchun taqdim etildi.`
+    : `TURKCE AKADEMI ${cert.levelCode} daraja dasturi va yakuniy imtihonini ${cert.score}% natija bilan muvaffaqiyatli topshirganligi uchun taqdim etildi.`;
+  doc.text(bodyLine, w / 2, 121, { align: 'center', maxWidth: 195 });
+
+  // Bottom DATE line
+  const dateStr = (() => {
+    try {
+      return new Date(cert.issuedAt).toLocaleDateString('uz-UZ');
+    } catch {
+      return '';
+    }
+  })();
+  doc.setTextColor(252, 231, 157);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10.5);
+  doc.text(dateStr, 86, 160, { align: 'center' });
+  doc.setDrawColor(255, 255, 255);
+  doc.setLineWidth(0.5);
+  doc.line(58, 164, 114, 164);
+  doc.setTextColor(245, 240, 240);
   doc.setFontSize(8.5);
-  doc.setTextColor(11, 31, 58);
-  doc.text(cert.id, w - 51, 178, { align: 'center' });
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text('QR orqali tekshiring', w - 51, 183, { align: 'center' });
+  doc.text('BERILGAN SANA', 86, 171, { align: 'center' });
 
-  // Bottom verification hash
-  doc.setFont('courier', 'normal');
+  // Bottom SIGNATURE line
+  doc.setTextColor(247, 219, 130);
+  doc.setFont('times', 'italic');
+  doc.setFontSize(19);
+  doc.text('Dilnoza Sabirova', 166, 159, { align: 'center' });
+  doc.setDrawColor(255, 255, 255);
+  doc.setLineWidth(0.5);
+  doc.line(136, 164, 196, 164);
+  doc.setTextColor(245, 240, 240);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.text('IMZO - MUALLIF', 166, 171, { align: 'center' });
+
+  // Right-bottom safe zone QR code
+  const qrDataUrl = await generateCertificateQrDataUrl(cert.id);
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(229, 193, 88);
+  doc.setLineWidth(0.7);
+  doc.rect(222, 138, 30, 30, 'FD');
+  doc.addImage(qrDataUrl, 'PNG', 223.5, 139.5, 27, 27);
+  doc.setFont('courier', 'bold');
   doc.setFontSize(7.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text(`Raqamli imzo: ${cert.signatureHash}  |  Holat: ${cert.status === 'active' ? 'HAQIQIY' : 'BEKOR QILINGAN'}`, w / 2, 188, {
-    align: 'center',
-  });
+  doc.setTextColor(252, 231, 157);
+  doc.text(cert.id, 237, 174, { align: 'center' });
+
+  // Footer digital signature hash
+  doc.setFont('courier', 'normal');
+  doc.setFontSize(7);
+  doc.setTextColor(235, 215, 215);
+  doc.text(
+    `Raqamli imzo: ${cert.signatureHash}  |  Holat: ${cert.status === 'active' ? 'HAQIQIY' : 'BEKOR QILINGAN'}`,
+    w / 2,
+    198,
+    { align: 'center' }
+  );
 
   doc.save(`TURKCE-AKADEMI-${cert.id}.pdf`);
 }

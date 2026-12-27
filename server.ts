@@ -1,9 +1,34 @@
 import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { z } from 'zod';
-import { askTurkishTutor, generateTurkishSpeechWav, isGeminiConfigured } from './server/ai.ts';
+import {
+  FOUNDER_DISPLAY_NAME,
+  appendFounderMessage,
+  attachFounderChatWs,
+  broadcastFounderMessage,
+  broadcastFounderRead,
+  getFounderThreadMessages,
+  getUnreadCountForUser,
+  isFounderEmail,
+  listFounderThreads,
+  markFounderThreadRead,
+} from './server/founder-chat.ts';
+import {
+  buildReviewsSummary,
+  deleteStudentReview,
+  upsertStudentReview,
+} from './server/reviews.ts';
+import { getOrTranslateLesson } from './server/lesson-i18n.ts';
+import {
+  askTurkishTutor,
+  evaluateTurkishRoleplayWithAi,
+  generateTurkishSpeechWav,
+  isGeminiConfigured,
+  transcribeTurkishAudio,
+} from './server/ai.ts';
 import {
   checkLessonReading,
   getPublicReadingByLessonId,
@@ -14,6 +39,7 @@ import {
   getWritingModelByLessonId,
 } from './server/data/writing/index.ts';
 import {
+  checkLessonRoleplay,
   checkLessonSpeaking,
   getSpeakingByLessonId,
 } from './server/data/speaking/index.ts';
@@ -21,6 +47,10 @@ import {
   buildVocabQuiz,
   checkVocabQuiz,
 } from './server/data/vocab-quiz.ts';
+import {
+  buildGrammarQuiz,
+  checkGrammarQuiz,
+} from './server/data/grammar-quiz.ts';
 import {
   addAudioTrackAdmin,
   checkLessonExercises,
@@ -35,6 +65,7 @@ import {
   getLessonById,
   getLevels,
   getPublicExamByLevel,
+  getPublicStudentCount,
   getStudentDashboard,
   getUserById,
   gradeExamSubmission,
@@ -74,8 +105,10 @@ import {
   sbGetCurriculumOutlineForAI,
   sbGetFullExamAdmin,
   sbGetLessonById,
+  sbGetLessonExercisesWithAnswers,
   sbGetLevels,
   sbGetPublicExamByLevel,
+  sbGetPublicStudentCount,
   sbGetStudentDashboard,
   sbGetUserById,
   sbGradeExamSubmission,
@@ -136,13 +169,18 @@ function handleDbError(res: Response, err: unknown, fallbackMsg: string) {
   res.status(500).json({ error: fallbackMsg });
 }
 
-async function resolveAuthUser(req: Request): Promise<{ uid: string; role: UserRole; email: string } | null> {
-  const token = extractBearer(req);
+async function resolveAuthToken(
+  token: string | undefined
+): Promise<{ uid: string; role: UserRole; email: string } | null> {
   if (!token) return null;
   if (isSupabaseConfigured()) {
     return sbVerifyAccessToken(token);
   }
   return verifySessionToken(token);
+}
+
+async function resolveAuthUser(req: Request): Promise<{ uid: string; role: UserRole; email: string } | null> {
+  return resolveAuthToken(extractBearer(req));
 }
 
 async function optionalAuth(req: AuthRequest, _res: Response, next: NextFunction) {
@@ -183,9 +221,41 @@ async function requireAdmin(req: AuthRequest, res: Response, next: NextFunction)
   }
 }
 
+async function requireFounder(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const payload = await resolveAuthUser(req);
+    if (!payload) {
+      res.status(401).json({ error: 'Iltimos, avval tizimga kiring.' });
+      return;
+    }
+    if (!isFounderEmail(payload.email)) {
+      res.status(403).json({
+        error: 'Ushbu murojaatlar boʻlimiga faqat akademiya asoschisi kira oladi.',
+      });
+      return;
+    }
+    req.user = payload;
+    next();
+  } catch {
+    res.status(403).json({
+      error: 'Ushbu murojaatlar boʻlimiga faqat akademiya asoschisi kira oladi.',
+    });
+  }
+}
+
 async function createServer() {
   const app = express();
-  app.use(express.json({ limit: '1mb' }));
+  const defaultJsonParser = express.json({ limit: '1mb' });
+  app.use((req, res, next) => {
+    if (
+      req.method === 'POST' &&
+      /^\/api\/lessons\/[^/]+\/speaking\/analyze-audio$/.test(req.path)
+    ) {
+      next();
+      return;
+    }
+    defaultJsonParser(req, res, next);
+  });
 
   const useSupabase = () => isSupabaseConfigured();
 
@@ -282,8 +352,32 @@ async function createServer() {
         ? await sbLoginUser(parsed.data)
         : loginUser(parsed.data);
       res.json(result);
-    } catch {
-      res.status(401).json({ error: 'Elektron pochta yoki parol notoʻgʻri.' });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg === 'EMAIL_NOT_CONFIRMED') {
+        res.status(403).json({
+          error: 'Elektron pochtangiz hali tasdiqlanmagan. Pochtadagi tasdiqlash havolasini bosing.',
+        });
+        return;
+      }
+      if (msg === 'USER_BANNED') {
+        res.status(403).json({ error: 'Ushbu hisob vaqtincha bloklangan.' });
+        return;
+      }
+      if (msg === 'RATE_LIMITED') {
+        res.status(429).json({ error: 'Juda koʻp urinish qilindi. Biroz kutib, qayta urinib koʻring.' });
+        return;
+      }
+      if (msg === 'INVALID_CREDENTIALS') {
+        res.status(401).json({ error: 'Elektron pochta yoki parol notoʻgʻri.' });
+        return;
+      }
+      if (msg.startsWith('AUTH_SERVICE_')) {
+        console.error('[auth/login] auth service error:', msg);
+        res.status(503).json({ error: 'Kirish xizmatida vaqtinchalik texnik muammo yuz berdi.' });
+        return;
+      }
+      handleDbError(res, err, 'Kirishda texnik xatolik yuz berdi.');
     }
   });
 
@@ -440,10 +534,44 @@ async function createServer() {
           return;
         }
         res.json(result);
-      } catch {
-        res.status(401).json({ error: 'Elektron pochta yoki parol notoʻgʻri.' });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (msg === 'EMAIL_NOT_CONFIRMED') {
+          res.status(403).json({
+            error: 'Elektron pochtangiz hali tasdiqlanmagan. Pochtadagi tasdiqlash havolasini bosing.',
+          });
+          return;
+        }
+        if (msg === 'RATE_LIMITED') {
+          res.status(429).json({ error: 'Juda koʻp urinish qilindi. Biroz kutib, qayta urinib koʻring.' });
+          return;
+        }
+        if (msg === 'INVALID_CREDENTIALS') {
+          res.status(401).json({ error: 'Elektron pochta yoki parol notoʻgʻri.' });
+          return;
+        }
+        if (msg.startsWith('AUTH_SERVICE_')) {
+          console.error('[admin/login] auth service error:', msg);
+          res.status(503).json({ error: 'Kirish xizmatida vaqtinchalik texnik muammo yuz berdi.' });
+          return;
+        }
+        handleDbError(res, err, 'Kirishda texnik xatolik yuz berdi.');
       }
       return;
+    }
+    if (parsed.data.email && isFounderEmail(parsed.data.email)) {
+      try {
+        const result = loginUser({
+          email: parsed.data.email,
+          password: parsed.data.passcode,
+        });
+        if (result.user.role === 'admin') {
+          res.json(result);
+          return;
+        }
+      } catch {
+        // Fall back to passcode check when using ADMIN_PASSCODE / claim passcode
+      }
     }
     try {
       const result = loginAdminWithPasscode(parsed.data);
@@ -545,6 +673,47 @@ async function createServer() {
     }
   });
 
+  const TranslateLessonSchema = z.object({
+    language: z.enum(['ru', 'en', 'tg', 'kaa', 'kk', 'az', 'tr']),
+  });
+
+  app.post('/api/lessons/:id/translate', async (req, res) => {
+    const parsed = TranslateLessonSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Notoʻgʻri til kodi.' });
+      return;
+    }
+    try {
+      await ensureSeededIfSupabase();
+      const useDb = useSupabase() && getSupabaseSchemaStatus().ready;
+      const lesson = useDb
+        ? await sbGetLessonById(req.params.id)
+        : getLessonById(req.params.id);
+      if (!lesson) {
+        res.status(404).json({ error: 'Dars topilmadi.' });
+        return;
+      }
+      const translated = await getOrTranslateLesson(lesson, parsed.data.language);
+      res.json(translated);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg === 'GEMINI_KEY_MISSING') {
+        res.status(503).json({
+          error: 'Darsni avtomatik tarjima qilish uchun server kaliti sozlanmagan.',
+        });
+        return;
+      }
+      if (/RESOURCE_EXHAUSTED|429/i.test(msg)) {
+        res.status(429).json({
+          error: 'Tarjima xizmati hozir band. Bir ozdan keyin qayta urinib koʻring.',
+        });
+        return;
+      }
+      console.error('[LESSON TRANSLATE] Error:', msg.slice(0, 300));
+      res.status(500).json({ error: 'Darsni tarjima qilishda xatolik yuz berdi.' });
+    }
+  });
+
   app.get('/api/audio-library', async (_req, res) => {
     try {
       await ensureSeededIfSupabase();
@@ -576,6 +745,103 @@ async function createServer() {
       });
     } catch (err) {
       handleDbError(res, err, 'Sertifikatni tekshirishda xatolik.');
+    }
+  });
+
+  // ---------- Public Student Reviews & Count ----------
+  async function getSafeStudentCount(): Promise<number> {
+    try {
+      if (useSupabase()) {
+        return await sbGetPublicStudentCount();
+      }
+      return getPublicStudentCount();
+    } catch {
+      return getPublicStudentCount();
+    }
+  }
+
+  app.get('/api/reviews', optionalAuth, async (req: AuthRequest, res) => {
+    try {
+      const studentCount = await getSafeStudentCount();
+      res.json(buildReviewsSummary(studentCount, req.user?.uid));
+    } catch (err) {
+      handleDbError(res, err, 'Foydalanuvchilar fikrlarini yuklashda xatolik.');
+    }
+  });
+
+  const ReviewInputSchema = z.object({
+    rating: z.number().int().min(1).max(5),
+    comment: z.string().trim().min(5, 'Fikr kamida 5 ta belgidan iborat boʻlsin.').max(800, 'Fikr 800 ta belgidan oshmasin.'),
+  });
+
+  app.post('/api/reviews', requireAuth, async (req: AuthRequest, res) => {
+    const parsed = ReviewInputSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const msg = parsed.error.issues[0]?.message || 'Baho (1–5) va fikr matnini toʻgʻri kiriting.';
+      res.status(400).json({ error: msg });
+      return;
+    }
+    try {
+      const userId = req.user!.uid;
+      const profile = useSupabase()
+        ? await sbGetUserById(userId)
+        : getUserById(userId);
+      if (!profile) {
+        res.status(404).json({ error: 'Foydalanuvchi profili topilmadi.' });
+        return;
+      }
+      const saved = upsertStudentReview({
+        userId,
+        authorName: profile.fullName,
+        levelCode: profile.currentLevel,
+        rating: parsed.data.rating,
+        comment: parsed.data.comment,
+      });
+      const studentCount = await getSafeStudentCount();
+      res.status(201).json({
+        review: saved,
+        summary: buildReviewsSummary(studentCount, userId),
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'INVALID_RATING') {
+        res.status(400).json({ error: 'Baho 1 dan 5 gacha boʻlishi kerak.' });
+        return;
+      }
+      if (err instanceof Error && err.message === 'COMMENT_TOO_SHORT') {
+        res.status(400).json({ error: 'Fikr kamida 5 ta belgidan iborat boʻlsin.' });
+        return;
+      }
+      handleDbError(res, err, 'Fikrni saqlashda xatolik.');
+    }
+  });
+
+  app.delete('/api/reviews/:id', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const reviewId = String(req.params.id || '').trim();
+      if (!reviewId) {
+        res.status(400).json({ error: 'Fikr identifikatori notoʻgʻri.' });
+        return;
+      }
+      const deleted = deleteStudentReview({
+        reviewId,
+        requesterId: req.user!.uid,
+        isAdmin: req.user!.role === 'admin',
+      });
+      if (!deleted) {
+        res.status(404).json({ error: 'Fikr topilmadi.' });
+        return;
+      }
+      const studentCount = await getSafeStudentCount();
+      res.json({
+        deleted: true,
+        summary: buildReviewsSummary(studentCount, req.user!.uid),
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'FORBIDDEN') {
+        res.status(403).json({ error: 'Faqat oʻz fikringizni oʻchirishingiz mumkin.' });
+        return;
+      }
+      handleDbError(res, err, 'Fikrni oʻchirishda xatolik.');
     }
   });
 
@@ -786,7 +1052,256 @@ async function createServer() {
     }
   });
 
-  // Server-generated vocabulary exercises from each lesson's 50–80 word pool (no correctAnswer leaked)
+  // Recorded voice analysis: Gemini STT when available, graceful fallback to browser transcript
+  app.post(
+    '/api/lessons/:id/speaking/analyze-audio',
+    express.json({ limit: '10mb' }),
+    async (req, res) => {
+      const schema = z.object({
+        audioBase64: z.string().min(100).max(8_000_000),
+        mimeType: z
+          .string()
+          .min(5)
+          .max(100)
+          .refine((val) => /^audio\//i.test(val.trim()), {
+            message: 'Audio formati notoʻgʻri.',
+          }),
+        phraseIndex: z.number().int().min(0).max(20).optional(),
+        browserTranscript: z.string().max(1000).optional(),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: 'Yozib olingan ovoz maʼlumotlari notoʻgʻri.' });
+        return;
+      }
+
+      const speakingPack = getSpeakingByLessonId(req.params.id);
+      if (!speakingPack) {
+        res.status(404).json({ error: 'Dars topilmadi.' });
+        return;
+      }
+
+      if (
+        typeof parsed.data.phraseIndex === 'number' &&
+        parsed.data.phraseIndex >= speakingPack.phrases.length
+      ) {
+        res.status(400).json({ error: 'Gap indeksi notoʻgʻri.' });
+        return;
+      }
+
+      try {
+        const geminiText = await transcribeTurkishAudio({
+          audioBase64: parsed.data.audioBase64,
+          mimeType: parsed.data.mimeType,
+        });
+        const fallbackText = parsed.data.browserTranscript?.trim() || '';
+        const transcript = geminiText || fallbackText;
+        const source: 'gemini' | 'browser' | 'none' = geminiText
+          ? 'gemini'
+          : fallbackText
+            ? 'browser'
+            : 'none';
+
+        let checkResult;
+        let roleplayResult;
+        if (typeof parsed.data.phraseIndex === 'number' && transcript) {
+          checkResult = checkLessonSpeaking(
+            req.params.id,
+            parsed.data.phraseIndex,
+            transcript,
+          );
+        } else if (transcript) {
+          const localEval = checkLessonRoleplay(req.params.id, transcript);
+          const aiEval = await evaluateTurkishRoleplayWithAi({
+            levelCode: req.params.id.slice(0, 2).toUpperCase(),
+            speaker: speakingPack.roleplaySpeaker,
+            promptTr: speakingPack.roleplayPromptTr,
+            promptUz: speakingPack.roleplayPromptUz,
+            answer: transcript,
+            sampleRepliesTr: speakingPack.suggestedReplies.map((r) => r.tr),
+          });
+          roleplayResult = aiEval
+            ? {
+                ...localEval,
+                score: aiEval.score,
+                levelLabelUz: aiEval.levelLabelUz,
+                feedbackUz: aiEval.feedbackUz,
+                tipsUz: aiEval.tipsUz.length > 0 ? aiEval.tipsUz : localEval.tipsUz,
+                bestSampleTr: aiEval.bestSampleTr,
+                bestSampleUz: aiEval.bestSampleUz,
+                source: 'gemini' as const,
+              }
+            : localEval;
+        }
+
+        res.json({
+          transcript,
+          source,
+          geminiUnavailable: !geminiText,
+          checkResult,
+          roleplayResult,
+        });
+      } catch (err) {
+        if (err instanceof Error && err.message === 'LESSON_NOT_FOUND') {
+          res.status(404).json({ error: 'Dars topilmadi.' });
+          return;
+        }
+        if (err instanceof Error && err.message === 'INVALID_PHRASE_INDEX') {
+          res.status(400).json({ error: 'Gap indeksi notoʻgʻri.' });
+          return;
+        }
+        res.status(500).json({ error: 'Ovozni tahlil qilishda xatolik.' });
+      }
+    },
+  );
+
+  // Mini-muloqot (roleplay) answer checker with AI enhancement and reliable local Turkish-aware fallback
+  app.post('/api/lessons/:id/speaking/roleplay/check', async (req, res) => {
+    const schema = z.object({
+      answer: z.string().trim().min(1).max(1000),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Avval savolga javobingizni ayting yoki yozing.' });
+      return;
+    }
+
+    const speakingPack = getSpeakingByLessonId(req.params.id);
+    if (!speakingPack) {
+      res.status(404).json({ error: 'Dars topilmadi.' });
+      return;
+    }
+
+    try {
+      const localEval = checkLessonRoleplay(req.params.id, parsed.data.answer);
+      const aiEval = await evaluateTurkishRoleplayWithAi({
+        levelCode: req.params.id.slice(0, 2).toUpperCase(),
+        speaker: speakingPack.roleplaySpeaker,
+        promptTr: speakingPack.roleplayPromptTr,
+        promptUz: speakingPack.roleplayPromptUz,
+        answer: parsed.data.answer,
+        sampleRepliesTr: speakingPack.suggestedReplies.map((r) => r.tr),
+      });
+
+      const result = aiEval
+        ? {
+            ...localEval,
+            score: aiEval.score,
+            levelLabelUz: aiEval.levelLabelUz,
+            feedbackUz: aiEval.feedbackUz,
+            tipsUz: aiEval.tipsUz.length > 0 ? aiEval.tipsUz : localEval.tipsUz,
+            bestSampleTr: aiEval.bestSampleTr,
+            bestSampleUz: aiEval.bestSampleUz,
+            source: 'gemini' as const,
+          }
+        : localEval;
+
+      res.json(result);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'LESSON_NOT_FOUND') {
+        res.status(404).json({ error: 'Dars topilmadi.' });
+        return;
+      }
+      res.status(500).json({ error: 'Javobni tekshirishda xatolik.' });
+    }
+  });
+
+  // Server-generated grammar exercises (24 per lesson) from each lesson's own grammar examples & dialogue
+  app.get('/api/lessons/:id/grammar-quiz', async (req, res) => {
+    const seedRaw = Number(req.query.seed ?? 0);
+    const seed = Number.isFinite(seedRaw) ? Math.floor(Math.abs(seedRaw)) : 0;
+    try {
+      await ensureSeededIfSupabase();
+      const useDb = useSupabase() && getSupabaseSchemaStatus().ready;
+      const lesson = useDb
+        ? await sbGetLessonById(req.params.id)
+        : getLessonById(req.params.id);
+      if (!lesson) {
+        res.status(404).json({ error: 'Dars topilmadi.' });
+        return;
+      }
+      res.json(buildGrammarQuiz(lesson, seed, 24));
+    } catch (err) {
+      if (isSchemaMissingError(err)) {
+        markSchemaMissing();
+        const lesson = getLessonById(req.params.id);
+        if (!lesson) {
+          res.status(404).json({ error: 'Dars topilmadi.' });
+          return;
+        }
+        res.json(buildGrammarQuiz(lesson, seed, 24));
+        return;
+      }
+      handleDbError(res, err, 'Grammatika mashqlarini yuklashda xatolik.');
+    }
+  });
+
+  app.post('/api/lessons/:id/grammar-quiz/check', async (req, res) => {
+    const schema = z.object({
+      questionIds: z.array(z.string().min(1).max(200)).min(1).max(40),
+      answers: z.record(z.string().min(1).max(200), z.string().max(2500)),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Javoblar formati notoʻgʻri.' });
+      return;
+    }
+    try {
+      await ensureSeededIfSupabase();
+      const useDb = useSupabase() && getSupabaseSchemaStatus().ready;
+      const lesson = useDb
+        ? await sbGetLessonById(req.params.id)
+        : getLessonById(req.params.id);
+      if (!lesson) {
+        res.status(404).json({ error: 'Dars topilmadi.' });
+        return;
+      }
+      const authoritativeExercises = useDb
+        ? await sbGetLessonExercisesWithAnswers(req.params.id)
+        : lesson.exercises;
+      res.json(
+        checkGrammarQuiz(
+          lesson,
+          parsed.data.answers,
+          parsed.data.questionIds,
+          authoritativeExercises,
+        ),
+      );
+    } catch (err) {
+      if (isSchemaMissingError(err)) {
+        markSchemaMissing();
+        try {
+          const lesson = getLessonById(req.params.id);
+          if (!lesson) {
+            res.status(404).json({ error: 'Dars topilmadi.' });
+            return;
+          }
+          res.json(
+            checkGrammarQuiz(
+              lesson,
+              parsed.data.answers,
+              parsed.data.questionIds,
+              lesson.exercises,
+            ),
+          );
+        } catch (fallbackErr) {
+          if (fallbackErr instanceof Error && fallbackErr.message === 'INVALID_QUESTION_ID') {
+            res.status(400).json({ error: 'Savol identifikatori notoʻgʻri.' });
+            return;
+          }
+          handleDbError(res, fallbackErr, 'Grammatika mashqlarini tekshirishda xatolik.');
+        }
+        return;
+      }
+      if (err instanceof Error && err.message === 'INVALID_QUESTION_ID') {
+        res.status(400).json({ error: 'Savol identifikatori notoʻgʻri.' });
+        return;
+      }
+      handleDbError(res, err, 'Grammatika mashqlarini tekshirishda xatolik.');
+    }
+  });
+
+  // Server-generated vocabulary exercises (24 per lesson) from each lesson's 55–57 word pool
   app.get('/api/lessons/:id/vocab-quiz', async (req, res) => {
     const seedRaw = Number(req.query.seed ?? 0);
     const seed = Number.isFinite(seedRaw) ? Math.floor(Math.abs(seedRaw)) : 0;
@@ -800,7 +1315,7 @@ async function createServer() {
         res.status(404).json({ error: 'Dars topilmadi.' });
         return;
       }
-      res.json(buildVocabQuiz(lesson.id, lesson.vocabulary, seed, 8));
+      res.json(buildVocabQuiz(lesson.id, lesson.vocabulary, seed, 24));
     } catch (err) {
       if (isSchemaMissingError(err)) {
         markSchemaMissing();
@@ -809,7 +1324,7 @@ async function createServer() {
           res.status(404).json({ error: 'Dars topilmadi.' });
           return;
         }
-        res.json(buildVocabQuiz(lesson.id, lesson.vocabulary, seed, 8));
+        res.json(buildVocabQuiz(lesson.id, lesson.vocabulary, seed, 24));
         return;
       }
       handleDbError(res, err, 'Lugʻat mashqlarini yuklashda xatolik.');
@@ -818,8 +1333,8 @@ async function createServer() {
 
   app.post('/api/lessons/:id/vocab-quiz/check', async (req, res) => {
     const schema = z.object({
-      questionIds: z.array(z.string().min(1).max(120)).min(1).max(20),
-      answers: z.record(z.string().min(1).max(120), z.string().max(300)),
+      questionIds: z.array(z.string().min(1).max(200)).min(1).max(40),
+      answers: z.record(z.string().min(1).max(200), z.string().max(2500)),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
@@ -1002,6 +1517,7 @@ async function createServer() {
       message: z.string().trim().min(1).max(1500),
       level: LevelEnum.optional(),
       lessonId: z.string().max(40).optional(),
+      language: z.enum(['uz', 'ru', 'en', 'tg', 'kaa', 'kk', 'az', 'tr']).optional(),
       history: z
         .array(
           z.object({
@@ -1047,27 +1563,39 @@ async function createServer() {
         history: (parsed.data.history || []) as TutorMessage[],
         message: parsed.data.message,
         curriculumOutline,
+        language: parsed.data.language,
       });
       const unlockedAchievements = useSupabase()
         ? await sbRecordAiInteraction(user.id)
         : recordAiInteraction(user.id);
       res.json({ reply, unlockedAchievements });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
+      const msg = err instanceof Error ? err.message : String(err);
       if (msg === 'GEMINI_KEY_MISSING') {
         res.status(503).json({
+          code: 'AI_KEY_MISSING',
           error: 'AI oʻqituvchi uchun serverda GEMINI_API_KEY sozlanmagan. Settings → Secrets boʻlimida kalitni tekshiring.',
+        });
+        return;
+      }
+      if (/free tier is not available|billing|project-unavailable/i.test(msg)) {
+        res.status(402).json({
+          code: 'AI_BILLING_REQUIRED',
+          error:
+            'Ushbu loyiha uchun Gemini API bepul rejimi yopiq (billing talab etiladi). AI Ustoz ishlashi uchun Settings → Secrets boʻlimida toʻlov (billing) yoqilgan API kalitni tanlang yoki Google AI Studio Billing sahifasida tarifni faollashtiring.',
         });
         return;
       }
       if (msg.includes('403') || msg.includes('PERMISSION_DENIED') || msg.includes('API_KEY_INVALID')) {
         res.status(502).json({
+          code: 'AI_AUTH_ERROR',
           error: 'AI API kaliti notoʻgʻri yoki ruxsat etilmagan. Settings → Secrets boʻlimini tekshiring.',
         });
         return;
       }
       if (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) {
         res.status(429).json({
+          code: 'AI_RATE_LIMIT',
           error: 'AI soʻrovlar limiti tugadi. Birozdan keyin qayta urinib koʻring.',
         });
         return;
@@ -1168,6 +1696,10 @@ async function createServer() {
     } catch (err) {
       if (err instanceof Error && err.message === 'CANNOT_DEMOTE_SELF') {
         res.status(400).json({ error: 'Oʻzingizning administrator huquqingizni olib tashlay olmaysiz.' });
+        return;
+      }
+      if (err instanceof Error && err.message === 'CANNOT_DEMOTE_FOUNDER') {
+        res.status(403).json({ error: 'Asosiy administrator huquqini olib tashlab boʻlmaydi.' });
         return;
       }
       if (err instanceof Error && err.message === 'INVALID_USER_ID') {
@@ -1442,6 +1974,139 @@ async function createServer() {
     }
   });
 
+  // ---------- Private Founder Contact Chat (routed strictly to sabirovadilnoza2005@gmail.com) ----------
+  const founderMessageSchema = z.object({
+    body: z.string().trim().min(1, 'Xabar boʻsh boʻlmasligi kerak.').max(2000, 'Xabar 2000 belgidan oshmasligi kerak.'),
+    clientMsgId: z.string().trim().max(100).optional(),
+  });
+
+  async function resolveUserProfileName(uid: string, fallbackEmail: string): Promise<string> {
+    try {
+      const profile = useSupabase() ? await sbGetUserById(uid) : getUserById(uid);
+      return profile?.fullName || fallbackEmail;
+    } catch {
+      return fallbackEmail;
+    }
+  }
+
+  app.get('/api/founder-chat/status', requireAuth, (req: AuthRequest, res) => {
+    const user = req.user!;
+    res.json({
+      isFounder: isFounderEmail(user.email),
+      unreadCount: getUnreadCountForUser(user.uid, user.email),
+    });
+  });
+
+  app.get('/api/founder-chat/my-thread', requireAuth, (req: AuthRequest, res) => {
+    const user = req.user!;
+    const thread = getFounderThreadMessages(user.uid);
+    res.json({
+      founderName: FOUNDER_DISPLAY_NAME,
+      messages: thread.messages,
+    });
+  });
+
+  app.post('/api/founder-chat/my-thread/messages', requireAuth, async (req: AuthRequest, res) => {
+    const parsed = founderMessageSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Xabar notoʻgʻri.' });
+      return;
+    }
+    const user = req.user!;
+    const fullName = await resolveUserProfileName(user.uid, user.email);
+    try {
+      const result = appendFounderMessage({
+        threadUserId: user.uid,
+        senderUserId: user.uid,
+        senderRole: 'student',
+        senderName: fullName,
+        senderEmail: user.email,
+        body: parsed.data.body,
+        clientMsgId: parsed.data.clientMsgId,
+      });
+      if (!result.duplicate) {
+        broadcastFounderMessage(result.message);
+      }
+      res.status(201).json({ message: result.message });
+    } catch {
+      res.status(400).json({ error: 'Xabarni saqlab boʻlmadi.' });
+    }
+  });
+
+  app.post('/api/founder-chat/my-thread/read', requireAuth, (req: AuthRequest, res) => {
+    const user = req.user!;
+    const result = markFounderThreadRead(user.uid, 'student');
+    if (result.updatedCount > 0) {
+      broadcastFounderRead(user.uid, 'student');
+    }
+    res.json({ ok: true, updatedCount: result.updatedCount });
+  });
+
+  // Strictly founder-only (sabirovadilnoza2005@gmail.com) endpoints — even other admins receive 403
+  app.get('/api/founder-chat/inbox', requireFounder, (_req: AuthRequest, res) => {
+    const threads = listFounderThreads();
+    res.json({ threads });
+  });
+
+  app.get('/api/founder-chat/threads/:userId', requireFounder, (req: AuthRequest, res) => {
+    const threadUserId = String(req.params.userId || '').trim();
+    if (!threadUserId) {
+      res.status(400).json({ error: 'Suhbat ID notoʻgʻri.' });
+      return;
+    }
+    const thread = getFounderThreadMessages(threadUserId);
+    res.json({
+      threadUserId,
+      studentName: thread.meta?.studentName || 'Talaba',
+      studentEmail: thread.meta?.studentEmail || '',
+      messages: thread.messages,
+    });
+  });
+
+  app.post('/api/founder-chat/threads/:userId/messages', requireFounder, (req: AuthRequest, res) => {
+    const threadUserId = String(req.params.userId || '').trim();
+    if (!threadUserId) {
+      res.status(400).json({ error: 'Suhbat ID notoʻgʻri.' });
+      return;
+    }
+    const parsed = founderMessageSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Xabar notoʻgʻri.' });
+      return;
+    }
+    const user = req.user!;
+    try {
+      const result = appendFounderMessage({
+        threadUserId,
+        senderUserId: user.uid,
+        senderRole: 'founder',
+        senderName: FOUNDER_DISPLAY_NAME,
+        senderEmail: user.email,
+        body: parsed.data.body,
+        clientMsgId: parsed.data.clientMsgId,
+      });
+      if (!result.duplicate) {
+        broadcastFounderMessage(result.message);
+      }
+      res.status(201).json({ message: result.message });
+    } catch {
+      res.status(400).json({ error: 'Javobni yuborib boʻlmadi.' });
+    }
+  });
+
+  app.post('/api/founder-chat/threads/:userId/read', requireFounder, (req: AuthRequest, res) => {
+    const threadUserId = String(req.params.userId || '').trim();
+    if (!threadUserId) {
+      res.status(400).json({ error: 'Suhbat ID notoʻgʻri.' });
+      return;
+    }
+    const result = markFounderThreadRead(threadUserId, 'founder');
+    if (result.updatedCount > 0) {
+      broadcastFounderRead(threadUserId, 'founder');
+    }
+    res.json({ ok: true, updatedCount: result.updatedCount });
+  });
+
   // Unknown API route guard
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'API manzili topilmadi.' });
@@ -1470,7 +2135,20 @@ async function createServer() {
   }
 
   const PORT = Number(process.env.PORT || 3000);
-  app.listen(PORT, '0.0.0.0', () => {
+  const httpServer = http.createServer(app);
+  attachFounderChatWs(httpServer, async (token) => {
+    const verified = await resolveAuthToken(token);
+    if (!verified) return null;
+    const fullName = await resolveUserProfileName(verified.uid, verified.email);
+    return {
+      uid: verified.uid,
+      role: verified.role,
+      email: verified.email,
+      fullName,
+    };
+  });
+
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(
       `TÜRKÇE AKADEMİ server listening on port ${PORT} (storage: ${useSupabase() ? 'supabase' : 'local_server_store'})`
     );

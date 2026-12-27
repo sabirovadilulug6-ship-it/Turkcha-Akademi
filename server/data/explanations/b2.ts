@@ -64,7 +64,7 @@ Oʻzbek tilidagi **-dir / -tir / -t / -ir** (*yozdirdim, tozalatdim, oʻqitdim, 
 |---|---|---|---|
 | **Unli** bilan tugagan yoki **r / l** bilan tugagan **koʻp boʻgʻinli** fe'llar | **-t** | *temizle → temizle**t**mek*; *boya → boya**t**mak*; *yıka → yıka**t**mak*; *getir → getir**t**mek*; *düzel → düzel**t**mek* | tozalatmoq, boʻyatmoq, yuvdirmoq, keltirtirmoq, tuzattirmoq |
 | **Koʻpchilik undosh** bilan tugagan fe'llar | **-dır / -dir / -dur / -dür** *(Fıstıkçı Şahap → **-tır / -tir / -tur / -tür**)* | *yaz → yaz**dır**mak*; *bil → bil**dir**mek*; *bul → bul**dur**mak*; *yap → yap**tır**mak*; *kes → kes**tir**mek*; *aç → aç**tır**mak* | yozdirmoq, bildirmoq, toptirmoq, qildirmoq, kestirmoq, ochtirmoq |
-| **Ayrim bir boʻgʻinli maxsus fe'llar** | **-ıt / -it / -ut / -üt** | *kork → kork**ut**mak*; *ak → ak**ıt**mak*; *kok → kok**ut**mak*; *sark → sark**ıt**mak* | qoʻrqitmoq, oqizmoq |
+| **Ayrim bir boʻgʻinli maxsus fe'llar** | **-ıt / -it / -ut / -üt** | *kork → kork**ut**mak*; *ak → ak**ıt**mak*; *kok → kok**ut**mak*; *sark → sark**ıt**mak* | qoʻrqitmoq, oqizmoq, hid chiqartmoq (sasitmoq), osiltirmoq |
 | **Maxsus bir boʻgʻinli fe'llar** | **-ır / -ir / -ur / -ür** | *piş → piş**ir**mek*; *düş → düş**ür**mek*; *bit → bit**ir**mek*; *iç → iç**ir**mek*; *uç → uç**ur**mak*; *doğ → doğ**ur**mak* | pishirmoq, tushirmoq, bitirmoq, ichirmoq, uchirmoq |
 
 ### Gapdagi kelishiklar (Ikki toʻldiruvchi qoidasi!)
@@ -280,7 +280,7 @@ Bu qolip ingliz tilidagi ***Third / Second Conditional*** va oʻzbek tilidagi **
 2. **Imkoniyat bilan (-abilirdi / -ebilirdi = "qila olardi"):** *Zamanında başla**saydık**, bugün bitir**ebilirdik**.* (...bugun tugata **olardik**.)
 3. **Kelajak hikoyasi (-(y)acaktı / -(y)ecekti = "qilmoqchi edi / aniq boʻlardi"):** *Bir dakika geç kal**saydık**, uçak kaç**acaktı**.* (...samolyot uchib ketgan boʻlardi!)
 
-### Ot gaplarda xayoliy shart ("olsaydı / olmasaydı / değilsedi")
+### Ot gaplarda xayoliy shart ("olsaydı / olmasaydı / değilseydi")
 - *Yerinde **olsaydım**, bu teklifi kabul ederdim.* (Oʻrningda **boʻlganimda**, bu taklifni qabul qilardim!)
 - *Senin desteğin **olmasaydı**, başaramazdım.* (Sening qoʻllab-quvvatlashing **boʻlmaganida**, eplay olmasdim!)
 - *Hava bu kadar soğuk **olmasaydı**, yürüyüşe çıkardık.*

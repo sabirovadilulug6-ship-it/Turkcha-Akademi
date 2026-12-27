@@ -17,12 +17,12 @@ export const LISTENING_A1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Salom doʻstlar! Mening ismim Dilnoza. Bugun turk tili darsimizning birinchi kuni. Men oʻqituvchiman va Istanbuldan kelyapman. Sinfimizda turli davlatlardan oʻquvchilar bor. Masalan, Aziz Toshkentdan, Madina Samarqanddan, Ali esa Anqaradan kelyapti. Har kuni ertalab soat toʻqqizda “Xayrli tong” deymiz va bir-birimizdan “Qalaysiz?” deb soʻraymiz. Dars oxirida “Xayr, koʻrishguncha!” deymiz.',
     listeningQuestion: {
-      promptUz: 'Audio matnga koʻra, oʻqituvchi Dilnoza qayerdan kelyapti va Madina qayerlik?',
+      promptUz: 'Dinleme metnine göre, öğretmen Dilnoza nereden geliyor ve Madina nereli?',
       options: [
-        'Dilnoza Istanbuldan, Madina Samarqanddan',
-        'Dilnoza Anqaradan, Madina Toshkentdan',
-        'Dilnoza Toshkentdan, Madina Istanbuldan',
-        'Dilnoza Samarqanddan, Madina Anqaradan',
+        'Dilnoza İstanbul’dan, Madina Semerkant’tan',
+        'Dilnoza Ankara’dan, Madina Taşkent’ten',
+        'Dilnoza Taşkent’ten, Madina İstanbul’dan',
+        'Dilnoza Semerkant’tan, Madina Ankara’dan',
       ],
       correctIndex: 0,
     },
@@ -42,12 +42,12 @@ export const LISTENING_A1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Bu bizning sinfimiz. Sinf katta va yorugʻ. Ichkarida yangi partalar, qulay stullar va katta derazalar bor. Devorda xaritalar va rangli suratlar osilgan. Mening partamda toʻrtta kitob, bitta daftar va qizil qalamlar turibdi. Bogʻda esa chiroyli gullar, baland daraxtlar va yoqimli mushuklar bor. Oʻquvchilar har kuni maktabda yangi soʻzlar oʻrganishadi.',
     listeningQuestion: {
-      promptUz: 'Tinglangan matnga koʻra, devorda nimalar osilgan?',
+      promptUz: 'Dinleme metnine göre, duvarda neler asılı?',
       options: [
-        'Soat va televizor',
-        'Xaritalar va rangli suratlar',
-        'Kitoblar va lugʻatlar',
-        'Gullar va daraxtlar',
+        'Saat ve televizyon',
+        'Haritalar ve renkli fotoğraflar',
+        'Kitaplar ve sözlükler',
+        'Çiçekler ve ağaçlar',
       ],
       correctIndex: 1,
     },
@@ -67,12 +67,12 @@ export const LISTENING_A1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Mening ismim Jasur va men yigirma ikki yoshdaman. Men universitet talabasiman, tibbiyot fakultetida oʻqiyman. Onam oʻqituvchi, otam esa meʼmor. Biz juda mehribon va katta oilamiz. Eng yaxshi doʻstim Emrah juda quvnoq va yordamga tayyor inson. Biz dam olish kunlari charchagan emasmiz, aksincha juda gʻayratlimiz. Hammamiz Istanbulda yashashdan xursandmiz.',
     listeningQuestion: {
-      promptUz: 'Jasurning ota-onasi kim boʻlib ishlaydi?',
+      promptUz: 'Jasur’un annesi ve babası ne iş yapıyor?',
       options: [
-        'Onasi shifokor, otasi muhandis',
-        'Onasi oʻqituvchi, otasi meʼmor',
-        'Onasi hamshira, otasi haydovchi',
-        'Ikkalasi ham universitet oʻqituvchisi',
+        'Annesi doktor, babası mühendis',
+        'Annesi öğretmen, babası mimar',
+        'Annesi hemşire, babası şoför',
+        'İkisi de üniversite hocası',
       ],
       correctIndex: 1,
     },
@@ -93,12 +93,12 @@ export const LISTENING_A1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Hurmatli yoʻlovchilar, diqqatingizga! Anqara tezyurar poyezdi soat 14:30 da birinchi perrondan joʻnaydi. Chipta narxi ikki yuz ellik lira. Safar taxminan toʻrt soat oʻn besh daqiqa davom etadi va poyezd soat 18:45 da Anqaraga yetib boradi. Iltimos, buyumlaringizni tekshiring va joʻnashdan kamida oʻn daqiqa oldin perronda tayyor boʻling.',
     listeningQuestion: {
-      promptUz: 'Anqara poyezdi soat nechada joʻnaydi va chipta narxi qancha?',
+      promptUz: 'Ankara treni saat kaçta hareket ediyor ve bilet fiyatı ne kadar?',
       options: [
-        'Soat 14:30 da joʻnaydi, narxi 250 lira',
-        'Soat 18:45 da joʻnaydi, narxi 150 lira',
-        'Soat 14:15 da joʻnaydi, narxi 200 lira',
-        'Soat 10:30 da joʻnaydi, narxi 250 lira',
+        'Saat 14.30’da hareket ediyor, fiyatı 250 lira',
+        'Saat 18.45’te hareket ediyor, fiyatı 150 lira',
+        'Saat 14.15’te hareket ediyor, fiyatı 200 lira',
+        'Saat 10.30’da hareket ediyor, fiyatı 250 lira',
       ],
       correctIndex: 0,
     },
@@ -118,12 +118,12 @@ export const LISTENING_A1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Mening ismim Malika va sizga oilamni tanishtirmoqchiman. Bizning uyimiz tinch mahallada. Otamning ismi Rustam, u bankda ishlaydi. Onamning ismi Nilufar, u juda mazali taomlar pishiradi. Buvim va bobom dam olish kunlari bizning uyimizga kelishadi. Kechqurunlari birga choy ichamiz, eski suratlarga qaraymiz va suhbatlashamiz. Oilam mening eng katta xazinam.',
     listeningQuestion: {
-      promptUz: 'Malikaning buvisi va bobosi qachon ularning uyiga kelishadi?',
+      promptUz: 'Malika’nın büyükannesi ve büyükbabası ne zaman onların evine geliyor?',
       options: [
-        'Har kuni ertalab',
-        'Dam olish kunlari',
-        'Oyning oxirida',
-        'Faqat bayramlarda',
+        'Her gün sabah',
+        'Hafta sonları',
+        'Ayın sonunda',
+        'Sadece bayramlarda',
       ],
       correctIndex: 1,
     },
@@ -143,12 +143,12 @@ export const LISTENING_A1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Bugun yakshanba va uyda hamma boshqa ish bilan band. Onam oshxonada nonushta tayyorlayapti va yangi choy damlayapti. Otam balkonda gazeta oʻqiyapti va qahvasini ichyapti. Ukam xonasida musiqa tinglayapti, lekin dars qilmayapti. Men esa kompyuterda doʻstlarimga xabar yozyapman va ertangi dars uchun yozuvlarimni tartibga keltiryapman. Tashqarida mayin yomgʻir yogʻyapti, lekin uyimiz juda iliq.',
     listeningQuestion: {
-      promptUz: 'Audio matnga koʻra, hikoya qiluvchining ukasi hozir nima qilyapti?',
+      promptUz: 'Dinleme metnine göre, anlatıcının kardeşi şu an ne yapıyor?',
       options: [
-        'Balkonda gazeta oʻqiyapti',
-        'Xonasida musiqa tinglayapti',
-        'Oshxonada choy damlayapti',
-        'Ertangi darsga tayyorlanyapti',
+        'Balkonda gazete okuyor',
+        'Odasında müzik dinliyor',
+        'Mutfakta çay demliyor',
+        'Yarınki derse hazırlanıyor',
       ],
       correctIndex: 1,
     },
@@ -168,12 +168,12 @@ export const LISTENING_A1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Salom, men yangi kvartiramni tasvirlab bermoqchiman. Uyimiz beshinchi qavatda va lift bor. Mehmonxonada katta divan, televizor va yogʻoch stol bor. Oshxonada muzlatkich va pech bor, lekin idish yuvish mashinasi yoʻq. Yotoqxonada keng shkaf va ikkita chiroq joylashgan. Balkonda esa juda chiroyli gullar bor. Uyimiz koʻcha shovqinidan uzoqda, shuning uchun ichkarida doim osoyishtalik bor.',
     listeningQuestion: {
-      promptUz: 'Kvartiraning oshxonasida nima YOʻQ?',
+      promptUz: 'Dairenin mutfağında ne YOK?',
       options: [
-        'Muzlatkich',
-        'Pech',
-        'Idish yuvish mashinasi',
-        'Chiroq',
+        'Buzdolabı',
+        'Fırın',
+        'Bulaşık makinesi',
+        'Lamba',
       ],
       correctIndex: 2,
     },
@@ -193,12 +193,12 @@ export const LISTENING_A1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Har hafta band, lekin chiroyli dasturim bor. Dushanba kuni ishdan keyin kursga boraman. Chorshanba kuni kutubxonadan yangi kitoblar olaman va toʻgʻri uyga qaytaman. Juma kuni doʻstlarim bilan kafega kiramiz va biroz suhbatlashamiz. Shanba kuni esa dengiz boʻyiga tushamiz. Dengizdan esayotgan salqin shabada bizga juda yoqadi. Yakshanba kechqurun yangi haftaga tayyorlanaman.',
     listeningQuestion: {
-      promptUz: 'Qahramon chorshanba kuni qayerdan yangi kitoblar oladi?',
+      promptUz: 'Anlatıcı çarşamba günü nereden yeni kitaplar alıyor?',
       options: [
-        'Doʻkondan',
-        'Kutubxonadan',
-        'Kursdan',
-        'Doʻstidan',
+        'Mağazadan',
+        'Kütüphaneden',
+        'Kurstan',
+        'Arkadaşından',
       ],
       correctIndex: 1,
     },
@@ -218,12 +218,12 @@ export const LISTENING_A1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Turkiyada toʻrt fasl juda aniq seziladi. Bahor mart oyida boshlanadi; daraxtlar gullaydi va bogʻlar yashnaydi. Yoz oylari iyun, iyul va avgustdir. Bu faslda odamlar taʼtilga chiqadi va dengizda choʻmiladi. Kuz sentabr, oktabr va noyabr oylaridir; barglar sargʻayadi va yomgʻirlar koʻpayadi. Qishda esa dekabr, yanvar va fevral oylarida havo soviydi, baland shaharlarda qor yogʻadi.',
     listeningQuestion: {
-      promptUz: 'Matnga koʻra, qaysi oylarda barglar sargʻayadi va yomgʻirlar koʻpayadi?',
+      promptUz: 'Metne göre, hangi aylarda yapraklar sararır ve yağmurlar artar?',
       options: [
-        'Mart, aprel, may',
-        'Iyun, iyul, avgust',
-        'Sentabr, oktabr, noyabr',
-        'Dekabr, yanvar, fevral',
+        'Mart, nisan, mayıs',
+        'Haziran, temmuz, ağustos',
+        'Eylül, ekim, kasım',
+        'Aralık, ocak, şubat',
       ],
       correctIndex: 2,
     },
@@ -243,12 +243,12 @@ export const LISTENING_A1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Har shanba ertalab barvaqt turaman va mahalla bozoriga boraman. Bozorda sabzavot va mevalar supermarketga qaraganda yangiroq va arzonroq boʻladi. Avval nonushta uchun pishloq, zaytun va tuxum olaman. Keyin bir kilo apelsin, banan va yangi bodring tanlayman. Xaridim tugagach uyga qaytaman, chiroyli nonushta tayyorlayman va kunning qolgan qismini oilam bilan oʻtkazaman.',
     listeningQuestion: {
-      promptUz: 'Qahramon nima uchun supermarket oʻrniga mahalla bozoriga boradi?',
+      promptUz: 'Anlatıcı neden süpermarket yerine mahalle pazarına gidiyor?',
       options: [
-        'Uyiga juda uzoq boʻlgani uchun',
-        'Meva va sabzavotlar yangiroq va arzonroq boʻlgani uchun',
-        'Faqat karta bilan toʻlash mumkinligi uchun',
-        'Yakshanba kunlari ochiq boʻlgani uchun',
+        'Evine çok uzak olduğu için',
+        'Meyve ve sebzeler daha taze ve ucuz olduğu için',
+        'Sadece kartla ödeme yapıldığı için',
+        'Pazar günleri açık olduğu için',
       ],
       correctIndex: 1,
     },

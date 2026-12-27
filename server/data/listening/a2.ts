@@ -16,12 +16,12 @@ export const LISTENING_A2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Oʻtgan dam olish kuni hayotimdagi eng chiroyli sayohatlardan birini qildim. Shanba ertalab barvaqt uygʻondik va mashinada Sapancha tomon yoʻlga chiqdik. Koʻl boʻyida uzoq sayr qildik, toza havo oldik va koʻplab suratga tushdik. Tushda kichik restoranda yangi baliq yedik. Kechqurun yomgʻir boshlandi, ammo manzara ajoyib edi. Yakshanba kechqurun charchagan, lekin juda baxtiyor holda uyga qaytdik.',
     listeningQuestion: {
-      promptUz: 'Sayohat qiluvchilar tushlikda nima yeyishdi?',
+      promptUz: 'Geziye gidenler öğle yemeğinde ne yediler?',
       options: [
-        'Issiq shoʻrva va non',
-        'Kichik restoranda yangi baliq',
-        'Turk kabobi va choy',
-        'Meva va pishloq',
+        'Sıcak çorba ve ekmek',
+        'Küçük bir restoranda taze balık',
+        'Türk kebabı ve çay',
+        'Meyve ve peynir',
       ],
       correctIndex: 1,
     },
@@ -41,12 +41,12 @@ export const LISTENING_A2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Kelasi oyda hayotimda yangi davr boshlanadi. Universitetni bitiraman va Istanbuldagi katta texnologiya kompaniyasida amaliyot oʻtayman. Birinchi hafta ofisga koʻnikaman va yangi hamkasblarim bilan tanishaman. Kechqurunlari esa ingliz tilimni rivojlantirish uchun onlayn kursga qatnashaman. Biroz hayajondaman, lekin bu yil men uchun juda samarali va unutilmas oʻtadi.',
     listeningQuestion: {
-      promptUz: 'Qahramon kelasi oyda Istanbulda nima qiladi?',
+      promptUz: 'Anlatıcı gelecek ay İstanbul’da ne yapacak?',
       options: [
-        'Yangi restoran ochadi',
-        'Katta texnologiya kompaniyasida amaliyot oʻtaydi',
-        'Taʼtilga dengiz boʻyiga boradi',
-        'Turk tili maktabida dars beradi',
+        'Yeni bir restoran açacak',
+        'Büyük bir teknoloji şirketinde staj yapacak',
+        'Tatile deniz kenarına gidecek',
+        'Türkçe okulunda ders verecek',
       ],
       correctIndex: 1,
     },
@@ -66,12 +66,12 @@ export const LISTENING_A2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Kadikoʻydagi kichik oilaviy restoran har kuni tushda odamlarga toʻlib ketadi. Mijozlarga eng koʻp uy manti va issiq yasmiq shoʻrva yoqadi. Shirinlik sifatida duxovkada sutlach va qarsildoq paxlava buyurtma qilinadi. Taomlar juda mazali boʻlishiga qaramay, narxlar ham ancha maqbul. Kechqurunlari esa ofitsiantlar bogʻdagi chiroqlarni yoqishadi va mehmonlarga yangi damlangan choy tortishadi.',
     listeningQuestion: {
-      promptUz: 'Mijozlar restoranda shirinlik sifatida nimalar buyurtma qilishadi?',
+      promptUz: 'Müşteriler restoranda tatlı olarak neler sipariş ediyor?',
       options: [
-        'Muzqaymoq va tort',
-        'Sutlach va paxlava',
-        'Meva va shokolad',
-        'Keks va pechenye',
+        'Dondurma ve pasta',
+        'Sütlaç ve baklava',
+        'Meyve ve çikolata',
+        'Kek ve kurabiye',
       ],
       correctIndex: 1,
     },
@@ -90,12 +90,12 @@ export const LISTENING_A2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Kecha tunda men uxlayotganimda tashqarida juda kuchli boʻron boʻlibdi. Ertalab derazani ochganimda koʻchadagi bir nechta shoxlar singanini koʻrdim. Qoʻshnimizning aytishicha, elektr ham ikki soatga oʻchib qolibdi. Lekin men juda qattiq uxlab qolibman, hech narsani eshitmabman! Hatto onam ertalab qoʻngʻiroq qilibdilar, ammo telefonimning zaryadi tugab qolibdi. Bugun shaharda havo yana ochilibdi va quyosh chiqibdi.',
     listeningQuestion: {
-      promptUz: 'Qahramon nima uchun onasining ertalabki qoʻngʻirogʻiga javob bermagan?',
+      promptUz: 'Anlatıcı neden annesinin sabahki aramasına cevap vermemiş?',
       options: [
-        'Telefonini avtobusda unutib qoldirgan',
-        'Telefonining zaryadi tugab qolgan',
-        'Uyda boʻlmagan',
-        'Musiqa tinglab oʻtirgan',
+        'Telefonunu otobüste unutmuş',
+        'Telefonunun şarjı bitmiş',
+        'Evde değilmiş',
+        'Müzik dinliyormuş',
       ],
       correctIndex: 1,
     },
@@ -115,12 +115,12 @@ export const LISTENING_A2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Turkiyaning eng gavjum shahri Istanbuldir. Biroq hududi jihatidan Konya Istanbuldan kattaroq. Yoz oylarida Antaliya odatda Anqaradan issiqroq boʻladi, qishda esa Erzurum Turkiyaning eng sovuq shaharlaridan biridir. Transport borasida metro avtobusdan tezroq, chunki shahar tirbandligiga tushmaydi. Koʻpgina talabalar uchun kutubxona uyda dars qilishdan ancha samaraliroqdir.',
     listeningQuestion: {
-      promptUz: 'Matnga koʻra, nega metro avtobusdan tezroq hisoblanadi?',
+      promptUz: 'Metne göre, metro neden otobüsten daha hızlıdır?',
       options: [
-        'Chiptasi arzonroq boʻlgani uchun',
-        'Shahar tirbandligiga tushmagani uchun',
-        'Koʻproq bekati boʻlgani uchun',
-        'Faqat kechasi ishlagani uchun',
+        'Bileti daha ucuz olduğu için',
+        'Şehir trafiğine takılmadığı için',
+        'Daha çok durağı olduğu için',
+        'Sadece gece çalıştığı için',
       ],
       correctIndex: 1,
     },
@@ -140,12 +140,12 @@ export const LISTENING_A2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Iltimos, dars paytida quyidagi qoidalarga amal qiling: sinfga oʻz vaqtida keling va telefonlaringizni ovozsiz rejimga qoʻying. Doʻstingiz gapirayotganda soʻzini boʻlmang, diqqat bilan tinglang. Tushunmagan soʻzlaringizni albatta daftaringizga yozing va tortinmasdan savol bering. Dars tugagach partangizni toza qoldiring. Qani, endi kitoblarimizni ochaylik va oʻn ikkinchi sahifadagi dialogni birgalikda oʻqiylik!',
     listeningQuestion: {
-      promptUz: 'Oʻqituvchi oʻquvchilardan dars oxirida nima qilishni soʻradi?',
+      promptUz: 'Öğretmen öğrencilerden ders sonunda ne yapmalarını istedi?',
       options: [
-        'Yangi kitob sotib olishni',
-        'Partasini toza qoldirishni',
-        'Sinfda qolishni',
-        'Imtihonga roʻyxatdan oʻtishni',
+        'Yeni kitap satın almalarını',
+        'Masalarını temiz bırakmalarını',
+        'Sınıfta kalmalarını',
+        'Sınava kayıt olmalarını',
       ],
       correctIndex: 1,
     },
@@ -165,12 +165,12 @@ export const LISTENING_A2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Sogʻlom hayot uchun kichik, ammo muntazam odatlar juda muhimdir. Har kuni kamida ikki litr suv ichish va kuniga oʻttiz daqiqa piyoda yurish kerak. Ayniqsa qish oylarida C vitaminiga boy meva va sabzavotlarni isteʼmol qilish immunitetimizni mustahkamlaydi. Agar oʻzimizni charchagan his qilsak, kech soatlargacha kompyuter oldida oʻtirmay, yetarlicha uxlashimiz kerak.',
     listeningQuestion: {
-      promptUz: 'Audio maslahatga koʻra, qish oylarida immunitetni nima mustahkamlaydi?',
+      promptUz: 'Dinleme metnine göre, kış aylarında bağışıklığı ne güçlendirir?',
       options: [
-        'Kech uxlash',
-        'C vitaminiga boy meva va sabzavotlar isteʼmol qilish',
-        'Koʻp qahva ichish',
-        'Faqat uyda oʻtirish',
+        'Geç uyumak',
+        'C vitamini bakımından zengin meyve ve sebzeler tüketmek',
+        'Çok kahve içmek',
+        'Sadece evde oturmak',
       ],
       correctIndex: 1,
     },
@@ -190,12 +190,12 @@ export const LISTENING_A2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Turkiyada choy madaniyati kundalik hayotning ajralmas qismidir. Odamlar ertalabki nonushtada, ish oraligʻida, ovqatdan keyin va mehmonda doimo choy ichishadi. Nozik belli stakanda tortiladigan issiq choy suhbatni yanada yoqimli qiladi. Koʻpchilik mehmon kelganda darhol choy damlaydi. Bundan tashqari, Turkiyada nonushta uzoq davom etadi va oila aʼzolari yakshanba ertalab albatta bir dasturxon atrofida yigʻilishadi.',
     listeningQuestion: {
-      promptUz: 'Matnga koʻra, turk choyi odatda qanday stakanda tortiladi?',
+      promptUz: 'Metne göre, Türk çayı genellikle nasıl bir bardakta servis edilir?',
       options: [
-        'Katta chinni finjonda',
-        'Nozik belli (ince belli) stakanda',
-        'Plastik stakanda',
-        'Metall idishda',
+        'Büyük porselen fincanda',
+        'İnce belli bardakta',
+        'Plastik bardakta',
+        'Metal kapta',
       ],
       correctIndex: 1,
     },
@@ -215,12 +215,12 @@ export const LISTENING_A2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Kechirasiz, Sultonahmet maydoniga borish uchun mana bu yoʻldan yurishingiz mumkin: bu yerdan katta koʻchagacha toʻgʻri yuring, svetofordan chapga buriling. Tramvay bekati roʻparangizda boʻladi. Kabatosh tomonga emas, Bogʻjilar tomonga ketadigan tramvayga chiqing va toʻrt bekatdan keyin tushing. Maydonda Ayasofiya, Sultonahmet masjidi va Yerebatan sarniji piyoda borish masofasida joylashgan. Yaxshi sayr qiling!',
     listeningQuestion: {
-      promptUz: 'Sultonahmet maydoniga borish uchun qaysi tomonga ketuvchi tramvayga chiqish kerak?',
+      promptUz: 'Sultanahmet Meydanı’na gitmek için hangi yöne giden tramvaya binmek gerekir?',
       options: [
-        'Kabatosh tomonga',
-        'Bogʻjilar tomonga',
-        'Taksim tomonga',
-        'Kadikoʻy tomonga',
+        'Kabataş yönüne',
+        'Bağcılar yönüne',
+        'Taksim yönüne',
+        'Kadıköy yönüne',
       ],
       correctIndex: 1,
     },
@@ -240,12 +240,12 @@ export const LISTENING_A2: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Yangi koʻnikma oʻrganish uchun hech qachon kech emas. Masalan, mening bobom oltmish besh yoshida kompyuter ishlatishni oʻrgandi va hozir nabiralari bilan videoqoʻngʻiroq qila oladi. Singlim esa kuniga atigi yigirma daqiqa mashq qilib, juda yaxshi pianino chala oladi. Siz ham muntazam shugʻullansangiz, qisqa vaqtda turkcha oʻylay olasiz, gazeta oʻqiy olasiz va tabiiy gaplasha olasiz.',
     listeningQuestion: {
-      promptUz: 'Qahramonning bobosi necha yoshida kompyuter ishlatishni oʻrgangan?',
+      promptUz: 'Anlatıcının dedesi kaç yaşında bilgisayar kullanmayı öğrenmiş?',
       options: [
-        'Ellik yoshida',
-        'Oltmish yoshida',
-        'Oltmish besh yoshida',
-        'Yetmish yoshida',
+        'Elli yaşında',
+        'Altmış yaşında',
+        'Altmış beş yaşında',
+        'Yetmiş yaşında',
       ],
       correctIndex: 2,
     },

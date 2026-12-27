@@ -2,18 +2,50 @@ import type { LessonExplanationPack } from './a1-a2.ts';
 
 export const EXPLANATIONS_A1: Record<string, LessonExplanationPack> = {
   'a1-01': {
-    explanationUz: `### Turk alifbosining umumiy tuzilishi (29 ta harf)
-Turk alifbosi **lotin yozuviga** asoslangan boʻlib, unda **29 ta harf** bor: **8 ta unli** va **21 ta undosh**. Turk tili **fonetik til** hisoblanadi — ya'ni deyarli har bir harf hamma joyda bir xil tovushni bildiradi. Soʻzlar qanday yozilsa, shunday oʻqiladi; ingliz tilidagi kabi murakkab oʻqish qoidalari yoʻq.
+    explanationUz: `### Turk alifbosi (29 ta harf — toʻliq jadval)
+Turk alifbosi **lotin yozuviga** asoslangan boʻlib, unda **29 ta harf** bor: **8 ta unli** (*a, e, ı, i, o, ö, u, ü*) va **21 ta undosh**. Turk tili **fonetik til** hisoblanadi — ya'ni deyarli har bir harf hamma joyda bir xil tovushni bildiradi. Soʻzlar qanday yozilsa, shunday oʻqiladi.
 
+| № | Katta / kichik | Turkcha nomi | Turi | Talaffuzi / oʻzbekcha oʻxshashi | Misol va ma'nosi |
+|---|---|---|---|---|---|
+| 1 | **A a** | a | Unli | qalin "a" | *araba* — mashina |
+| 2 | **B b** | be | Undosh | "b" | *balık* — baliq |
+| 3 | **C c** | ce | Undosh | **"j"** | *cam* [jam] — oyna |
+| 4 | **Ç ç** | çe | Undosh | **"ch"** | *çay* [chay] — choy |
+| 5 | **D d** | de | Undosh | "d" | *deniz* — dengiz |
+| 6 | **E e** | e | Unli | "e" | *elma* — olma |
+| 7 | **F f** | fe | Undosh | "f" | *fırça* — choʻtka |
+| 8 | **G g** | ge | Undosh | "g" | *gün* — kun |
+| 9 | **Ğ ğ** | yumuşak ge | Undosh | qalin unlida deyarli oʻqilmaydi (choʻzadi); ingichka unlida yumshoq **"y"** kabi | *dağ* [daa] — togʻ; *değil* [deyil] — emas |
+| 10 | **H h** | he | Undosh | yumshoq "h" | *hava* — havo |
+| 11 | **I ı** | ı *(nuqtasiz)* | Unli | qalin, qisqa **"ы"** | *kız* — qiz, *ışık* — yorugʻlik |
+| 12 | **İ i** | i *(nuqtali)* | Unli | ingichka, tiniq **"i"** | *isim* — ism, *İstanbul* — Istanbul |
+| 13 | **J j** | je | Undosh | yumshoq **"j"** (rus. "ж") | *garaj* — garaj |
+| 14 | **K k** | ke | Undosh | "k" (qalin unlida "q" ga yaqin) | *kitap* — kitob, *kapı* — eshik |
+| 15 | **L l** | le | Undosh | "l" | *limon* — limon |
+| 16 | **M m** | me | Undosh | "m" | *masa* — stol |
+| 17 | **N n** | ne | Undosh | "n" | *nar* — anor |
+| 18 | **O o** | o | Unli | chuqurroq, yumaloq "o" | *okul* — maktab |
+| 19 | **Ö ö** | ö | Unli | yumaloq ingichka **"oʻ/e"** | *göz* — koʻz, *öğrenci* — talaba |
+| 20 | **P p** | pe | Undosh | "p" | *para* — pul |
+| 21 | **R r** | re | Undosh | "r" | *renk* — rang |
+| 22 | **S s** | se | Undosh | "s" | *su* — suv |
+| 23 | **Ş ş** | şe | Undosh | **"sh"** | *şeker* [sheker] — shakar |
+| 24 | **T t** | te | Undosh | "t" | *tarih* — tarix |
+| 25 | **U u** | u | Unli | "u" | *uçak* — samolyot |
+| 26 | **Ü ü** | ü | Unli | yumaloq ingichka **"u/i"** | *üzüm* — uzum, *süt* — sut |
+| 27 | **V v** | ve | Undosh | "v" | *vakit* — vaqt |
+| 28 | **Y y** | ye | Undosh | "y" | *yıldız* — yulduz |
+| 29 | **Z z** | ze | Undosh | "z" | *zaman* — vaqt |
+
+*(Eslatma: Turk alifbosida **q, w, x** harflari **yoʻq**. Chet el soʻzlaridagi "x" koʻpincha **ks** bilan (*taksi*), "w" esa **v** bilan (*web/veb*) yoziladi.)*
+
+### 8 ta unlining guruhlanishi (keyingi barcha darslar asosi!)
 | Unlilar guruhi | Harflar | Talaffuz xususiyati | Oʻzbekcha oʻxshashi |
 |---|---|---|---|
 | **Qalin, lablanmagan** | **a, ı** | Til orqaroqda, lablar yoyiq | *a* — qalin "a"; *ı* — "ы" ga yaqin qisqa unli |
 | **Qalin, lablangan** | **o, u** | Til orqaroqda, lablar yumaloq | *o* — chuqurroq "o"; *u* — "u" |
 | **Ingichka, lablanmagan** | **e, i** | Til oldinroqda, lablar yoyiq | *e* — "e"; *i* — nuqtali tiniq "i" |
 | **Ingichka, lablangan** | **ö, ü** | Til oldinroqda, lablar yumaloq | *ö* — "e" ni lablar yumaloq aytish; *ü* — "i" ni lablar yumaloq aytish |
-
-**Undoshlar (21 ta):** b, c, ç, d, f, g, ğ, h, j, k, l, m, n, p, r, s, ş, t, v, y, z.
-Turk alifbosida **q, w, x** harflari **yoʻq**. Chet el soʻzlaridagi "x" koʻpincha *ks* bilan (*taksi*), "w" esa *v* bilan (*web/veb*) yoziladi.
 
 ### Oʻzbek tilidan farq qiluvchi eng muhim 9 ta harf
 | Harf | Turkcha nomi | Oʻqilishi | Misollar (tarjima va talaffuz) |
@@ -22,11 +54,56 @@ Turk alifbosida **q, w, x** harflari **yoʻq**. Chet el soʻzlaridagi "x" koʻpi
 | **ç** | çe | oʻzbekcha **"ch"** | *çay* [chay] — choy; *çocuk* [chojuk] — bola; *çiçek* [chichek] — gul |
 | **ş** | şe | oʻzbekcha **"sh"** | *şeker* [sheker] — shakar; *şehir* [shehir] — shahar; *şimdi* [shimdi] — hozir |
 | **j** | je | yumshoq **"j"** (rus. "ж") | *garaj*, *jilet*, *masaj*, *jandarma* |
-| **ğ** | yumuşak g | alohida tovush bermaydi | Oldingi unlini **choʻzadi**: *dağ* [daa] — togʻ; *yağmur* [yaamur] — yomgʻir; *öğrenci* [oʻoʻrenji] — talaba |
+| **ğ** | yumuşak g | **2 xil oʻqiladi!** | **Kalın (a, ı, o, u):** deyarli oʻqilmaydi, unlini choʻzadi (*dağ* [daa]). **İnce (e, i, ö, ü):** yumshoq **"y"** kabi (*değil* [deyil]) |
 | **ı** | ı (nuqtasiz!) | qalin, qisqa "ы" | *kız* — qiz; *sıcak* — issiq; *kapı* — eshik; *balık* — baliq |
 | **i** | i (nuqtali!) | ingichka tiniq "i" | *iş* — ish; *iyi* — yaxshi; *isim* — ism; *kitap* — kitob |
 | **ö** | ö | yumaloq "oʻ/e" | *göz* — koʻz; *söz* — soʻz; *ördek* — oʻrdak |
 | **ü** | ü | yumaloq "u/i" | *gün* — kun; *süt* — sut; *üzüm* — uzum; *türkçe* — turkcha |
+
+### Yumuşak G (ğ) qanday oʻqiladi? (Qalin va ingichka unlilar bilan toʻliq qoida)
+Turk tilidagi **ğ (yumuşak ge)** harfi hech qachon oʻzbekcha qattiq **"g"** yoki **"gʻ"** deb oʻqilmaydi. Uning talaffuzi **yonidagi unlining qalin yoki ingichka ekanligiga** qarab **2 ta asosiy qoidaga** boʻlinadi:
+
+#### 1-qoida: **Qalin unlilar** (**a, ı, o, u**) bilan kelganda → **deyarli oʻqilmaydi, unlini choʻzadi!**
+**ğ** harfidan oldin **a, ı, o, u** unlilari kelsa, **ğ** deyarli eshitilmaydi — xuddi tushib qolgandek boʻladi va oldingi unli **biroz choʻzilib** talaffuz qilinadi. Ikki qalin unli orasida esa ular silliq bir-biriga ulanib ketadi.
+
+| Soʻz (turkcha) | Oʻqilishi (talaffuzi) | Oʻzbekcha maʼnosi | Qoida izohi |
+|---|---|---|---|
+| **dağ** | [daa] | togʻ | *a* choʻziladi, *ğ* oʻqilmaydi |
+| **bağ** | [baa] | bogʻ | *a* choʻziladi, *ğ* oʻqilmaydi |
+| **sağ** | [saa] | oʻng / sogʻ | *a* choʻziladi, *ğ* oʻqilmaydi |
+| **yağmur** | [yaamur] | yomgʻir | *a* choʻziladi, keyin *-mur* |
+| **ağaç** | [aaach] | daraxt | ikki *a* silliq choʻzilib ulanadi |
+| **ağabey** | [aabey] | aka | *a* choʻziladi, *ğ* tushib qoladi |
+| **çığlık** | [chıılık] | qichqiriq | *ı* choʻziladi |
+| **soğan** | [soaan] | piyoz | *o* va *a* orasida *ğ* oʻqilmaydi |
+| **doğru** | [dooru] | toʻgʻri | *o* choʻziladi, keyin *-ru* |
+| **soğuk** | [soouk] | sovuq | *o* va *u* silliq ulanadi |
+| **oğul** | [ooul] | oʻgʻil | *o* va *u* silliq ulanadi |
+| **buğday** | [buuday] | bugʻdoy | *u* choʻziladi, *ğ* oʻqilmaydi |
+
+#### 2-qoida: **Ingichka unlilar** (**e, i, ö, ü**) bilan kelganda → **yumshoq "y" kabi oʻqiladi!**
+**ğ** harfi **e, i** (va koʻpincha **ö, ü**) ingichka unlilari bilan kelsa, ogʻizda til oldinga yaqinlashadi va **ğ** **yumshoq, yengil "y"** tovushiga oʻxshab eshitiladi. Ayniqsa **e** va **i** bilan aniq **"y"** kabi aytiladi; **ö** va **ü** bilan esa juda silliq choʻzilib yumshoq **"y"** ohangini beradi.
+
+| Soʻz (turkcha) | Oʻqilishi (talaffuzi) | Oʻzbekcha maʼnosi | Qoida izohi |
+|---|---|---|---|
+| **değil** | [deyil] | emas | *e + ğ + i* aniq yumshoq **"y"** kabi |
+| **eğer** | [eyer] | agar | *e + ğ + e* yumshoq **"y"** kabi |
+| **eğitim** | [eyitim] | taʼlim | *e + ğ + i* → *"eyitim"* |
+| **beğenmek** | [beyenmek] | yoqtirmoq | *e + ğ + e* → *"beyenmek"* |
+| **ciğer** | [jiyer] | jigar | *i + ğ + e* → *"jiyer"* |
+| **iğne** | [iyne] | igna | *i + ğ* → *"iyne"* |
+| **diğer** | [diyer] | boshqa | *i + ğ + e* → *"diyer"* |
+| **eğlence** | [eylenje] | koʻngilochar | *e + ğ* → *"eylenje"* |
+| **öğretmen** | [oʻyretmen / ööretmen] | oʻqituvchi | *ö* dan keyin juda yumshoq **"y"** / choʻziq *ö* |
+| **öğrenci** | [oʻyrenji / öörenji] | talaba | *ö* yumshoq choʻzilib *y* ga oʻtadi |
+| **düğün** | [düüyün / düyün] | toʻy | *ü* lar orasida yengil **"y"** ohangi |
+| **düğüm** | [düüyüm / düyüm] | tugun | *ü* lar orasida yengil **"y"** ohangi |
+
+> Diqqat: **Oltin qoida (oson eslab qolish uchun):**
+> 1. **ğ** bilan boshlanadigan turkcha soʻz **umuman yoʻq**.
+> 2. **Qalin unli (a, ı, o, u) + ğ** = **deyarli oʻqilmaydi, unli choʻziladi** (*dağ* → [daa], *doğru* → [dooru]).
+> 3. **Ingichka unli (e, i, ö, ü) + ğ** = **yumshoq "y" kabi oʻqiladi** (*değil* → [deyil], *eğer* → [eyer], *iğne* → [iyne]).
+> 4. **Notoʻgʻri:** *"dagʻ"*, *"degil"*, *"ogʻretmen"* ❌ → **Toʻgʻri:** **[daa]**, **[deyil]**, **[oʻyretmen / ööretmen]** ✅
 
 ### Katta va kichik "I / İ" qoidasi (eng muhim imlo!)
 Turk tilida **nuqtali i** va **nuqtasiz ı** — **ikki mutlaqo boshqa harf**. Ularning bosh harflari ham alohida yoziladi:
@@ -35,7 +112,8 @@ Turk tilida **nuqtali i** va **nuqtasiz ı** — **ikki mutlaqo boshqa harf**. U
 
 ### Nuqta ma'noni qanday oʻzgartiradi? (Minimal juftliklar)
 - *kır* (dala / sindir) ↔ *kir* (kir, ifloslik)
-- *sıra* (navbat / parta) ↔ *sira* (boshqa soʻz/sirka emas)
+- *dış* (tashqari) ↔ *diş* (tish)
+- *kıl* (tuk / soch tolasi) ↔ *kil* (gil / loy)
 - *ol* (boʻl!) ↔ *öl* (oʻl!)
 - *on* (oʻn — 10) ↔ *ön* (old tomon)
 - *un* (un) ↔ *ün* (shuhrat / ovoz)
@@ -66,9 +144,9 @@ Turk tilida **nuqtali i** va **nuqtasiz ı** — **ikki mutlaqo boshqa harf**. U
 - **Notoʻgʻri:** *Hos geldiniz! — Hos buldum!* → **Toʻgʻri:** **Hoş geldiniz! — Hoş bulduk!** (Turkiyada bitta odam kelsa ham odatda *Hoş bulduk!* deyiladi.)
 - **Notoʻgʻri:** *Cok guzel gun.* → **Toʻgʻri:** **Çok güzel gün.** (**ç** va **ü** harflari ma'no va tovushni toʻgʻri beradi.)
 
-> Diqqat: **ğ (yumuşak g)** bilan boshlanadigan turkcha soʻz **umuman yoʻq**. Agar **ğ** ikki unli orasida kelsa (*ağaç, öğretmen, yağmur, soğan*), uni "g" deb qattiq oʻqimang — birinchi unlini biroz choʻzib, ikkinchi unliga silliq oʻting: *soğan* [soaan], *değil* [deyil / deeil].
+> Eslatma: **ğ (yumuşak g)** hech qachon qattiq "g" yoki "gʻ" kabi oʻqilmaydi! Yuqoridagi **"Yumuşak G (ğ) toʻliq qoidasi"** boʻlimida *kalın* (**a, ı, o, u**) va *ince* (**e, i, ö, ü**) unlilari bilan farqini ovozli misollar orqali takrorlab oling.
 
-> Amaliy mashq (oʻz-oʻzingizni tekshiring): Quyidagi soʻzlarni ovoz chiqarib oʻqing: **çalışkan** [chalishqan], **öğretmen** [oʻoʻretmen], **güneş** [gyunesh], **cüzdan** [jyuzdan], **sıcak** [sijaq], **ışık** [ishiq].`,
+> Amaliy mashq (oʻz-oʻzingizni tekshiring): Quyidagi soʻzlarni ovoz chiqarib oʻqing: **dağ** [daa], **yağmur** [yaamur], **soğuk** [soouk], **değil** [deyil], **eğer** [eyer], **iğne** [iyne], **öğretmen** [oʻyretmen], **çalışkan** [chalishqan], **güneş** [gyunesh].`,
     examples: [
       { tr: 'Merhaba! Hoş geldiniz. — Hoş bulduk, teşekkür ederim.', uz: 'Salom! Xush kelibsiz. — Xush koʻrdik, rahmat.', noteUz: 'Mezbon "Hoş geldiniz", mehmon esa "Hoş bulduk" deydi (koʻplikda)' },
       { tr: 'Günaydın öğretmenim, nasılsınız?', uz: 'Xayrli tong ustozim, qalaysiz?', noteUz: 'ğ oldingi "ö" unlisini choʻzadi; "sınız" hurmat shakli' },
@@ -78,7 +156,9 @@ Turk tilida **nuqtali i** va **nuqtasiz ı** — **ikki mutlaqo boshqa harf**. U
       { tr: 'İstanbul çok büyük ve güzel bir şehirdir.', uz: 'Istanbul juda katta va chiroyli shahardir.', noteUz: 'İ katta nuqtali; ç = "ch", ü = yumaloq "i", ş = "sh"' },
       { tr: 'Sabahları sıcak çay ve şekerli börek seviyorum.', uz: 'Ertalab issiq choy va shirin boʻrekni yaxshi koʻraman.', noteUz: 'ı (nuqtasiz qalin) va c ("j") tovushlarining farqi: sıcak [sijaq]' },
       { tr: 'Çocuklar bahçede güneşli günde oynuyor.', uz: 'Bolalar bogʻda quyoshli kunda oʻynashyapti.', noteUz: 'çocuk [chojuk], bahçe [bahche], güneş [gyunesh]' },
-      { tr: 'Hava soğuk olduğu için ceket giydim.', uz: 'Havo sovuq boʻlgani uchun kurtka kiydim.', noteUz: 'ğ choʻzuvchi: soğuk [soouq]; c = "j": ceket [jeket]' },
+      { tr: 'Hava soğuk olduğu için ceket giydim.', uz: 'Havo sovuq boʻlgani uchun kurtka kiydim.', noteUz: 'Qalin unli + ğ: soğuk [soouk], olduğu [olduu]; c = "j": ceket [jeket]' },
+      { tr: 'Bu kitap pahalı değil, eğitim için çok değerli.', uz: 'Bu kitob qimmat emas, taʼlim uchun juda qimmatli.', noteUz: 'Ingichka unli + ğ ("y" kabi): değil [deyil], eğitim [eyitim], değerli [deyerli]' },
+      { tr: 'Dağlarda yağmur yağıyor, ağaçlar çok yeşil.', uz: 'Togʻlarda yomgʻir yogʻyapti, daraxtlar juda yashil.', noteUz: 'Qalin unli + ğ (deyarli oʻqilmaydi): dağlarda [daalarda], yağmur [yaamur], ağaçlar [aaachlar]' },
       { tr: 'Hoşça kalın, iyi akşamlar! — Güle güle, iyi geceler!', uz: 'Xayr, sogʻ qoling, xayrli kech! — Yaxshi boring, xayrli tun!', noteUz: 'Ketayotgan "Hoşça kalın", qolayotgan "Güle güle" deydi' },
     ],
   },
@@ -171,7 +251,19 @@ Turk tilining juda qat'iy qoidasi: **son** (*bir, iki, beş, yüz*) yoki **miqdo
   },
 
   'a1-03': {
-    explanationUz: `### Ot gaplar (İsim Cümleleri) va 4 talik unlilar uygʻunligi
+    explanationUz: `### Kishilik olmoshlari (Kişi Zamirleri — toʻliq jadval)
+Turk tilida **6 ta** kishilik olmoshi bor. Muhim jihati — turk tilida jins farqi **yoʻq** (*o* = ham "u" erkak, ham "u" ayol, ham "u" narsa).
+
+| Turkcha | Oʻzbekcha | Qoʻllanish izohi |
+|---|---|---|
+| **ben** | men | I shaxs birlik |
+| **sen** | sen | II shaxs birlik (doʻst, yaqin kishi, yosh bolaga) |
+| **o** | u | III shaxs birlik (jins farqi yoʻq!) |
+| **biz** | biz | I shaxs koʻplik |
+| **siz** | siz / sizlar | II shaxs koʻplik hamda **rasmiy/hurmat** murojaat shakli |
+| **onlar** | ular | III shaxs koʻplik |
+
+### Ot gaplar (İsim Cümleleri) va 4 talik unlilar uygʻunligi
 Turk tilida kesimi **ot, sifat, son yoki olmosh** boʻlgan gaplarga **ot gap (isim cümlesi)** deyiladi: *"Men talabaman"*, *"U shifokor"*, *"Biz tayyormiz"*, *"Ular baxtli"*. Bu gaplarda fe'l boʻlmaydi — ma'no **shaxs qoʻshimchasi** orqali beriladi.
 
 Shaxs qoʻshimchalari **4 talik (kichik) unlilar uygʻunligiga** boʻysunadi:
@@ -203,9 +295,10 @@ Agar ot yoki sifat **unli harf** bilan tugasa, qoʻshimchasi unli bilan boshlana
 
 ### Undosh yumshashi (p, ç, t, k → b, c, d, ğ)
 **ben** va **biz** da qoʻshimcha unli bilan boshlangani uchun ot oxiridagi *p, ç, t, k* yumshaydi:
-- *Tür**k*** + *üm* → **Türküm** (istisno — bir boʻgʻinli, yumshamaydi!)
-- *çocu**k*** + *um* → **çocuğum** (Men bolaman)
-- *gen**ç*** + *im* → **gencim** (Men yoshman)
+- **p → b:** *kita**p*** + *ım* → **kitabım** (mening kitobim), *dola**p*** → **dolabı** (shkafi)
+- **ç → c:** *gen**ç*** + *im* → **gencim** (Men yoshman), *ağa**ç*** → **ağacı** (daraxti)
+- **t → d:** *yur**t*** + *u* → **yurdu** (yurti), *dör**t*** → **dördü** (toʻrti)
+- **k → ğ:** *çocu**k*** + *um* → **çocuğum** (Men bolaman) *(istisno — bir boʻgʻinli **Türk** yumshamaydi: **Türküm**!)*
 
 ### Boʻlishsiz shakl ("değil") — har doim "i" uygʻunligida!
 Ot gaplarni boʻlishsiz qilish uchun otdan keyin **değil** soʻzi qoʻyiladi. *değil* soʻzining oxirgi unlisi **i** boʻlgani uchun shaxs qoʻshimchasi **doim -im/-sin/-iz/-siniz** boʻladi:
@@ -248,14 +341,22 @@ Soʻroq yuklamasi **har doim alohida yoziladi** va shaxs qoʻshimchasi uning oʻ
     explanationUz: `### Turk tilida asosiy va tartib sonlar
 Turk tilida sonlarni yasash juda mantiqli: katta xonadan kichik xonaga qarab ketma-ket aytiladi, oʻrtada "va" bogʻlovchisi qoʻyilmaydi.
 - **0–9:** sıfır (0), bir (1), iki (2), üç (3), dört (4), beş (5), altı (6), yedi (7), sekiz (8), dokuz (9)
-- **10–90:** on (10), yirmi (20), otuz (30), kırk (40), elli (50), altmış (60), yetmiş (70), seksen (80), doksan (90)
+- **10–19:** on (10), on bir (11), on iki (12), on üç (13), on dört (14), on beş (15), on altı (16), on yedi (17), on sekiz (18), on dokuz (19)
+- **20–90:** yirmi (20), otuz (30), kırk (40), elli (50), altmış (60), yetmiş (70), seksen (80), doksan (90)
 - **Yirik sonlar:** yüz (100), bin (1 000), milyon (1 000 000), milyar (1 000 000 000)
-- **Qoʻshish qoidasi:** *15 → on beş*, *48 → kırk sekiz*, *125 → yüz yirmi beş*, *1 991 → bin dokuz yüz doksan bir*, *2 026 → iki bin yirmi altı*.
+- **Kasr va foizlar:** *yarım* (½), *çeyrek* (¼), *tam / bütün* (butun), *virgül* (oʻnli vergul: *1,5 = bir virgül beş*), *yüzde* (foiz: *%25 = yüzde yirmi beş*).
+- **Qoʻshish qoidasi:** *48 → kırk sekiz*, *125 → yüz yirmi beş*, *1 991 → bin dokuz yüz doksan bir*, *2 026 → iki bin yirmi altı*.
 - **Muhim qoida:** 100 va 1 000 oldida **"bir"** aytilmaydi! *bir yüz* ❌ → **yüz** ✅; *bir bin* ❌ → **bin** ✅.
 
-**Tartib sonlar** (**-(ı)ncı / -(i)nci / -(u)ncu / -(ü)ncü**):
-- *bir* → **birinci** (1.) | *iki* → **ikinci** (2.) | *üç* → **üçüncü** (3.)
-- *dört* → **dördüncü** (4., **t → d** yumshashi!) | *beş* → **beşinci** (5.) | *altı* → **altıncı** (6.)
+**Tartib sonlar (1–10 — toʻliq jadval, -(ı)ncı / -(i)nci / -(u)ncu / -(ü)ncü):**
+| Son | Tartib son | Son | Tartib son |
+|---|---|---|---|
+| 1 (*bir*) | **birinci** (1.) | 6 (*altı*) | **altıncı** (6.) |
+| 2 (*iki*) | **ikinci** (2.) | 7 (*yedi*) | **yedinci** (7.) |
+| 3 (*üç*) | **üçüncü** (3.) | 8 (*sekiz*) | **sekizinci** (8.) |
+| 4 (*dört*) | **dördüncü** (4., *t → d*!) | 9 (*dokuz*) | **dokuzuncu** (9.) |
+| 5 (*beş*) | **beşinci** (5.) | 10 (*on*) | **onuncu** (10.) |
+
 - Yozuvda raqamdan keyin **nuqta** qoʻyiladi: *2. kat* (ikkinchi qavat), *21. yüzyıl* (XXI asr).
 
 ### "Saat kaç?" (Soat necha?) — vaqtni aytishning 6 qolipi
@@ -268,9 +369,15 @@ Turk tilida sonlarni yasash juda mantiqli: katta xonadan kichik xonaga qarab ket
 | **Qolgan daqiqa** | Saat + son + **-(y)a/e** + daqiqa + **var** | *Saat üç**e** beş **var**.* | 02:55 | Uchga besh daqiqa bor. |
 | **Chorak qolgan** | Saat + son + **-(y)a/e** + **çeyrek var** | *Saat beş**e çeyrek var**.* | 04:45 | Beshga chorak bor. |
 
-**Eslatma:** *geçiyor* bilan **tushum kelishigi (-ı/-i/-u/-ü)**, *var* bilan **joʻnalish kelishigi (-a/-e)** ishlatiladi!
-- *bir + i → **biri*** | *iki + yi → **ikiyi*** | *dört + ü → **dördü*** (**t → d**) | *altı + yı → **altıyı*** | *dokuz + u → **dokuzu***
-- *bir + e → **bire*** | *iki + ye → **ikiye*** | *dört + e → **dörde*** (**t → d**) | *altı + ya → **altıya*** | *on + a → **ona***
+**1 dan 12 gacha soat qoʻshimchalari (toʻliq jadval):**
+| Soat | *geçiyor* bilan (**-(y)ı/i/u/ü**) | *var* bilan (**-(y)a/e**) | Soat | *geçiyor* bilan (**-(y)ı/i/u/ü**) | *var* bilan (**-(y)a/e**) |
+|---|---|---|---|---|---|
+| 1 (*bir*) | **biri** | **bire** | 7 (*yedi*) | **yediyi** | **yediye** |
+| 2 (*iki*) | **ikiyi** | **ikiye** | 8 (*sekiz*) | **sekizi** | **sekize** |
+| 3 (*üç*) | **üçü** | **üçe** | 9 (*dokuz*) | **dokuzu** | **dokuza** |
+| 4 (*dört*) | **dördü** *(t→d)* | **dörde** *(t→d)* | 10 (*on*) | **onu** | **ona** |
+| 5 (*beş*) | **beşi** | **beşe** | 11 (*on bir*) | **on biri** | **on bire** |
+| 6 (*altı*) | **altıyı** | **altıya** | 12 (*on iki*) | **on ikiyi** | **on ikiye** |
 
 ### "Saat kaçta?" (Soat nechada?) — voqea vaqti
 - **Toʻliq / yarim soatda:** **-da / -de / -ta / -te** qoʻshiladi:
@@ -342,8 +449,9 @@ Turk tilida egalik gaplari xuddi oʻzbek tilidek tuziladi:
 - *araba**sı*** + *da* → *arabası**n**da* (mashinasida) | *araba**sı*** + *ı* → *arabası**n**ı* (mashinasini)
 - *okul**u*** + *dan* → *okulu**n**dan* (maktabidan)
 
-### Oila a'zolari lugʻati
-- *anne* (ona), *baba* (ota), *ağabey / abi* (aka), *abla* (opa), *kardeş* (uka/singil), *eş* (turmush oʻrtoq), *koca* (er), *karı* (xotin — hurmatli: *hanım*), *dede* (bobo), *nine / babaanne / anneanne* (buvi), *amca* (amaki), *dayı* (togʻa), *hala* (amma), *teyze* (xola).
+### Oila a'zolari va qarindoshlar lugʻati (toʻliq roʻyxat)
+- **Asosiy oila:** *anne* (ona), *baba* (ota), *ağabey / abi* (aka), *abla* (opa), *kardeş* (uka/singil), *oğul* (oʻgʻil), *kız* (qiz), *çocuk* (bola/farzand), *eş* (turmush oʻrtoq), *koca* (er), *karı* (xotin — hurmatli: *hanım*).
+- **Katta va keng oila:** *dede* (bobo), *nine / babaanne / anneanne* (buvi), *torun* (nevara), *amca* (amaki), *dayı* (togʻa), *hala* (amma), *teyze* (xola), *yeğen* (jiyan), *kuzen* (amakivachcha / togʻavachcha / xolavachcha), *enişte* (pochcha), *yenge* (yanga), *kayınvalide* (qaynona), *kayınpeder* (qaynota).
 
 > Diqqat: **Notoʻgʻri** va **Toʻgʻri** shakllarni solishtiring:
 > - *Benim is**i**mim Ahmet.* ❌ → **Benim ismim Ahmet.** ✅ (unli tushadi!)
@@ -429,16 +537,25 @@ Agar soʻz shu 8 ta harfdan biri bilan tugasa, qoʻshimchadagi **"d"** harfi jar
 | Soʻz oxiri | Oxirgi unli: **a, ı, o, u** | Oxirgi unli: **e, i, ö, ü** |
 |---|---|---|
 | **Unli yoki jarangli undosh** | **-da** (*masada, okulda, odada, arabada*) | **-de** (*evde, bahçede, köyde, yerde*) |
-| **F, S, T, K, Ç, Ş, H, P** | **-ta** (*sınıfta, sokakta, parkta, okulsuz mutfakta*) | **-te** (*markette, işte, otobüste, sepette*) |
+| **F, S, T, K, Ç, Ş, H, P** | **-ta** (*sınıfta, sokakta, parkta, mutfakta*) | **-te** (*markette, işte, otobüste, sepette*) |
 
-**Har bir Fıstıkçı Şahap harfiga misol:**
-- **f:** *sınıf → sınıf**ta*** (sinfda) | *ofis → ofis**te*** (**s**)
+**Har bir Fıstıkçı Şahap harfiga misol (barcha 8 ta harf):**
+- **f:** *sınıf → sınıf**ta*** (sinfda) | *taraf → taraf**ta*** (tomonda)
+- **s:** *ofis → ofis**te*** (ofisda) | *otobüs → otobüs**te*** (avtobusda)
 - **t:** *market → market**te*** (doʻkonda) | *hayat → hayat**ta*** (hayotda)
 - **k:** *mutfak → mutfak**ta*** (oshxonada) | *park → park**ta*** (bogʻda)
 - **ç:** *ağaç → ağaç**ta*** (daraxtda) | *maç → maç**ta*** (oʻyinda)
 - **ş:** *güneş → güneş**te*** (quyoshda) | *duş → duş**ta*** (dushda)
-- **h:** *sabah → sabah**ta*** (tongda)
+- **h:** *sabah → sabah**ta*** (tongda) | *tarih → tarih**te*** (tarixda)
 - **p:** *dolap → dolap**ta*** (shkafda) | *kitap → kitap**ta*** (kitobda)
+
+### Koʻrsatish va soʻroq oʻrin ravishlari ("Qayerda?")
+| Turkcha | Oʻzbekcha | Masofa / izoh |
+|---|---|---|
+| **burada** *(ogʻzaki: burda)* | bu yerda | soʻzlovchiga yaqin |
+| **şurada** *(ogʻzaki: şurda)* | ana u yerda | oʻrta masofada |
+| **orada** *(ogʻzaki: orda)* | u yerda | uzoqda |
+| **nerede?** *(ogʻzaki: nerde?)* | qayerda? | soʻroq soʻzi |
 
 ### Atoqli otlarda apostrof (’) va istisno soʻzlar
 - Shahar, davlat, ism nomlarida kelishik apostrof bilan ajratiladi: *İstanbul’**da***, *Taşkent’**te***, *Ankara’**da***, *İzmir’**de***, *Ahmet’**te***.
@@ -493,7 +610,17 @@ Harakatning **boshlanish nuqtasi** (qayerdan?) va **yoʻnalishi** (qayerga?) kun
 | **Unli / jarangli undosh** | **-dan** (*okuldan, pazardan, Ankara’dan*) | **-den** (*evden, köyden, İzmir’den*) |
 | **F, S, T, K, Ç, Ş, H, P** | **-tan** (*duraktan, parktan, mutfaktan*) | **-ten** (*işten, marketten, Taşkent’ten*) |
 
-- **Olmoshlar:** *ben**den***, *sen**den***, *on**dan*** (**n** qoʻshiladi!), *biz**den***, *siz**den***, *onlar**dan***.
+### Barcha 6 kishilik olmosh va oʻrin soʻzlarining kelishik jadvali
+| Asos (Kim? / Nima?) | Joʻnalish (**-a/-e** — Kimga? / Qayerga?) | Oʻrin-payt (**-da/-de** — Kimda? / Qayerda?) | Chiqish (**-dan/-den** — Kimdan? / Qayerdan?) |
+|---|---|---|---|
+| **ben** (men) | **bana** *(istisno!)* | **bende** | **benden** |
+| **sen** (sen) | **sana** *(istisno!)* | **sende** | **senden** |
+| **o** (u) | **ona** *(n!)* | **onda** *(n!)* | **ondan** *(n!)* |
+| **biz** (biz) | **bize** | **bizde** | **bizden** |
+| **siz** (siz) | **size** | **sizde** | **sizden** |
+| **onlar** (ular) | **onlara** | **onlarda** | **onlardan** |
+| **bura / şura / ora** | **buraya / şuraya / oraya** | **burada / şurada / orada** | **buradan / şuradan / oradan** |
+| **ne / nere** | **nereye?** (qayerga?) | **nerede?** (qayerda?) | **nereden?** (qayerdan?) |
 
 ### III shaxs egalikdan keyin "n" bogʻlovchi harfi
 - *ev**i*** → *evi**n**e* (uyiga) / *evi**n**den* (uyidan)
@@ -556,6 +683,22 @@ Harakatning **boshlanish nuqtasi** (qayerdan?) va **yoʻnalishi** (qayerga?) kun
 
 *(Eslatma: Turk tilida **Ekim** = oktabr, **Kasım** = noyabr, **Aralık** = dekabr, **Ocak** = yanvar, **Şubat** = fevral — ularni albatta yodlab oling!)*
 
+**Barcha 12 oyning kelishik qoʻshimchasi bilan toʻgʻri yozilishi (apostrof + unli/undosh uygʻunligi):**
+- **Ocak’ta** (yanvarda), **Şubat’ta** (fevralda), **Mart’ta** (martda), **Nisan’da** (aprelda)
+- **Mayıs’ta** (mayda), **Haziran’da** (iyunda), **Temmuz’da** (iyulda), **Ağustos’ta** (avgustda)
+- **Eylül’de** (sentabrda), **Ekim’de** (oktabrda), **Kasım’da** (noyabrda), **Aralık’ta** (dekabrda)
+
+### Kun qismlari (Günün Bölümleri)
+| Turkcha | Oʻzbekcha | Taxminiy vaqt |
+|---|---|---|
+| **şafak / tan** | tong / sahar | 04:30–06:00 |
+| **sabah** | ertalab | 06:00–11:30 |
+| **öğle** *(öğlen)* | tush / peshin | 12:00–14:00 |
+| **ikindi / öğleden sonra** | asr / tushdan keyin | 14:00–17:30 |
+| **akşam** | kechqurun / shom | 17:30–21:30 |
+| **gece** | tun / kechasi | 21:30–04:30 |
+| **gece yarısı** | yarim tun | 00:00 |
+
 ### Kun, oy, sana bilan qoʻshimchalarni toʻgʻri ishlatish
 | Holat | Qoida | Misol |
 |---|---|---|
@@ -608,6 +751,30 @@ A1 darajaning yakuniy darsida **narx soʻrash**, **miqdor aytish**, **solishtiri
 ### "kaç" vs "ne kadar" — farqi nimada?
 - **kaç** — sanaladigan narsalar va aniq birliklar bilan (**doim birlik ot!**): *Kaç elma?* (nechta olma?), *Kaç lira?* (necha lira?), *Kaç beden?* (qaysi oʻlcham?).
 - **ne kadar** — sanalmaydigan narsalar va umumiy narx bilan: *Ne kadar şeker?* (qancha shakar?), *Ne kadar su?* (qancha suv?), *Toplam ne kadar?* (jami qancha?).
+
+### Asosiy ranglar (Renkler — xarid paytida eng keraklisi!)
+| Turkcha | Oʻzbekcha | Turkcha | Oʻzbekcha |
+|---|---|---|---|
+| **beyaz / ak** | oq | **sarı** | sariq |
+| **siyah / kara** | qora | **yeşil** | yashil |
+| **kırmızı / al** | qizil | **turuncu** | toʻq sariq / apelsin rang |
+| **mavi** | koʻk / moviy | **mor** | binafsha rang |
+| **lacivert** | toʻq koʻk | **pembe** | pushti |
+| **kahverengi** | jigarrang | **gri** | kulrang |
+
+*(Maslahat: **açık mavi** = och koʻk, **koyu yeşil** = toʻq yashil; **renk** + *-i* → **rengi**!)*
+
+### Kundalik tartib (Günlük Rutinler) — asosiy fe'l birikmalari
+| Vaqt | Turkcha ibora | Oʻzbekcha ma'nosi |
+|---|---|---|
+| **Tong** | *erken uyanmak / yataktan kalkmak* | erta uygʻonmoq / oʻrindan turmoq |
+| **Tong** | *elini yüzünü yıkamak / dişlerini fırçalamak* | yuz-qoʻlini yuvmoq / tishlarini yuvmoq |
+| **Tong** | *kahvaltı yapmak / evden çıkmak* | nonushta qilmoq / uydan chiqmoq |
+| **Kunduz** | *işe / okula gitmek* | ishga / maktabga bormoq |
+| **Kunduz** | *öğle yemeği yemek / ders çalışmak* | tushlik qilmoq / dars qilmoq |
+| **Kechqurun** | *eve dönmek / akşam yemeği hazırlamak* | uyga qaytmoq / kechki ovqat tayyorlamoq |
+| **Kechqurun** | *dinlenmek / kitap okumak / televizyon izlemek* | dam olmoq / kitob oʻqimoq / televizor koʻrmoq |
+| **Tun** | *duş almak / erken uyumak* | dush olmoq / erta uxlamoq |
 
 ### A1 soʻroq yuklamasi (mı / mi / mu / mü) — toʻliq xulosa
 Soʻroq yuklamasi **har doim alohida yoziladi** va oʻzidan oldingi soʻzning **oxirgi unlisiga** qarab **4 shakldan** birini oladi:

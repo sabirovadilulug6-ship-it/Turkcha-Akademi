@@ -22,17 +22,17 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] px-6">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-8 text-center">
-            <h1 className="font-display text-2xl font-semibold text-[#0B1F3A] mb-3">
+        <div className="min-h-screen flex items-center justify-center bg-[#FBF8F5] px-6">
+          <div className="max-w-md w-full bg-white border border-[#E8DFD6] rounded-xl p-8 text-center">
+            <h1 className="font-display text-2xl font-semibold text-[#2C221E] mb-3">
               Kutilmagan xatolik yuz berdi
             </h1>
-            <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+            <p className="text-sm text-[#6B5E56] mb-6 leading-relaxed">
               Sahifani qayta yuklab koʻring. Muammo davom etsa, bosh sahifaga qayting.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="px-5 py-2.5 bg-[#0B1F3A] text-white text-sm font-medium rounded-lg hover:bg-[#132D52] transition-colors cursor-pointer"
+              className="px-5 py-2.5 bg-[#2C221E] text-white text-sm font-medium rounded-lg hover:bg-[#3D312B] transition-colors cursor-pointer"
             >
               Sahifani yangilash
             </button>

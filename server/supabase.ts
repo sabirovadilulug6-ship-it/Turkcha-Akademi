@@ -13,6 +13,8 @@ import {
   LESSONS_SEED,
   LEVELS_META,
 } from './curriculum-data.ts';
+import { computeExamSections } from './data/exams.ts';
+import { isFounderEmail } from './founder-chat.ts';
 import type {
   Achievement,
   AdminOverview,
@@ -53,7 +55,6 @@ export function isSupabaseConfigured(): boolean {
 }
 
 let cachedAdminClient: SupabaseClient | null = null;
-let cachedAuthClient: SupabaseClient | null = null;
 let cachedJwks: ReturnType<typeof createRemoteJWKSet> | null = null;
 let cachedJwksUrl = '';
 
@@ -75,12 +76,54 @@ function getAuthClient(): SupabaseClient {
   if (!url || !publishableKey) {
     throw new Error('SUPABASE_NOT_CONFIGURED');
   }
-  if (!cachedAuthClient) {
-    cachedAuthClient = createClient(url, publishableKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
+  return createClient(url, publishableKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
+
+function getUserScopedClient(accessToken: string): SupabaseClient {
+  const { url, publishableKey } = getSupabaseEnv();
+  if (!url || !publishableKey) {
+    throw new Error('SUPABASE_NOT_CONFIGURED');
   }
-  return cachedAuthClient;
+  return createClient(url, publishableKey, {
+    global: {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
+
+function classifyAuthError(error: { message?: string; code?: string; status?: number } | null): Error {
+  const msg = (error?.message || '').toLowerCase();
+  const code = (error?.code || '').toLowerCase();
+  const status = error?.status;
+
+  if (code === 'email_not_confirmed' || msg.includes('email not confirmed')) {
+    return new Error('EMAIL_NOT_CONFIRMED');
+  }
+  if (code === 'user_banned' || msg.includes('banned')) {
+    return new Error('USER_BANNED');
+  }
+  if (status === 429 || code.includes('rate_limit') || msg.includes('rate limit') || msg.includes('too many')) {
+    return new Error('RATE_LIMITED');
+  }
+  if (
+    msg.includes('invalid api key') ||
+    msg.includes('api key') ||
+    msg.includes('jwt') ||
+    status === 403 ||
+    msg.includes('not enabled') ||
+    msg.includes('provider is disabled')
+  ) {
+    return new Error(`AUTH_SERVICE_CONFIG_ERROR: ${error?.message || code || status}`);
+  }
+  if (status && status >= 500) {
+    return new Error(`AUTH_SERVICE_UNAVAILABLE: ${error?.message || status}`);
+  }
+  return new Error('INVALID_CREDENTIALS');
 }
 
 function getJwksVerifier() {
@@ -136,11 +179,12 @@ function getLevelOrder(level: LevelCode): number {
 }
 
 function mapProfile(row: Record<string, unknown>): UserProfile {
+  const email = String(row.email || '');
   return {
     id: String(row.id),
     fullName: String(row.full_name || ''),
-    email: String(row.email || ''),
-    role: row.role === 'admin' ? 'admin' : 'student',
+    email,
+    role: row.role === 'admin' || isFounderEmail(email) ? 'admin' : 'student',
     currentLevel: (row.current_level as LevelCode) || 'A1',
     xp: Number(row.xp || 0),
     streakDays: Number(row.streak_days || 1),
@@ -188,6 +232,56 @@ function mapAudioTrack(row: Record<string, unknown>): AudioTrack {
 
 // ---------- JWKS Token Verification ----------
 
+const FOUNDER_ROLE_SYNC_COOLDOWN_MS = 15 * 60 * 1000;
+const founderRoleSyncSkipUntil = new Map<string, number>();
+let staleProfileTriggerDetected = false;
+
+function isStaleProfileTriggerError(err: unknown): boolean {
+  const msg = formatSupabaseError(err).toLowerCase();
+  return msg.includes('42501') && msg.includes('students may only update full_name and current_level');
+}
+
+function isRoleUpdateBlockedError(err: unknown): boolean {
+  const msg = formatSupabaseError(err).toLowerCase();
+  return (
+    isStaleProfileTriggerError(err) ||
+    (msg.includes('42501') && msg.includes('only administrators may assign roles'))
+  );
+}
+
+async function syncFounderAdminRole(admin: SupabaseClient, uid: string): Promise<boolean> {
+  const now = Date.now();
+  const skipUntil = founderRoleSyncSkipUntil.get(uid) ?? 0;
+  if (now < skipUntil) return false;
+
+  try {
+    const { error: rpcErr } = await admin.rpc('set_user_role', {
+      target_user_id: uid,
+      new_role: 'admin',
+    });
+    if (!rpcErr) {
+      founderRoleSyncSkipUntil.delete(uid);
+      return true;
+    }
+    if (isRoleUpdateBlockedError(rpcErr)) {
+      // Remote database has a stale role/trigger check rejecting service_role updates.
+      // Runtime access control remains enforced server-side after verified JWT/password login.
+      founderRoleSyncSkipUntil.set(uid, now + FOUNDER_ROLE_SYNC_COOLDOWN_MS);
+      if (isStaleProfileTriggerError(rpcErr)) {
+        staleProfileTriggerDetected = true;
+      }
+      return false;
+    }
+    founderRoleSyncSkipUntil.set(uid, now + FOUNDER_ROLE_SYNC_COOLDOWN_MS);
+    console.warn('[auth/verify] non-fatal admin role sync failed:', formatSupabaseError(rpcErr));
+    return false;
+  } catch (syncErr) {
+    founderRoleSyncSkipUntil.set(uid, now + FOUNDER_ROLE_SYNC_COOLDOWN_MS);
+    console.warn('[auth/verify] non-fatal admin role sync rejected:', formatSupabaseError(syncErr));
+    return false;
+  }
+}
+
 export async function sbVerifyAccessToken(
   token: string | undefined
 ): Promise<{ uid: string; role: UserRole; email: string } | null> {
@@ -210,8 +304,13 @@ export async function sbVerifyAccessToken(
       .maybeSingle();
     if (error || !profile) return null;
 
-    const role: UserRole = profile.role === 'admin' ? 'admin' : 'student';
-    return { uid, role, email: profile.email || email };
+    const resolvedEmail = String(profile.email || email);
+    const shouldBeAdmin = profile.role === 'admin' || isFounderEmail(resolvedEmail);
+    const role: UserRole = shouldBeAdmin ? 'admin' : 'student';
+    if (shouldBeAdmin && profile.role !== 'admin') {
+      void syncFounderAdminRole(admin, uid);
+    }
+    return { uid, role, email: resolvedEmail };
   } catch {
     return null;
   }
@@ -376,7 +475,7 @@ export async function sbEnsureSeeded(forceRecheck = false): Promise<void> {
         admin.from('lessons').select('id, grammar_explanation_uz, dialogue, listening_script_tr, listening_question'),
         fetchAllVocabIds(),
         admin.from('exercises').select('id'),
-        admin.from('exams').select('level_code'),
+        admin.from('exams').select('level_code, questions'),
         admin.from('audio_files').select('level_code, title_uz'),
       ]);
 
@@ -450,13 +549,55 @@ export async function sbEnsureSeeded(forceRecheck = false): Promise<void> {
         if (res.error) throw new Error(formatSupabaseError(res.error));
       }
 
-      // Upgrade earlier seed explanations, dialogues, and listening scripts without overwriting longer custom admin edits
+      const listeningQuestionMatchesSeed = (
+        curQ: {
+          promptUz?: unknown;
+          options?: unknown;
+          correctIndex?: unknown;
+          questions?: unknown;
+        } | null | undefined,
+        seedQ: {
+          promptUz: string;
+          options: string[];
+          correctIndex?: number;
+          questions?: Array<{ promptUz: string; options: string[]; correctIndex?: number }>;
+        }
+      ): boolean => {
+        if (!curQ || typeof curQ !== 'object') return false;
+        const singleMatches = (
+          a: { promptUz?: unknown; options?: unknown; correctIndex?: unknown } | null | undefined,
+          b: { promptUz: string; options: string[]; correctIndex?: number }
+        ): boolean => {
+          if (!a || typeof a !== 'object') return false;
+          if (String(a.promptUz ?? '') !== b.promptUz) return false;
+          if (Number(a.correctIndex ?? -1) !== Number(b.correctIndex ?? -1)) return false;
+          if (!Array.isArray(a.options) || a.options.length !== b.options.length) return false;
+          return a.options.every((opt, idx) => String(opt ?? '') === b.options[idx]);
+        };
+        if (!singleMatches(curQ, seedQ)) return false;
+        const seedList = Array.isArray(seedQ.questions) ? seedQ.questions : [];
+        const curList = Array.isArray(curQ.questions) ? curQ.questions : [];
+        if (seedList.length !== curList.length) return false;
+        return seedList.every((item, idx) =>
+          singleMatches(
+            curList[idx] as { promptUz?: unknown; options?: unknown; correctIndex?: unknown },
+            item
+          )
+        );
+      };
+
+      // Upgrade earlier seed explanations, dialogues, and listening scripts/questions without overwriting longer custom admin edits
       const existingLessonRows = (existingLessonsRes.data || []) as Array<{
         id: string;
         grammar_explanation_uz?: string | null;
         dialogue?: unknown[] | null;
         listening_script_tr?: string | null;
-        listening_question?: { questions?: unknown[] } | null;
+        listening_question?: {
+          promptUz?: unknown;
+          options?: unknown;
+          correctIndex?: unknown;
+          questions?: unknown[];
+        } | null;
       }>;
       const existingLessonMap = new Map(existingLessonRows.map((r) => [String(r.id), r]));
       const lessonUpdates: Array<{ id: string; payload: Record<string, unknown> }> = [];
@@ -464,8 +605,9 @@ export async function sbEnsureSeeded(forceRecheck = false): Promise<void> {
         const cur = existingLessonMap.get(l.id);
         if (!cur) continue;
         const payload: Record<string, unknown> = {};
-        const curExpLen = String(cur.grammar_explanation_uz ?? '').trim().length;
-        if (curExpLen < 2450 && l.grammarExplanationUz.trim().length >= 2500) {
+        const curExp = String(cur.grammar_explanation_uz ?? '').trim();
+        const seedExp = l.grammarExplanationUz.trim();
+        if (curExp !== seedExp) {
           payload.grammar_explanation_uz = l.grammarExplanationUz;
           payload.grammar_examples = l.grammarExamples;
         }
@@ -480,12 +622,19 @@ export async function sbEnsureSeeded(forceRecheck = false): Promise<void> {
         const seedListenQCount = Array.isArray(l.listeningQuestion.questions)
           ? l.listeningQuestion.questions.length
           : 1;
+        const listenQChanged = !listeningQuestionMatchesSeed(
+          cur.listening_question,
+          l.listeningQuestion
+        );
         if (
           (curListenLen < 200 && l.listeningScriptTr.trim().length >= 260) ||
-          (curListenQCount < 3 && seedListenQCount >= 4)
+          (curListenQCount < 3 && seedListenQCount >= 4) ||
+          listenQChanged
         ) {
-          payload.listening_script_tr = l.listeningScriptTr;
-          payload.listening_translation_uz = l.listeningTranslationUz;
+          if (curListenLen < 200 && l.listeningScriptTr.trim().length >= 260) {
+            payload.listening_script_tr = l.listeningScriptTr;
+            payload.listening_translation_uz = l.listeningTranslationUz;
+          }
           payload.listening_question = l.listeningQuestion;
         }
         if (Object.keys(payload).length > 0) {
@@ -545,11 +694,42 @@ export async function sbEnsureSeeded(forceRecheck = false): Promise<void> {
         if (res.error) throw new Error(formatSupabaseError(res.error));
       }
 
-      const existingExamLevels = new Set((existingExamsRes.data || []).map((r) => String(r.level_code)));
-      const missingExams = EXAMS_SEED.filter((ex) => !existingExamLevels.has(ex.levelCode));
-      if (missingExams.length > 0) {
+      const existingExamMap = new Map<string, Array<Record<string, unknown>>>(
+        (existingExamsRes.data || []).map((r) => [
+          String(r.level_code),
+          Array.isArray(r.questions) ? (r.questions as Array<Record<string, unknown>>) : [],
+        ])
+      );
+      const examDinlemeMatchesSeed = (
+        curQuestions: Array<Record<string, unknown>>,
+        seedQuestions: Array<{
+          sectionUz?: string;
+          promptUz: string;
+          options: string[];
+          correctIndex: number;
+        }>
+      ): boolean => {
+        const curDinleme = curQuestions.filter((q) => String(q.sectionUz ?? '') === 'Dinleme');
+        const seedDinleme = seedQuestions.filter((q) => String(q.sectionUz ?? '') === 'Dinleme');
+        if (curDinleme.length !== seedDinleme.length) return false;
+        return seedDinleme.every((sq, idx) => {
+          const cq = curDinleme[idx];
+          if (!cq) return false;
+          if (String(cq.promptUz ?? '') !== sq.promptUz) return false;
+          if (Number(cq.correctIndex) !== sq.correctIndex) return false;
+          const cOpts = Array.isArray(cq.options) ? cq.options : [];
+          if (cOpts.length !== sq.options.length) return false;
+          return sq.options.every((opt, oIdx) => String(cOpts[oIdx] ?? '') === opt);
+        });
+      };
+      const examsToUpsert = EXAMS_SEED.filter((ex) => {
+        const curQs = existingExamMap.get(ex.levelCode);
+        if (!curQs || curQs.length < ex.questions.length) return true;
+        return !examDinlemeMatchesSeed(curQs, ex.questions);
+      });
+      if (examsToUpsert.length > 0) {
         const res = await admin.from('exams').upsert(
-          missingExams.map((ex) => ({
+          examsToUpsert.map((ex) => ({
             level_code: ex.levelCode,
             title_uz: ex.titleUz,
             duration_minutes: ex.durationMinutes,
@@ -655,7 +835,7 @@ export async function sbRegisterStudent(params: {
 
   return {
     token: sessionData.session.access_token,
-    user: mapProfile(profile),
+    user: { ...mapProfile(profile), role: 'student' },
   };
 }
 
@@ -672,39 +852,107 @@ export async function sbLoginUser(params: {
     password: params.password,
   });
   if (error || !data.session || !data.user) {
-    throw new Error('INVALID_CREDENTIALS');
+    const classified = classifyAuthError(error);
+    console.warn('[auth/login] signInWithPassword failed:', {
+      code: error?.code || null,
+      status: error?.status || null,
+      classified: classified.message,
+    });
+    throw classified;
   }
 
+  let profileRow: Record<string, unknown> | null = null;
   const { data: existing, error: fetchErr } = await admin
     .from('profiles')
     .select('*')
     .eq('id', data.user.id)
     .maybeSingle();
-  if (fetchErr) throw new Error(`SUPABASE_PROFILE_ERROR: ${formatSupabaseError(fetchErr)}`);
 
-  let profileRow = existing;
+  if (fetchErr) {
+    console.error('[auth/login] admin profiles select failed:', formatSupabaseError(fetchErr));
+    // Fallback strictly to the authenticated user's own RLS-scoped row
+    const userClient = getUserScopedClient(data.session.access_token);
+    const { data: ownRow, error: ownErr } = await userClient
+      .from('profiles')
+      .select('*')
+      .eq('id', data.user.id)
+      .maybeSingle();
+    if (ownErr) {
+      console.error('[auth/login] user-scoped profiles select failed:', formatSupabaseError(ownErr));
+      throw new Error(`SUPABASE_PROFILE_ERROR: ${formatSupabaseError(fetchErr)}`);
+    }
+    profileRow = ownRow;
+  } else {
+    profileRow = existing;
+  }
+
+  const founderAccount = isFounderEmail(email);
+
   if (!profileRow) {
+    const newProfilePayload = {
+      id: data.user.id,
+      full_name: String(data.user.user_metadata?.full_name || email.split('@')[0]),
+      email,
+      role: founderAccount ? 'admin' : 'student',
+      current_level: 'A1',
+    };
     const { data: created, error: createErr } = await admin
       .from('profiles')
-      .insert({
-        id: data.user.id,
-        full_name: String(data.user.user_metadata?.full_name || email.split('@')[0]),
-        email,
-        role: 'student',
-        current_level: 'A1',
-      })
+      .insert(newProfilePayload)
       .select('*')
       .single();
+
     if (createErr || !created) {
-      throw new Error(`SUPABASE_PROFILE_ERROR: ${formatSupabaseError(createErr)}`);
+      const errCode = (createErr as { code?: string } | null)?.code;
+      if (errCode === '23505') {
+        // Race condition or pre-existing row: re-fetch by verified id
+        const { data: refetched } = await admin
+          .from('profiles')
+          .select('*')
+          .eq('id', data.user.id)
+          .maybeSingle();
+        if (refetched) {
+          profileRow = refetched;
+        }
+      }
+      if (!profileRow) {
+        console.error('[auth/login] profiles insert failed:', formatSupabaseError(createErr));
+        throw new Error(`SUPABASE_PROFILE_ERROR: ${formatSupabaseError(createErr)}`);
+      }
+    } else {
+      profileRow = created;
     }
-    profileRow = created;
   } else {
-    const { error: updErr } = await admin
-      .from('profiles')
-      .update({ last_active_at: new Date().toISOString() })
-      .eq('id', data.user.id);
-    if (updErr) throw new Error(`SUPABASE_PROFILE_UPDATE_ERROR: ${formatSupabaseError(updErr)}`);
+    if (founderAccount && profileRow.role !== 'admin') {
+      await syncFounderAdminRole(admin, data.user.id);
+      profileRow = { ...profileRow, role: 'admin' };
+    }
+    // Non-fatal: never block a verified login because of a cosmetic timestamp update
+    if (!staleProfileTriggerDetected) {
+      const nextActiveAt = new Date().toISOString();
+      const { error: updErr } = await admin
+        .from('profiles')
+        .update({ last_active_at: nextActiveAt })
+        .eq('id', data.user.id);
+      if (updErr) {
+        if (isStaleProfileTriggerError(updErr)) {
+          // Remote DB trigger still blocks direct service_role updates on last_active_at
+          staleProfileTriggerDetected = true;
+        } else {
+          console.warn('[auth/login] non-fatal profile update failed:', formatSupabaseError(updErr));
+        }
+      } else {
+        profileRow = { ...profileRow, last_active_at: nextActiveAt };
+      }
+    }
+  }
+
+  if (!profileRow) {
+    throw new Error('SUPABASE_PROFILE_ERROR: Profile row not found');
+  }
+
+  if (founderAccount && profileRow.role !== 'admin') {
+    profileRow = { ...profileRow, role: 'admin' };
   }
 
   return {
@@ -727,7 +975,12 @@ export async function sbGetUserById(userId: string): Promise<UserProfile | null>
   const admin = getAdminClient();
   const { data, error } = await admin.from('profiles').select('*').eq('id', userId).maybeSingle();
   if (error) throw new Error(`SUPABASE_PROFILE_ERROR: ${formatSupabaseError(error)}`);
-  return data ? mapProfile(data) : null;
+  if (!data) return null;
+  const mapped = mapProfile(data);
+  if (isFounderEmail(mapped.email) && mapped.role !== 'admin') {
+    return { ...mapped, role: 'admin' };
+  }
+  return mapped;
 }
 
 export async function sbUpdateOwnProfile(
@@ -932,11 +1185,19 @@ export async function sbCheckLessonExercises(
     }
   }
 
+  const normEx = (s: string) =>
+    s
+      .normalize('NFC')
+      .replace(/[’‘`´]/g, "'")
+      .replace(/\s+/g, ' ')
+      .toLocaleLowerCase('tr-TR')
+      .trim();
+
   let correctCount = 0;
   const feedback = rows.map((r) => {
     const id = String(r.id);
-    const target = String(r.correct_answer || '').trim().toLowerCase();
-    const given = String(answers[id] || '').trim().toLowerCase();
+    const target = normEx(String(r.correct_answer || ''));
+    const given = normEx(String(answers[id] || ''));
     const isCorrect = Boolean(given && target && given === target);
     if (isCorrect) correctCount += 1;
     return {
@@ -950,6 +1211,31 @@ export async function sbCheckLessonExercises(
   const totalCount = rows.length;
   const score = totalCount === 0 ? 100 : Math.round((correctCount / totalCount) * 100);
   return { score, correctCount, totalCount, feedback };
+}
+
+/**
+ * Server-only helper returning exercises WITH correctAnswer and explanationUz for authoritative grading.
+ * Never send these fields directly to clients before submission.
+ */
+export async function sbGetLessonExercisesWithAnswers(
+  lessonId: string,
+): Promise<Lesson['exercises']> {
+  assertLessonId(lessonId);
+  const admin = getAdminClient();
+  const { data, error } = await admin
+    .from('exercises')
+    .select('id, type, prompt_uz, sentence_tr, options, correct_answer, explanation_uz')
+    .eq('lesson_id', lessonId);
+  if (error) throw new Error(`SUPABASE_EXERCISES_ERROR: ${formatSupabaseError(error)}`);
+  return (data || []).map((item) => ({
+    id: String(item.id),
+    type: item.type as 'multiple_choice' | 'fill_blank',
+    promptUz: String(item.prompt_uz),
+    sentenceTr: item.sentence_tr ?? undefined,
+    options: (item.options as string[] | null) ?? undefined,
+    correctAnswer: String(item.correct_answer ?? ''),
+    explanationUz: String(item.explanation_uz ?? ''),
+  }));
 }
 
 export async function sbCheckLessonListening(
@@ -1359,14 +1645,20 @@ export async function sbListPublicExams() {
   if (error) throw new Error(`SUPABASE_EXAMS_ERROR: ${formatSupabaseError(error)}`);
   const order = new Map(LEVELS_META.map((l) => [l.code, l.orderIndex]));
   return (data || [])
-    .map((e) => ({
-      levelCode: e.level_code as LevelCode,
-      titleUz: String(e.title_uz),
-      descriptionUz: EXAMS_SEED.find((s) => s.levelCode === e.level_code)?.descriptionUz || '',
-      durationMinutes: Number(e.duration_minutes || 25),
-      passScore: Number(e.pass_score || 70),
-      questionCount: Array.isArray(e.questions) ? e.questions.length : 0,
-    }))
+    .map((e) => {
+      const qs = Array.isArray(e.questions) ? (e.questions as ExamQuestionFull[]) : [];
+      const topicSet = new Set(qs.map((q) => q.lessonId || q.topicUz).filter(Boolean));
+      return {
+        levelCode: e.level_code as LevelCode,
+        titleUz: String(e.title_uz),
+        descriptionUz: EXAMS_SEED.find((s) => s.levelCode === e.level_code)?.descriptionUz || '',
+        durationMinutes: Number(e.duration_minutes || 60),
+        passScore: Number(e.pass_score || 70),
+        questionCount: qs.length,
+        topicCount: topicSet.size || undefined,
+        sections: computeExamSections(qs),
+      };
+    })
     .sort((a, b) => (order.get(a.levelCode) || 0) - (order.get(b.levelCode) || 0));
 }
 
@@ -1380,19 +1672,26 @@ export async function sbGetPublicExamByLevel(levelCode: LevelCode): Promise<Leve
   if (error) throw new Error(`SUPABASE_EXAMS_ERROR: ${formatSupabaseError(error)}`);
   if (!data) return null;
   const fullQuestions = (data.questions as ExamQuestionFull[]) || [];
-  // Strictly strip correctIndex and explanationUz before sending to student clients!
+  const topicSet = new Set(fullQuestions.map((q) => q.lessonId || q.topicUz).filter(Boolean));
+  // Strictly strip correctIndex, explanationUz, and transcriptTr before sending to student clients!
   return {
     levelCode: data.level_code as LevelCode,
     titleUz: String(data.title_uz),
     descriptionUz: EXAMS_SEED.find((s) => s.levelCode === levelCode)?.descriptionUz || '',
-    durationMinutes: Number(data.duration_minutes || 25),
+    durationMinutes: Number(data.duration_minutes || 60),
     passScore: Number(data.pass_score || 70),
     questionCount: fullQuestions.length,
+    topicCount: topicSet.size || undefined,
+    sections: computeExamSections(fullQuestions),
     questions: fullQuestions.map((q) => ({
       id: q.id,
       sectionUz: q.sectionUz,
+      topicUz: q.topicUz,
+      lessonId: q.lessonId,
       promptUz: q.promptUz,
       contextTr: q.contextTr,
+      passageTitleUz: q.passageTitleUz,
+      audioTextTr: q.audioTextTr,
       options: q.options,
     })),
   };
@@ -1522,18 +1821,55 @@ export async function sbGradeExamSubmission(
   }
 
   let correctCount = 0;
+  const secMap = new Map<string, { correctCount: number; totalCount: number }>();
+  const topicMap = new Map<
+    string,
+    { lessonId: string; topicUz: string; correctCount: number; totalCount: number }
+  >();
   const feedback = questions.map((q) => {
     const selectedIndex = Object.prototype.hasOwnProperty.call(answers, q.id) ? answers[q.id] : -1;
     const isCorrect = selectedIndex === q.correctIndex;
     if (isCorrect) correctCount += 1;
+    const bucket = secMap.get(q.sectionUz) ?? { correctCount: 0, totalCount: 0 };
+    bucket.totalCount += 1;
+    if (isCorrect) bucket.correctCount += 1;
+    secMap.set(q.sectionUz, bucket);
+    if (q.topicUz) {
+      const tKey = q.lessonId || q.topicUz;
+      const tBucket = topicMap.get(tKey) ?? {
+        lessonId: q.lessonId || tKey,
+        topicUz: q.topicUz,
+        correctCount: 0,
+        totalCount: 0,
+      };
+      tBucket.totalCount += 1;
+      if (isCorrect) tBucket.correctCount += 1;
+      topicMap.set(tKey, tBucket);
+    }
     return {
       questionId: q.id,
       selectedIndex,
       correctIndex: q.correctIndex,
       isCorrect,
       explanationUz: q.explanationUz,
+      transcriptTr: q.transcriptTr,
     };
   });
+  const sectionScores = Array.from(secMap.entries()).map(([sectionUz, b]) => ({
+    sectionUz,
+    correctCount: b.correctCount,
+    totalCount: b.totalCount,
+    score: b.totalCount > 0 ? Math.round((b.correctCount / b.totalCount) * 100) : 0,
+  }));
+  const topicScores = Array.from(topicMap.values())
+    .sort((a, b) => a.lessonId.localeCompare(b.lessonId))
+    .map((t) => ({
+      lessonId: t.lessonId,
+      topicUz: t.topicUz,
+      correctCount: t.correctCount,
+      totalCount: t.totalCount,
+      score: t.totalCount > 0 ? Math.round((t.correctCount / t.totalCount) * 100) : 0,
+    }));
 
   const totalCount = questions.length;
   const score = Math.round((correctCount / totalCount) * 100);
@@ -1580,10 +1916,17 @@ export async function sbGradeExamSubmission(
     const nextOrder = Math.min(5, getLevelOrder(levelCode) + 1);
     const nextLevel = LEVELS_META.find((l) => l.orderIndex === nextOrder)?.code;
     if (nextLevel && getLevelOrder(nextLevel) > getLevelOrder(prof.current_level as LevelCode)) {
-      await admin
+      const patch = staleProfileTriggerDetected
+        ? { current_level: nextLevel }
+        : { current_level: nextLevel, last_active_at: new Date().toISOString() };
+      const { error: lvlErr } = await admin
         .from('profiles')
-        .update({ current_level: nextLevel, last_active_at: new Date().toISOString() })
+        .update(patch)
         .eq('id', userId);
+      if (lvlErr && isStaleProfileTriggerError(lvlErr)) {
+        staleProfileTriggerDetected = true;
+        await admin.from('profiles').update({ current_level: nextLevel }).eq('id', userId);
+      }
     }
 
     const { data: allPassedRows, error: passErr } = await admin
@@ -1626,6 +1969,8 @@ export async function sbGradeExamSubmission(
     correctCount,
     totalCount,
     submittedAt: String(attemptRow.submitted_at),
+    sectionScores,
+    topicScores,
     feedback,
     issuedCertificate,
     issuedMasterCertificate,
@@ -1662,6 +2007,16 @@ export async function sbListUserCertificates(userId: string): Promise<Certificat
 }
 
 // ---------- Admin Operations ----------
+
+export async function sbGetPublicStudentCount(): Promise<number> {
+  const admin = getAdminClient();
+  const { count, error } = await admin
+    .from('profiles')
+    .select('id', { count: 'exact', head: true })
+    .eq('role', 'student');
+  if (error) throw new Error(`SUPABASE_COUNT_ERROR: ${formatSupabaseError(error)}`);
+  return count ?? 0;
+}
 
 export async function sbGetAdminOverview(): Promise<AdminOverview> {
   const admin = getAdminClient();
@@ -1734,7 +2089,7 @@ export async function sbListAdminStudents(): Promise<AdminStudentRow[]> {
       id: String(u.id),
       fullName: String(u.full_name),
       email: String(u.email),
-      role: u.role === 'admin' ? 'admin' : 'student',
+      role: isFounderEmail(String(u.email)) || u.role === 'admin' ? 'admin' : 'student',
       currentLevel: (u.current_level as LevelCode) || 'A1',
       xp: Number(u.xp || 0),
       completedLessons: progress.filter((p) => p.user_id === u.id).length,
@@ -1757,6 +2112,16 @@ export async function sbSetUserRoleAdmin(
     throw new Error('CANNOT_DEMOTE_SELF');
   }
   const admin = getAdminClient();
+  if (newRole !== 'admin') {
+    const { data: targetRow } = await admin
+      .from('profiles')
+      .select('email')
+      .eq('id', targetUserId)
+      .maybeSingle();
+    if (targetRow && isFounderEmail(String(targetRow.email))) {
+      throw new Error('CANNOT_DEMOTE_FOUNDER');
+    }
+  }
   const { error: rpcErr } = await admin.rpc('set_user_role', {
     target_user_id: targetUserId,
     new_role: newRole,

@@ -16,12 +16,12 @@ export const LISTENING_B1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Chet tili imtihonida muvaffaqiyat qozonmoqchi boʻlgan nomzod tayyorgarlik jarayonini oxirgi kunga qoldirmasligi kerak. Avvalo, har kuni muntazam ravishda tinglash mashqlarini bajarishi va yangi soʻzlarni kontekst ichida oʻrganishi lozim. Shuningdek, gapirish amaliyotidan tortinmasligi, xato qilishdan qoʻrqmasdan fikrlarini ifodalashi zarur. Imtihon tongida esa ogʻir ovqatlar yemasligi, imtihonga vaqtidan yarim soat oldin yetib borishi kerak.',
     listeningQuestion: {
-      promptUz: 'Audio tavsiyaga koʻra, nomzod imtihon tongida qachon yetib borishi kerak?',
+      promptUz: 'Dinleme metnine göre, aday sınav sabahı ne zaman sınava ulaşmalıdır?',
       options: [
-        'Boshlanishidan bir soat keyin',
-        'Vaqtidan yarim soat oldin',
-        'Boshlanishiga besh daqiqa qolganda',
-        'Kechqurun oldindan',
+        'Başladıktan bir saat sonra',
+        'Vaktinden yarım saat önce',
+        'Başlamasına beş dakika kala',
+        'Akşamdan önce',
       ],
       correctIndex: 1,
     },
@@ -40,12 +40,12 @@ export const LISTENING_B1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Inson hayotida qarorlar baʼzan kichik shartlarga bogʻliq boʻladi. Masalan, bir shaharda jamoat transporti rivojlansa, tirbandlik muammosi sezilarli darajada kamayadi. Odamlar shaxsiy mashina oʻrniga metro yoki velosipeddan foydalanishsa, ham vaqt yutishadi, ham havo ifloslanishi oldi olinadi. Agar hokimiyatlar koʻproq yashil hudud va piyoda yoʻlaklari ochsa, shaharda yashash hamma uchun ancha sogʻlom va yoqimli tus oladi.',
     listeningQuestion: {
-      promptUz: 'Matnga koʻra, odamlar shaxsiy mashina oʻrniga metro yoki velosiped ishlatsa nima sodir boʻladi?',
+      promptUz: 'Metne göre, insanlar özel araç yerine metro veya bisiklet kullanırlarsa ne olur?',
       options: [
-        'Shahar tirbandligi kuchayadi',
-        'Ham vaqt tejaladi, ham havo ifloslanishi oldi olinadi',
-        'Jamoat transporti narxi oshadi',
-        'Yashil hududlar kamayadi',
+        'Şehir trafiği artar',
+        'Hem zaman kazanılır hem de hava kirliliği önlenir',
+        'Toplu taşıma fiyatları yükselir',
+        'Yeşil alanlar azalır',
       ],
       correctIndex: 1,
     },
@@ -64,12 +64,12 @@ export const LISTENING_B1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Oʻtgan oyda yangi loyihani topshirishimiz kerak edi. Jamoa boʻlib ertalab barvaqt yigʻilib vazifalarni taqsimladik. Hech kim shikoyat qilmasdan oʻz masʼuliyatini bajardi. Tushga yaqin maʼlumotlarni tekshirayotganimizda kichik xato payqadik va vaqt yoʻqotmasdan tuzatdik. Kechqurun hisobotni rahbarga taqdim etganimizda juda yaxshi fikr-mulohaza oldik. Hamkorlik qilib eng qiyin ishlarni ham osongina hal qila olasiz.',
     listeningQuestion: {
-      promptUz: 'Jamoa tushga yaqin maʼlumotlarni tekshirayotganda nimani payqadi?',
+      promptUz: 'Ekip öğlene doğru verileri kontrol ederken ne fark etti?',
       options: [
-        'Yangi mijoz qoʻshilganini',
-        'Kichik bir xatoni',
-        'Byudjet tugaganini',
-        'Hisobot yoʻqolganini',
+        'Yeni bir müşterinin eklendiğini',
+        'Küçük bir hatayı',
+        'Bütçenin bittiğini',
+        'Raporun kaybolduğunu',
       ],
       correctIndex: 1,
     },
@@ -88,12 +88,12 @@ export const LISTENING_B1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Istanbul ikki qitʼani bir-biriga bogʻlaydigan va minglab yillik tarixni oʻzida saqlaydigan betakror shahardir. Boʻgʻozda kema bilan sayohat qilayotgan sayyohlar sohil boʻyidagi tarixiy qasrlarni va zamonaviy osmonoʻpar binolarni bir vaqtning oʻzida koʻra oladilar. Oʻtgan hafta tashrif buyurgan Toʻpqopi saroyida Usmonli davridan qolgan chinnilar, qoʻlyozmalar va zargarlik buyumlari namoyish etilayotgan edi. Shaharda yashagan har bir lahzam menga yangi ilhom beradi.',
     listeningQuestion: {
-      promptUz: 'Toʻpqopi saroyida qanday eksponatlar namoyish etilayotgan edi?',
+      promptUz: 'Topkapı Sarayı’nda hangi eserler sergileniyordu?',
       options: [
-        'Zamonaviy mashinalar va suratlar',
-        'Chinnilar, qoʻlyozmalar va zargarlik buyumlari',
-        'Faqat qurol-yarogʻlar',
-        'Kiyim-kechak va gilamlar',
+        'Modern arabalar ve fotoğraflar',
+        'Porselenler, el yazmaları ve mücevherler',
+        'Sadece silahlar',
+        'Kıyafetler ve halılar',
       ],
       correctIndex: 1,
     },
@@ -112,12 +112,12 @@ export const LISTENING_B1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Internet orqali xarid qilish juda qulay, chunki uydan chiqmasdan yuzlab mahsulotlarni solishtirish mumkin. Shuning uchun soʻnggi yillarda elektron tijorat tez surʼatda oʻsdi. Biroq har bir xaridda ehtiyotkor boʻlish zarur. Ayrim sotuvchilar suratlarda boshqacha mahsulotni koʻrsatishi mumkin. Binobarin, buyurtma berishdan oldin foydalanuvchi sharhlarini oʻqish va xavfsiz toʻlov usullarini tanlash katta ahamiyatga ega.',
     listeningQuestion: {
-      promptUz: 'Matnga koʻra, onlayn buyurtma berishdan oldin nima qilish muhim?',
+      promptUz: 'Metne göre, çevrimiçi sipariş vermeden önce ne yapmak önemlidir?',
       options: [
-        'Eng qimmat mahsulotni tanlash',
-        'Foydalanuvchi sharhlarini oʻqish va xavfsiz toʻlovni tanlash',
-        'Mahsulotni doʻstiga sovgʻa qilish',
-        'Doʻkonga shaxsan telefon qilish',
+        'En pahalı ürünü seçmek',
+        'Kullanıcı yorumlarını okumak ve güvenli ödeme yöntemlerini tercih etmek',
+        'Ürünü arkadaşına hediye etmek',
+        'Mağazayı şahsen aramak',
       ],
       correctIndex: 1,
     },
@@ -137,12 +137,12 @@ export const LISTENING_B1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Muvaffakiyatli ish suhbati uchun faqatgina yaxshi rezyume yetarli emas. Nomzoddan suhbatdan oldin kompaniya haqida maʼlumot izlashi va lavozim talablarini oʻrganib chiqishi kutiladi. Suhbat davomida koʻz bilan aloqa oʻrnatish, ochiq va samimiy javob berish ishonch uygʻotadi. Nihoyat, nomzodning kompaniya madaniyati yoki karyera imkoniyatlari haqida oʻrinli savollar berishi ish beruvchida ijobiy taassurot qoldiradi.',
     listeningQuestion: {
-      promptUz: 'Audio maslahatga koʻra, ish beruvchida ijobiy taassurot qoldirish uchun suhbat oxirida nima qilish kerak?',
+      promptUz: 'Dinleme metnine göre, işverende olumlu izlenim bırakmak için görüşmenin sonunda ne yapmak gerekir?',
       options: [
-        'Darhol ish haqini ikki barobar soʻrash',
-        'Kompaniya madaniyati yoki karyera imkoniyatlari haqida oʻrinli savollar berish',
-        'Suhbatdan oldin chiqib ketish',
-        'Boshqa kompaniyalarni maqtash',
+        'Hemen maaşı iki kat istemek',
+        'Şirket kültürü veya kariyer olanaklarıyla ilgili akıllıca sorular sormak',
+        'Görüşmeden erken çıkmak',
+        'Başka şirketleri övmek',
       ],
       correctIndex: 1,
     },
@@ -161,12 +161,12 @@ export const LISTENING_B1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Yangi shaharga koʻchib oʻtgandan keyin birinchi hafta biroz charchatadigan oʻtadi. Uydagi buyumlarni joylashtirishdan oldin elektr, suv va internet obunalarini yoqish kerak. Bularni tugatgandan keyin atrofdagi doʻkonlar, dorixona va jamoat transporti bekatlarini kashf etishingiz mumkin. Bir necha hafta oʻtgandan soʻng qoʻshnilar bilan salomlashishni va oʻsha shaharni chinakam uyingizdek his qilishni boshlaysiz.',
     listeningQuestion: {
-      promptUz: 'Yangi uyga koʻchganda buyumlarni joylashtirishdan OLDIN nima qilish kerak?',
+      promptUz: 'Yeni bir eve taşınınca eşyaları yerleştirmeden ÖNCE ne yapmak gerekir?',
       options: [
-        'Qoʻshnilarni mehmonga chaqirish',
-        'Elektr, suv va internet obunalarini yoqish',
-        'Shahar muzeylarini aylanish',
-        'Yangi mebel sotib olish',
+        'Komşuları misafirliğe çağırmak',
+        'Elektrik, su ve internet aboneliklerini başlatmak',
+        'Şehir müzelerini gezmek',
+        'Yeni mobilya almak',
       ],
       correctIndex: 1,
     },
@@ -185,12 +185,12 @@ export const LISTENING_B1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Oʻtgan yoz Izmirdan Istanbulga qaytayotganimda samolyotda juda qiziqarli professor bilan tanishdim. Safar davomida qahva ichar ekanmiz, tillar tarixi va madaniyatlararo muloqot haqida suhbatlashdik. Istanbulda ulgʻayar ekanman, hech sezmagan koʻplab tafsilotlarni uning hikoyasidan yangidan oʻrgandim. Ikki soatlik parvoz koʻz ochib yumguncha oʻtib ketdi. Baʼzan eng qimmatli bilimlar kitob oʻqiyotganda emas, odamlarni tinglayotganda olinadi.',
     listeningQuestion: {
-      promptUz: 'Qahramon professor bilan qayerda va qachon tanishgan?',
+      promptUz: 'Anlatıcı profesörle nerede ve ne zaman tanışmış?',
       options: [
-        'Istanbuldagi kutubxonada',
-        'Izmirdan Istanbulga qaytayotgan samolyotda',
-        'Universitetdagi konferensiyada',
-        'Qahvaxonada dars qilayotganda',
+        'İstanbul’daki kütüphanede',
+        'İzmir’den İstanbul’a dönerken uçakta',
+        'Üniversitedeki konferansta',
+        'Kafede ders çalışırken',
       ],
       correctIndex: 1,
     },
@@ -209,12 +209,12 @@ export const LISTENING_B1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Eski mahalla hayoti bugungisidan ancha farq qilardi. Qoʻshnilar bir-birini juda yaxshi tanishar, kechqurunlari eshik oldida yigʻilib uzoq suhbatlar qurishardi. Bolalar planshet oldida oʻtirish oʻrniga mahallada bekinmachoq va klassiki oʻynardi. Hamma bir-birining yordamiga shoshilar, bayramlarda butun koʻchada bir xil iliqlik sezilardi. Hozirgi kunda shaharlar kattalashdi, ammo odamlar hanuz oʻsha samimiy birdamlik tuygʻusini sogʻinishadi.',
     listeningQuestion: {
-      promptUz: 'Matnga koʻra, eski mahallalarda bolalar planshet oʻrniga nima qilishardi?',
+      promptUz: 'Metne göre, eski mahallelerde çocuklar tablet yerine ne yaparlardı?',
       options: [
-        'Kutubxonada kitob oʻqishardi',
-        'Mahallada bekinmachoq va klassiki oʻynashardi',
-        'Faqat televizor koʻrishardi',
-        'Katta savdo markazlariga borishardi',
+        'Kütüphanede kitap okurlardı',
+        'Mahallede saklambaç ve seksek oynarlardı',
+        'Sadece televizyon izlerlerdi',
+        'Büyük alışveriş merkezlerine giderlerdi',
       ],
       correctIndex: 1,
     },
@@ -233,12 +233,12 @@ export const LISTENING_B1: Record<string, ListeningPack> = {
     listeningTranslationUz:
       'Turkiyada mehmonga “Xush kelibsiz, safolar keltirdingiz” deyish shunchaki muloyim kutib olish emas; ayni paytda chin dildan doʻstlik ifodasidir. Mening fikrimcha, madaniyatlarni tushunishning eng yaxshi yoʻli odamlarning dasturxoniga oʻtirish va kundalik iboralarini oʻrganishdir. “Qoʻlingiz dard koʻrmasin” yoki “Horma” kabi iliq soʻzlar jamiyat ichida hurmat va mehr rishtalarini mustahkamlashda davom etmoqda.',
     listeningQuestion: {
-      promptUz: 'Notiqning fikricha, boshqa madaniyatlarni tushunishning eng yaxshi yoʻli nima?',
+      promptUz: 'Konuşmacının fikrine göre, başka kültürleri anlamanın en iyi yolu nedir?',
       options: [
-        'Faqat tarix darsliklarini yodlash',
-        'Odamlarning dasturxoniga oʻtirish va kundalik iboralarini oʻrganish',
-        'Xalqaro yangiliklarni kuzatish',
-        'Faqat yirik mehmonxonalarda qolish',
+        'Sadece tarih kitaplarını ezberlemek',
+        'İnsanların sofrasına oturmak ve günlük ifadelerini öğrenmek',
+        'Uluslararası haberleri takip etmek',
+        'Sadece büyük otellerde kalmak',
       ],
       correctIndex: 1,
     },

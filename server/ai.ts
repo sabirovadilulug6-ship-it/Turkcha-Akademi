@@ -9,14 +9,16 @@ function getApiKey(): string | undefined {
 }
 
 let cachedAi: GoogleGenAI | null = null;
+let cachedAiKey = '';
 let cachedAudioAi: GoogleGenAI | null = null;
+let cachedAudioAiKey = '';
 
 function getAiClient(): GoogleGenAI {
   const apiKey = getApiKey();
   if (!apiKey) {
     throw new Error('GEMINI_KEY_MISSING');
   }
-  if (!cachedAi) {
+  if (!cachedAi || cachedAiKey !== apiKey) {
     cachedAi = new GoogleGenAI({
       apiKey,
       httpOptions: {
@@ -25,6 +27,7 @@ function getAiClient(): GoogleGenAI {
         },
       },
     });
+    cachedAiKey = apiKey;
   }
   return cachedAi;
 }
@@ -34,7 +37,7 @@ function getAudioClient(): GoogleGenAI {
   if (!apiKey) {
     throw new Error('GEMINI_KEY_MISSING');
   }
-  if (!cachedAudioAi) {
+  if (!cachedAudioAi || cachedAudioAiKey !== apiKey) {
     cachedAudioAi = new GoogleGenAI({
       apiKey,
       apiVersion: 'v1beta',
@@ -44,6 +47,7 @@ function getAudioClient(): GoogleGenAI {
         },
       },
     });
+    cachedAudioAiKey = apiKey;
   }
   return cachedAudioAi;
 }
@@ -51,6 +55,17 @@ function getAudioClient(): GoogleGenAI {
 export function isGeminiConfigured(): boolean {
   return Boolean(getApiKey());
 }
+
+const TUTOR_LANGUAGE_LABELS: Record<string, string> = {
+  uz: "Uzbek (O'zbekcha, Latin script)",
+  ru: 'Russian (Русский)',
+  en: 'English',
+  tg: 'Tajik (Тоҷикӣ, Cyrillic script)',
+  kaa: 'Karakalpak (Qaraqalpaqsha, Latin script)',
+  kk: 'Kazakh (Қазақша, Cyrillic script)',
+  az: 'Azerbaijani (Azərbaycanca)',
+  tr: 'Turkish (Türkçe)',
+};
 
 export async function askTurkishTutor(params: {
   studentName: string;
@@ -60,9 +75,11 @@ export async function askTurkishTutor(params: {
   history: TutorMessage[];
   message: string;
   curriculumOutline: string;
+  language?: string;
 }): Promise<string> {
   const ai = getAiClient();
-  const { studentName, level, completedCount, activeLesson, history, message, curriculumOutline } = params;
+  const { studentName, level, completedCount, activeLesson, history, message, curriculumOutline, language } = params;
+  const targetLang = TUTOR_LANGUAGE_LABELS[language || 'uz'] || TUTOR_LANGUAGE_LABELS.uz;
 
   const lessonContext = activeLesson
     ? `\nO'quvchining hozirgi faol darsi: ${activeLesson.levelCode}.${activeLesson.orderInLevel} — "${activeLesson.titleTr}" (${activeLesson.titleUz}). Grammatika mavzusi: ${activeLesson.grammarTitleUz}. Misollar: ${activeLesson.grammarExamples.map((e) => `${e.tr} (${e.uz})`).join('; ')}.`
@@ -72,11 +89,12 @@ export async function askTurkishTutor(params: {
 O'quvchi ismi: ${studentName}.
 Hozirgi darajasi: ${level}.
 Tugallangan darslar soni: ${completedCount} / 50.
+Foydalanuvchi tanlagan tushuntirish tili: ${targetLang}.
 ${lessonContext}
 
 Qoidalar:
-1. O'zbek tilida ravon, aniq va tushunarli tushuntir. Turkcha gap va so'zlarni alohida aniq keltirib, yonida o'zbekcha tarjimasini ber.
-2. O'quvchining darajasiga (${level}) moslash: A1/A2 da sodda so'zlar va o'zbekcha tushuntirish ko'proq bo'lsin; B1/B2 da ikki tilli mashqlar; C1 da boy akademik turkcha uslub va nozik grammatik tahlil.
+1. Barcha tushuntirishlarni ${targetLang} tilida ravon, aniq va tushunarli yoz. Turkcha gap va so'zlarni alohida aniq keltirib, yonida ${targetLang} tilidagi tarjimasini ber (agar tanlangan til turkcha bo'lsa, sof va tushunarli turk tilida yoz).
+2. O'quvchining darajasiga (${level}) moslash: A1/A2 da sodda so'zlar va tushuntirishlar ko'proq bo'lsin; B1/B2 da ikki tilli mashqlar; C1 da boy akademik turkcha uslub va nozik grammatik tahlil.
 3. Agar o'quvchi turkcha xato yozsa, avval maqtab, keyin xatoni yumshoq tuzat va qisqa grammatik sababini tushuntir.
 4. Oxirida kerak bo'lsa bitta qisqa amaliy savol yoki mini-mashq ber.
 5. Javoblar ixcham, tuzilgan va o'qishga qulay bo'lsin (keraksiz uzun kirish so'zlarsiz).
@@ -160,7 +178,11 @@ function setCachedTts(key: string, value: { data: string; mimeType: string }): v
 
 function normalizeTurkishSpeechText(raw: string): string {
   return raw
-    .replace(/\*\*\*|\*\*|\*/g, '')
+    .replace(/`{1,3}[^`]*`{1,3}/g, ' ')
+    .replace(/\*\*\*|\*\*|\*|__|_/g, '')
+    .replace(/^#+\s*/gm, '')
+    .replace(/^[•\-*]\s+/gm, '')
+    .replace(/[’‘`]/g, "'")
     .replace(/→|=>/g, ', ')
     .replace(/[—–]/g, '. ')
     .replace(/\s+/g, ' ')
@@ -297,7 +319,7 @@ async function generateEdgeTurkishNeuralMp3(
   mode: TurkishSpeechMode
 ): Promise<{ data: string; mimeType: string }> {
   const voiceName = EDGE_TURKISH_VOICES[gender] || EDGE_TURKISH_VOICES.female;
-  const rate = mode === 'word' ? '+0%' : '+10%';
+  const rate = mode === 'word' ? '-5%' : '+0%';
   let lastErr: unknown;
 
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -347,7 +369,7 @@ export async function generateTurkishSpeechWav(params: {
 
   const mode: TurkishSpeechMode = params.mode || 'sentence';
   const gender: TurkishVoiceGender = params.gender || 'female';
-  const cacheKey = `${gender}:${mode}:${cleanText}`;
+  const cacheKey = `v2:${gender}:${mode}:${cleanText}`;
   const cached = getCachedTts(cacheKey);
   if (cached) {
     return cached;
@@ -436,3 +458,368 @@ export async function generateTurkishSpeechWav(params: {
     throw new Error('TTS_UNAVAILABLE');
   }
 }
+
+let geminiSttCooldownUntil = 0;
+const GEMINI_STT_COOLDOWN_MS = 10 * 60 * 1000;
+
+export async function transcribeTurkishAudio(params: {
+  audioBase64: string;
+  mimeType: string;
+}): Promise<string | null> {
+  if (!isGeminiConfigured() || Date.now() < geminiSttCooldownUntil) {
+    return null;
+  }
+
+  const cleanMimeType = params.mimeType.split(';')[0].trim().toLowerCase();
+  if (!cleanMimeType.startsWith('audio/')) {
+    return null;
+  }
+
+  const cleanBase64 = params.audioBase64.replace(/^data:[^;]+;base64,/i, '').trim();
+  if (cleanBase64.length < 100) {
+    return null;
+  }
+
+  try {
+    const audioAi = getAudioClient();
+    const interaction = await audioAi.interactions.create({
+      model: 'gemini-3.5-transcribe',
+      input: [
+        {
+          type: 'audio',
+          data: cleanBase64,
+          mime_type: cleanMimeType,
+        },
+        {
+          type: 'text',
+          text: 'Transcribe this Turkish speech accurately. Return only the spoken Turkish words with proper Turkish characters (ç, ğ, ı, İ, ö, ş, ü) and punctuation. If the audio is silent or unintelligible, return an empty string.',
+        },
+      ],
+      store: false,
+    });
+
+    const text = interaction.output_text?.trim() ?? '';
+    geminiSttCooldownUntil = 0;
+    return text || null;
+  } catch (err) {
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const safeMsg = rawMsg.replace(/AIza[0-9A-Za-z_-]+/g, '[KEY]').slice(0, 300);
+    console.warn('[STT] Gemini transcription unavailable:', safeMsg);
+    if (
+      /free tier is not available|billing|403|PERMISSION_DENIED|API_KEY_INVALID|GEMINI_KEY_MISSING|404|NOT_FOUND/i.test(
+        safeMsg
+      )
+    ) {
+      geminiSttCooldownUntil = Date.now() + GEMINI_STT_COOLDOWN_MS;
+    }
+    return null;
+  }
+}
+
+let geminiRoleplayCooldownUntil = 0;
+const GEMINI_ROLEPLAY_COOLDOWN_MS = 10 * 60 * 1000;
+
+export async function evaluateTurkishRoleplayWithAi(params: {
+  levelCode: string;
+  speaker: string;
+  promptTr: string;
+  promptUz: string;
+  answer: string;
+  sampleRepliesTr: string[];
+}): Promise<{
+  score: number;
+  levelLabelUz: string;
+  feedbackUz: string;
+  tipsUz: string[];
+  bestSampleTr: string;
+  bestSampleUz: string;
+} | null> {
+  if (!isGeminiConfigured() || Date.now() < geminiRoleplayCooldownUntil) {
+    return null;
+  }
+
+  try {
+    const ai = getAiClient();
+    const interaction = await ai.interactions.create({
+      model: 'gemini-helium',
+      system_instruction:
+        'Sen TÜRKÇE AKADEMİ platformasining mehribon va aniq turk tili oʻqituvchisisan. Oʻquvchining Mini-muloqot (rol oʻyini) savoliga bergan turkcha javobini darajasiga mos ravishda tekshir. Barcha tushuntirish va tavsiyalarni ravon oʻzbek tilida yoz. Agar xato boʻlsa, yumshoq tuzat va yaxshiroq tabiiy turkcha variantni ber.',
+      input: [
+        `Daraja: ${params.levelCode}`,
+        `Suhbatdosh: ${params.speaker}`,
+        `Savol (TR): ${params.promptTr}`,
+        `Savol tarjimasi (UZ): ${params.promptUz}`,
+        `Namuna javoblar: ${params.sampleRepliesTr.join(' | ')}`,
+        `Oʻquvchi javobi: ${params.answer}`,
+      ].join('\n'),
+      generation_config: {
+        thinking_level: 'low',
+      },
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: {
+          type: 'object',
+          properties: {
+            score: { type: 'integer', description: '0 dan 100 gacha baho' },
+            levelLabelUz: {
+              type: 'string',
+              description: 'Qisqa baho yorligʻi: Aʼlo javob!, Yaxshi javob!, Yana biroz boyitish mumkin, yoki Qayta urinib koʻring',
+            },
+            feedbackUz: {
+              type: 'string',
+              description: 'Oʻzbek tilida 1-2 gaplik aniq va iliq tahlil',
+            },
+            tipsUz: {
+              type: 'array',
+              items: { type: 'string' },
+              description: '1 dan 3 tagacha aniq amaliy tavsiya (oʻzbek tilida)',
+            },
+            bestSampleTr: {
+              type: 'string',
+              description: 'Oʻquvchi fikriga yaqin, eng tabiiy turkcha javob varianti',
+            },
+            bestSampleUz: {
+              type: 'string',
+              description: 'bestSampleTr ning oʻzbekcha tarjimasi',
+            },
+          },
+          required: ['score', 'levelLabelUz', 'feedbackUz', 'tipsUz', 'bestSampleTr', 'bestSampleUz'],
+        },
+      },
+      store: false,
+    });
+
+    const raw = interaction.output_text?.trim();
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      score?: number;
+      levelLabelUz?: string;
+      feedbackUz?: string;
+      tipsUz?: string[];
+      bestSampleTr?: string;
+      bestSampleUz?: string;
+    };
+    if (
+      typeof parsed.score !== 'number' ||
+      !parsed.feedbackUz ||
+      !parsed.bestSampleTr ||
+      !parsed.bestSampleUz
+    ) {
+      return null;
+    }
+    geminiRoleplayCooldownUntil = 0;
+    return {
+      score: Math.max(0, Math.min(100, Math.round(parsed.score))),
+      levelLabelUz: parsed.levelLabelUz?.trim() || 'Yaxshi javob!',
+      feedbackUz: parsed.feedbackUz.trim(),
+      tipsUz: Array.isArray(parsed.tipsUz)
+        ? parsed.tipsUz.filter((t) => typeof t === 'string' && t.trim()).slice(0, 3)
+        : [],
+      bestSampleTr: parsed.bestSampleTr.trim(),
+      bestSampleUz: parsed.bestSampleUz.trim(),
+    };
+  } catch (err) {
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const safeMsg = rawMsg.replace(/AIza[0-9A-Za-z_-]+/g, '[KEY]').slice(0, 300);
+    console.warn('[ROLEPLAY] Gemini evaluation unavailable, using local evaluator:', safeMsg);
+    if (
+      /free tier is not available|billing|403|PERMISSION_DENIED|API_KEY_INVALID|GEMINI_KEY_MISSING|404|NOT_FOUND/i.test(
+        safeMsg,
+      )
+    ) {
+      geminiRoleplayCooldownUntil = Date.now() + GEMINI_ROLEPLAY_COOLDOWN_MS;
+    }
+    return null;
+  }
+}
+
+export interface TranslatedLessonPayload {
+  title: string;
+  summary: string;
+  category: string;
+  grammarTitle: string;
+  grammarExplanation: string;
+  grammarExamples: Array<{ uz: string; noteUz?: string }>;
+  vocabulary: Array<{ id: string; meaningUz: string; exampleUz: string }>;
+  dialogue: string[];
+  listeningTranslation: string;
+}
+
+export async function translateLessonWithGemini(
+  lesson: Lesson,
+  languageCode: string,
+): Promise<TranslatedLessonPayload> {
+  const ai = getAiClient();
+  const targetLang = TUTOR_LANGUAGE_LABELS[languageCode] || TUTOR_LANGUAGE_LABELS.en;
+  const isTurkishTarget = languageCode === 'tr';
+
+  const grammarSystemInstruction = `You are a master Turkish language textbook editor translating a Turkish lesson from Uzbek into ${targetLang}.
+STRICT RULES:
+1. Preserve ALL Markdown structure EXACTLY: every "### ", "#### ", table pipe "| ... |", separator row "|---|---|", blockquote ">", numbered list, bullet list, **bold**, and *italic*.
+2. Preserve ALL Turkish target words, sentences, letter names, and suffixes verbatim (e.g., dağ, değil, öğretmen, -lar, -ler, Ğ, Ş, Ç, İ, ı, ö, ü).
+3. Translate all Uzbek explanations, headings, table headers, glosses, and grammar notes naturally into ${targetLang}.
+4. Adapt pronunciation analogies and phonetic hints inside square brackets [...] so a ${targetLang} speaker immediately understands them.
+5. ${isTurkishTarget ? 'Since the target language is Turkish, rewrite Uzbek explanations and definitions into clear, simple, natural Turkish suitable for Turkish learners.' : `Keep Turkish example phrases verbatim and translate their meanings into ${targetLang}.`}
+6. Output ONLY the translated Markdown text with zero preamble or code fences.`;
+
+  const structuredInput = JSON.stringify({
+    titleUz: lesson.titleUz,
+    summaryUz: lesson.summaryUz,
+    categoryUz: lesson.categoryUz,
+    grammarTitleUz: lesson.grammarTitleUz,
+    grammarExamples: lesson.grammarExamples.map((e) => ({
+      tr: e.tr,
+      uz: e.uz,
+      noteUz: e.noteUz || '',
+    })),
+    vocabulary: lesson.vocabulary.map((v) => ({
+      id: v.id,
+      wordTr: v.wordTr,
+      meaningUz: v.meaningUz,
+      exampleTr: v.exampleTr,
+      exampleUz: v.exampleUz,
+    })),
+    dialogue: lesson.dialogue.map((d) => ({
+      textTr: d.textTr,
+      textUz: d.textUz,
+    })),
+    listeningTranslationUz: lesson.listeningTranslationUz,
+  });
+
+  const structuredSystemInstruction = `You translate structured Turkish-lesson companion fields from Uzbek into ${targetLang}.
+Return valid JSON matching the exact schema.
+RULES:
+1. Keep the exact array lengths and exact vocabulary "id" values in the exact same order.
+2. Never remove or corrupt Turkish words when referenced inside explanations/notes.
+3. ${isTurkishTarget ? 'Since the target language is Turkish, rewrite Uzbek meanings, notes, and translations into clear, simple, natural Turkish definitions/paraphrases.' : `Translate every Uzbek meaning, note, summary, dialogue translation, and listening translation naturally into ${targetLang}.`}
+4. If an input noteUz is empty, return an empty string.`;
+
+  const [grammarInteraction, structuredInteraction] = await Promise.all([
+    ai.interactions.create({
+      model: 'gemini-helium',
+      input: lesson.grammarExplanationUz,
+      system_instruction: grammarSystemInstruction,
+      generation_config: { thinking_level: 'low' },
+      store: false,
+    }),
+    ai.interactions.create({
+      model: 'gemini-helium',
+      input: structuredInput,
+      system_instruction: structuredSystemInstruction,
+      generation_config: { thinking_level: 'low' },
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: {
+          type: 'object',
+          properties: {
+            title: { type: 'string' },
+            summary: { type: 'string' },
+            category: { type: 'string' },
+            grammarTitle: { type: 'string' },
+            grammarExamples: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  uz: { type: 'string' },
+                  noteUz: { type: 'string' },
+                },
+                required: ['uz', 'noteUz'],
+              },
+            },
+            vocabulary: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' },
+                  meaningUz: { type: 'string' },
+                  exampleUz: { type: 'string' },
+                },
+                required: ['id', 'meaningUz', 'exampleUz'],
+              },
+            },
+            dialogue: {
+              type: 'array',
+              items: { type: 'string' },
+            },
+            listeningTranslation: { type: 'string' },
+          },
+          required: [
+            'title',
+            'summary',
+            'category',
+            'grammarTitle',
+            'grammarExamples',
+            'vocabulary',
+            'dialogue',
+            'listeningTranslation',
+          ],
+        },
+      },
+      store: false,
+    }),
+  ]);
+
+  const grammarMd = grammarInteraction.output_text?.trim();
+  const structuredRaw = structuredInteraction.output_text?.trim();
+
+  if (!grammarMd || !structuredRaw) {
+    throw new Error('AI_EMPTY_RESPONSE');
+  }
+
+  const cleanedMd = grammarMd
+    .replace(/^```(?:markdown|md)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  const parsed = JSON.parse(structuredRaw) as Partial<TranslatedLessonPayload>;
+
+  return {
+    title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim() : lesson.titleUz,
+    summary: typeof parsed.summary === 'string' && parsed.summary.trim() ? parsed.summary.trim() : lesson.summaryUz,
+    category: typeof parsed.category === 'string' && parsed.category.trim() ? parsed.category.trim() : lesson.categoryUz,
+    grammarTitle:
+      typeof parsed.grammarTitle === 'string' && parsed.grammarTitle.trim()
+        ? parsed.grammarTitle.trim()
+        : lesson.grammarTitleUz,
+    grammarExplanation: cleanedMd || lesson.grammarExplanationUz,
+    grammarExamples: lesson.grammarExamples.map((orig, idx) => {
+      const trItem = Array.isArray(parsed.grammarExamples) ? parsed.grammarExamples[idx] : undefined;
+      return {
+        uz: typeof trItem?.uz === 'string' && trItem.uz.trim() ? trItem.uz.trim() : orig.uz,
+        noteUz:
+          typeof trItem?.noteUz === 'string' && trItem.noteUz.trim()
+            ? trItem.noteUz.trim()
+            : orig.noteUz,
+      };
+    }),
+    vocabulary: lesson.vocabulary.map((orig, idx) => {
+      const byId = Array.isArray(parsed.vocabulary)
+        ? parsed.vocabulary.find((v) => v?.id === orig.id) || parsed.vocabulary[idx]
+        : undefined;
+      return {
+        id: orig.id,
+        meaningUz:
+          typeof byId?.meaningUz === 'string' && byId.meaningUz.trim()
+            ? byId.meaningUz.trim()
+            : orig.meaningUz,
+        exampleUz:
+          typeof byId?.exampleUz === 'string' && byId.exampleUz.trim()
+            ? byId.exampleUz.trim()
+            : orig.exampleUz,
+      };
+    }),
+    dialogue: lesson.dialogue.map((orig, idx) => {
+      const line = Array.isArray(parsed.dialogue) ? parsed.dialogue[idx] : undefined;
+      return typeof line === 'string' && line.trim() ? line.trim() : orig.textUz;
+    }),
+    listeningTranslation:
+      typeof parsed.listeningTranslation === 'string' && parsed.listeningTranslation.trim()
+        ? parsed.listeningTranslation.trim()
+        : lesson.listeningTranslationUz,
+  };
+}
+

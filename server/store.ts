@@ -8,11 +8,13 @@ import {
   LESSONS_SEED,
   LEVELS_META,
 } from './curriculum-data.ts';
+import { computeExamSections } from './data/exams.ts';
 import {
   createCertificateSignature,
   isCertSigningConfigured,
   toPublicCertificateVerification,
 } from './cert-crypto.ts';
+import { isFounderEmail } from './founder-chat.ts';
 import type {
   Achievement,
   AdminOverview,
@@ -111,7 +113,8 @@ export function verifySessionToken(
       exp: number;
     };
     if (!parsed.uid || !parsed.exp || parsed.exp < Date.now()) return null;
-    return { uid: parsed.uid, role: parsed.role, email: parsed.email };
+    const role: UserRole = isFounderEmail(parsed.email) ? 'admin' : parsed.role;
+    return { uid: parsed.uid, role, email: parsed.email };
   } catch {
     return null;
   }
@@ -167,8 +170,8 @@ function loadState(): StoreState {
               missingVocab.length > 0 ? [...(l.vocabulary || []), ...missingVocab] : l.vocabulary;
 
             const shouldUpgradeGrammar =
-              (l.grammarExplanationUz || '').trim().length < 2450 &&
-              seed.grammarExplanationUz.trim().length >= 2500;
+              seed.grammarExplanationUz.trim().length >
+              (l.grammarExplanationUz || '').trim().length;
             const shouldUpgradeDialogue =
               (l.dialogue?.length ?? 0) < 5 && seed.dialogue.length >= 6;
             const curListeningCount = Array.isArray(l.listeningQuestion?.questions)
@@ -236,7 +239,16 @@ function loadState(): StoreState {
       examAttempts: Array.isArray(parsed.examAttempts) ? parsed.examAttempts : [],
       certificates: Array.isArray(parsed.certificates) ? parsed.certificates : [],
       lessons: loadedLessons,
-      exams: Array.isArray(parsed.exams) && parsed.exams.length > 0 ? parsed.exams : structuredClone(EXAMS_SEED),
+      exams:
+        Array.isArray(parsed.exams) && parsed.exams.length > 0
+          ? EXAMS_SEED.map((seedEx) => {
+              const saved = parsed.exams!.find((e) => e.levelCode === seedEx.levelCode);
+              if (!saved || (saved.questions?.length ?? 0) < seedEx.questions.length) {
+                return structuredClone(seedEx);
+              }
+              return saved;
+            })
+          : structuredClone(EXAMS_SEED),
       audioTracks: loadedAudioTracks,
       passwordResetRequests: Array.isArray(parsed.passwordResetRequests) ? parsed.passwordResetRequests : [],
     };
@@ -274,7 +286,7 @@ function toPublicProfile(user: StoredUser): UserProfile {
     id: user.id,
     fullName: user.fullName,
     email: user.email,
-    role: user.role,
+    role: user.role === 'admin' || isFounderEmail(user.email) ? 'admin' : 'student',
     currentLevel: user.currentLevel,
     xp: user.xp,
     streakDays: user.streakDays,
@@ -436,7 +448,7 @@ export function registerStudent(params: {
   ensureProgress(user.id);
   save();
   const token = signSessionToken({ uid: user.id, role: 'student', email: user.email });
-  return { token, user: toPublicProfile(user) };
+  return { token, user: { ...toPublicProfile(user), role: 'student' } };
 }
 
 export function loginUser(params: { email: string; password: string }): { token: string; user: UserProfile } {
@@ -444,6 +456,9 @@ export function loginUser(params: { email: string; password: string }): { token:
   const user = state.users.find((u) => u.email === email);
   if (!user || !verifyPassword(params.password, user.passwordHash)) {
     throw new Error('INVALID_CREDENTIALS');
+  }
+  if (isFounderEmail(user.email) && user.role !== 'admin') {
+    user.role = 'admin';
   }
   user.lastActiveAt = new Date().toISOString();
   save();
@@ -453,7 +468,12 @@ export function loginUser(params: { email: string; password: string }): { token:
 
 export function getUserById(userId: string): UserProfile | null {
   const user = state.users.find((u) => u.id === userId);
-  return user ? toPublicProfile(user) : null;
+  if (!user) return null;
+  const profile = toPublicProfile(user);
+  if (isFounderEmail(profile.email) && profile.role !== 'admin') {
+    return { ...profile, role: 'admin' };
+  }
+  return profile;
 }
 
 export function updateOwnProfile(
@@ -543,10 +563,18 @@ export function checkLessonExercises(
     }
   }
 
+  const normEx = (s: string) =>
+    s
+      .normalize('NFC')
+      .replace(/[’‘`´]/g, "'")
+      .replace(/\s+/g, ' ')
+      .toLocaleLowerCase('tr-TR')
+      .trim();
+
   let correctCount = 0;
   const feedback = lesson.exercises.map((ex) => {
-    const target = String(ex.correctAnswer || '').trim().toLowerCase();
-    const given = String(answers[ex.id] || '').trim().toLowerCase();
+    const target = normEx(String(ex.correctAnswer || ''));
+    const given = normEx(String(answers[ex.id] || ''));
     const isCorrect = Boolean(given && target && given === target);
     if (isCorrect) correctCount += 1;
     return {
@@ -755,20 +783,26 @@ export function recordAiInteraction(userId: string): Achievement[] {
 // ---------- Examinations & Automated Certificates ----------
 
 export function listPublicExams(): Array<Omit<LevelExamPublic, 'questions'>> {
-  return state.exams.map((e) => ({
-    levelCode: e.levelCode,
-    titleUz: e.titleUz,
-    descriptionUz: e.descriptionUz,
-    durationMinutes: e.durationMinutes,
-    passScore: e.passScore,
-    questionCount: e.questions.length,
-  }));
+  return state.exams.map((e) => {
+    const topicSet = new Set(e.questions.map((q) => q.lessonId || q.topicUz).filter(Boolean));
+    return {
+      levelCode: e.levelCode,
+      titleUz: e.titleUz,
+      descriptionUz: e.descriptionUz,
+      durationMinutes: e.durationMinutes,
+      passScore: e.passScore,
+      questionCount: e.questions.length,
+      topicCount: topicSet.size || undefined,
+      sections: computeExamSections(e.questions),
+    };
+  });
 }
 
 export function getPublicExamByLevel(levelCode: LevelCode): LevelExamPublic | null {
   const exam = state.exams.find((e) => e.levelCode === levelCode);
   if (!exam) return null;
-  // Strictly strip correctIndex and explanationUz before sending to client!
+  const topicSet = new Set(exam.questions.map((q) => q.lessonId || q.topicUz).filter(Boolean));
+  // Strictly strip correctIndex, explanationUz, and transcriptTr before sending to client!
   return {
     levelCode: exam.levelCode,
     titleUz: exam.titleUz,
@@ -776,11 +810,17 @@ export function getPublicExamByLevel(levelCode: LevelCode): LevelExamPublic | nu
     durationMinutes: exam.durationMinutes,
     passScore: exam.passScore,
     questionCount: exam.questions.length,
+    topicCount: topicSet.size || undefined,
+    sections: computeExamSections(exam.questions),
     questions: exam.questions.map((q) => ({
       id: q.id,
       sectionUz: q.sectionUz,
+      topicUz: q.topicUz,
+      lessonId: q.lessonId,
       promptUz: q.promptUz,
       contextTr: q.contextTr,
+      passageTitleUz: q.passageTitleUz,
+      audioTextTr: q.audioTextTr,
       options: q.options,
     })),
   };
@@ -849,18 +889,55 @@ export function gradeExamSubmission(
   }
 
   let correctCount = 0;
+  const secMap = new Map<string, { correctCount: number; totalCount: number }>();
+  const topicMap = new Map<
+    string,
+    { lessonId: string; topicUz: string; correctCount: number; totalCount: number }
+  >();
   const feedback = exam.questions.map((q) => {
     const selectedIndex = Object.prototype.hasOwnProperty.call(answers, q.id) ? answers[q.id] : -1;
     const isCorrect = selectedIndex === q.correctIndex;
     if (isCorrect) correctCount += 1;
+    const bucket = secMap.get(q.sectionUz) ?? { correctCount: 0, totalCount: 0 };
+    bucket.totalCount += 1;
+    if (isCorrect) bucket.correctCount += 1;
+    secMap.set(q.sectionUz, bucket);
+    if (q.topicUz) {
+      const tKey = q.lessonId || q.topicUz;
+      const tBucket = topicMap.get(tKey) ?? {
+        lessonId: q.lessonId || tKey,
+        topicUz: q.topicUz,
+        correctCount: 0,
+        totalCount: 0,
+      };
+      tBucket.totalCount += 1;
+      if (isCorrect) tBucket.correctCount += 1;
+      topicMap.set(tKey, tBucket);
+    }
     return {
       questionId: q.id,
       selectedIndex,
       correctIndex: q.correctIndex,
       isCorrect,
       explanationUz: q.explanationUz,
+      transcriptTr: q.transcriptTr,
     };
   });
+  const sectionScores = Array.from(secMap.entries()).map(([sectionUz, b]) => ({
+    sectionUz,
+    correctCount: b.correctCount,
+    totalCount: b.totalCount,
+    score: b.totalCount > 0 ? Math.round((b.correctCount / b.totalCount) * 100) : 0,
+  }));
+  const topicScores = Array.from(topicMap.values())
+    .sort((a, b) => a.lessonId.localeCompare(b.lessonId))
+    .map((t) => ({
+      lessonId: t.lessonId,
+      topicUz: t.topicUz,
+      correctCount: t.correctCount,
+      totalCount: t.totalCount,
+      score: t.totalCount > 0 ? Math.round((t.correctCount / t.totalCount) * 100) : 0,
+    }));
 
   const totalCount = exam.questions.length;
   const score = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
@@ -940,6 +1017,8 @@ export function gradeExamSubmission(
 
   return {
     ...attempt,
+    sectionScores,
+    topicScores,
     feedback,
     issuedCertificate,
     issuedMasterCertificate,
@@ -960,6 +1039,10 @@ export function listUserCertificates(userId: string): CertificateRecord[] {
 }
 
 // ---------- Admin Operations ----------
+
+export function getPublicStudentCount(): number {
+  return state.users.filter((u) => u.role === 'student').length;
+}
 
 export function getAdminOverview(): AdminOverview {
   const students = state.users.filter((u) => u.role === 'student');
@@ -1044,6 +1127,9 @@ export function setUserRoleAdmin(actorUserId: string, targetUserId: string, newR
   }
   const user = state.users.find((u) => u.id === targetUserId);
   if (!user) throw new Error('USER_NOT_FOUND');
+  if (newRole !== 'admin' && isFounderEmail(user.email)) {
+    throw new Error('CANNOT_DEMOTE_FOUNDER');
+  }
   user.role = newRole;
   save();
   return toPublicProfile(user);

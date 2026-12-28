@@ -1,0 +1,360 @@
+{
+  "lessonId": "a1-01",
+  "language": "en",
+  "sourceHash": "097e6ede60249cc8",
+  "provider": "google-mt",
+  "title": "Turkish alphabet and greetings",
+  "summary": "Turkish alphabet with 29 letters, special sounds (ç, ğ, ı, ö, ş, ü) and daily greeting phrases.",
+  "category": "Alphabet and pronunciation",
+  "grammarTitle": "Differences from the Turkish alphabet and the Uzbek language",
+  "grammarExplanation": "### Turkish alphabet (29 letters - full table)\nThe Turkish alphabet is based on **Latin script** and has **29 letters**: **8 vowels** (*a, e, ı, i, o, ö, u, ü*) and **21 consonants**. Turkish is a **phonetic language** — that is, almost every letter has the same sound everywhere. Words are read as they are spelled.\n\n| № | Big / small | Turkish name | Type | Pronunciation / Uzbek equivalent | Example and meaning |\n|---|---|---|---|---|---|\n| 1 | **A a** | a | Vowel | bold \"a\" | *araba* — car |\n| 2 | **B b** | be | Consonant | \"b\" | *balık* — fish |\n| 3 | **C c** | ce | Consonant | **\"j\"** | *cam* [jam] — mirror |\n| 4 | **Ç ç** | çe | Consonant | **\"ch\"** | *çay* [chay] — tea |\n| 5 | **D d** | de | Consonant | \"d\" | *deniz* — the sea |\n| 6 | **E e** | e | Vowel | \"e\" | *elma* — apple |\n| 7 | **F f** | fe | Consonant | \"f\" | *fırça* — brush |\n| 8 | **G g** | ge | Consonant | \"g\" | *gün* — day |\n| 9 | **Ğ ğ** | yumuşak ge | Consonant | a thick vowel is almost unreadable (stretches); like a soft **\"y\"** in a thin vowel | *dağ* [daa] — mountain; *değil* [deyil] — not |\n| 10 | **H h** | he | Consonant | soft \"h\" | *hava* — the air |\n| 11 | **I ı** | ı *(nuqtasiz)* | Vowel | thick, short **\"y\"** | *kız* — girl, *ishik* — light |\n| 12 | **İ i** | i *(nuqtali)* | Vowel | thin, clear **\"i\"** | *isim* — name, *İstanbul* — Istanbul |\n| 13 | **J j** | je | Consonant | soft **\"j\"** (Russian \"j\") | *garaj* — garage |\n| 14 | **K k** | ke | Consonant | \"k\" (close to \"q\" in thick vowel) | *kitap* — book, *kapy* — door |\n| 15 | **L l** | le | Consonant | \"l\" | *limon* — lemon |\n| 16 | **M m** | me | Consonant | \"m\" | *masa* — table |\n| 17 | **N n** | ne | Consonant | \"n\" | *nar* — pomegranate |\n| 18 | **O o** | o | Vowel | deeper, rounded \"o\" | *okul* — school |\n| 19 | **Ö ö** | ö | Vowel | round thin **\"o'/e\"** | *göz* — eye, *student* - student |\n| 20 | **P p** | pe | Consonant | \"p\" | *para* — money |\n| 21 | **R r** | re | Consonant | \"r\" | *renk* — color |\n| 22 | **S s** | se | Consonant | \"s\" | *su* — water |\n| 23 | **Ş ş** | şe | Consonant | **\"sh\"** | *şeker* [sheker] — sugar |\n| 24 | **T t** | te | Consonant | \"t\" | *tarih* — history |\n| 25 | **U u** | u | Vowel | \"he\" | *uçak* — plane |\n| 26 | **Ü ü** | ü | Vowel | round thin **\"u/i\"** | *üzüm* — grapes, *milk* — milk |\n| 27 | **V v** | ve | Consonant | \"c\" | *vakit* — time |\n| 28 | **Y y** | ye | Consonant | \"y\" | *yıldız* — star |\n| 29 | **Z z** | ze | Consonant | \"z\" | *zaman* — time |\n\n*(Note: There are **q, w, x** letters in the Turkish alphabet. \"x\" in foreign words is often written with **ks** (*taxi*), and \"w\" with **v** (*web/web*)).*\n\n### Grouping of 8 vowels (thick, thin and clear pronunciation)\nThe **8 vowels** in Turkish (*a, e, ı, i, o, ö, u, ü*) are the basis of all the following lessons and additions. According to the position of the tongue, they are divided into **2 main groups**: **4 thick (*bold*)** and **4 thin (*ince*)** vowels.\n\n#### 1. Bold vowels (*Bold vowels*): **A, I, O, U**\nWhen pronouncing these vowels **the tongue is pulled back**, and the sound is deep and thick:\n\n| Vowel | Pronunciation (IPA) | Lip position | How is it pronounced? | Examples and meaning |\n|---|---|---|---|---|\n| **A a** | **[a]** /a/ | Not lipped | The mouth opens wide, the tongue is behind - slightly thicker than Uzbek *a* | *araba* — car; *kapı* — the door |\n| **I ı** *(no period!)* | **[ı / ы]** /ɯ/ | Not lipped | The lips are spread, the tongue is behind — a deep vowel close to a short **\"y\"** | *kız* — girl; *balık* — fish |\n| **O o** | **[o]** /o/ | Lipped | Lips are rounded, deeper and short **\"o\"** (*not \"o'\"*!) | *okul* — school; *oda* — room |\n| **U u** | **[u]** /u/ | Lipped | The lips are rounded forward, giving a clear and thick **\"u\"** | *uçak* — plane; *su* — water |\n\n#### 2. Thin vowels (*Ince vowels*): **E, İ, Ö, Ü**\nWhen pronouncing these vowels **the tongue is pushed forward**, and the sound is light, soft and thin:\n\n| Vowel | Pronunciation (IPA) | Lip position | How is it pronounced? | Examples and meaning |\n|---|---|---|---|---|\n| **E e** | **[e]** /e/ | Not lipped | Lips are wide, clear **\"e\"** (like *e* in Uzbek) | *elma* — apple; *ev* — home |\n| **I i** *(dotted!)* | **[i]** /i/ | Not lipped | Even in capital letter **И** is dotted! Slim, clear **\"i\"** | *isim* — name; *iyi* — good |\n| **Ö ö** | **[ö / oʻ-e]** /ø/ | Lipped | When saying **\"e\"**, round the lips as in **\"o\"** | *göz* — eye; *ördek* — duck |\n| **Ü ü** | **[ü / u-i]** /y/ | Lipped | When saying **\"i\"**, round the lips as in **\"u\"** | *üzüm* — grapes; *gün* — day |\n\n> Easy pronunciation pairs (**Thick ↔ Thin**):\n> - **a ↔ e:** *at* (horse) ↔ *et* (meat)\n> - **ı ↔ i:** *kır* (field) ↔ *kır* (kır)\n> - **o ↔ ö:** *on* (ten — 10) ↔ *ön* (front side)\n> - **u ↔ ü:** *un* (flour) ↔ *ün* (fame)\n\n### The 9 most important letters that differ from the Uzbek language\n| Letter | Turkish name | Reading | Examples (translation and pronunciation) |\n|---|---|---|---|\n| **c** | ce | oʻzbekcha **\"j\"** | *cam* [jam] — mirror; *cevap* [jevap] — answer; *cüzdan* [jyuzdan] — wallet |\n| **ç** | çe | oʻzbekcha **\"ch\"** | *çay* [chay] — tea; *çocuk* [chojuk] — child; *çiçek* [chichek] — flower |\n| **ş** | şe | oʻzbekcha **\"sh\"** | *şeker* [sheker] — sugar; *şehir* [shehir] — city; *şimdi* [shimdi] — now |\n| **j** | je | yumshoq **\"j\"** (rus. \"ж\") | *garage*, *vest*, *massage*, *gendarmerie* |\n| **ğ** | yumuşak g | **2 xil oʻqiladi!** | **Bold (a, ı, o, u):** almost unreadable, lengthens the vowel (*dağ* [daa]). **Ince (e, i, ö, ü):** soft **like \"y\"** (*not* [deyil]) |\n| **ı** | ı (nuqtasiz!) | qalin, qisqa \"ы\" | *kız* — girl; *sıcak* — hot; *kapı* — the door; *balık* — fish |\n| **i** | i (nuqtali!) | ingichka tiniq \"i\" | *iş* — work; *iyi* — good; *isim* — name; *kitap* — book |\n| **ö** | ö | yumaloq \"oʻ/e\" | *göz* — eye; *söz* — the word; *ördek* — duck |\n| **ü** | ü | yumaloq \"u/i\" | *gün* — day; *süt* — milk; *üzüm* — grapes; *türkçe* — turkish |\n\n### How to pronounce soft G (ğ)? (Full rule with thick and thin vowels)\nTurkish letter **ğ (soft ge)** is never pronounced as hard **\"г\"** or **\"г\"** in Uzbek. Its pronunciation is divided into **2 main rules** depending on whether the next vowel is thick or thin**:\n\n#### Rule 1: When coming with **bold vowels** (**a, ı, o, u**) → **almost unreadable, lengthens the vowel!**\nIf the letter **г** is preceded by the vowels **a, ı, o, u**, **г** is almost inaudible — it is as if dropped, and the preceding vowel is pronounced **slightly lengthened**. Between two thick vowels, they merge smoothly.\n\n| Word (Turkish) | Reading (pronunciation) | Uzbek meaning | Explanation of the rule |\n|---|---|---|---|\n| **dağ** | [daa] | mountain | *a* is lengthened, *г* is not pronounced |\n| **bağ** | [baa] | the garden | *a* is lengthened, *г* is not pronounced |\n| **sağ** | [saa] | right | *a* is lengthened, *г* is not pronounced |\n| **yağmur** | [yaamur] | rain | *a* is lengthened, then *-mur* |\n| **ağaç** | [aaach] | a tree | two *a* are connected by smooth stretching |\n| **ağabey** | [aabey] | brother | *а* lengthens, *г* falls |\n| **çığlık** | [chıılık] | scream | *ı* is lengthened |\n| **soğan** | [soaan] | onion | *ğ* between *o* and *a* cannot be read |\n| **doğru** | [dooru] | right | *o* is lengthened, then *-ru* |\n| **soğuk** | [soouk] | cold | *o* and *u* connect smoothly |\n| **oğul** | [ooul] | son | *o* and *u* connect smoothly |\n| **buğday** | [buuday] | wheat | *u* is lengthened, *г* is not pronounced |\n\n#### Rule 2: When accompanied by **thin vowels** (**e, i, ö, ü**) → **pronounces like a soft \"y\"!**\nIf the letter **г** comes with thin vowels **e, i** (and often **ö, ü**), the tongue moves forward in the mouth and **г** sounds like a **soft, light \"y\"** sound. Especially with **e** and **i** pronounced like **\"y\"**; And with **ö** and **ü**, it stretches very smoothly and gives a soft **\"y\"** tone.\n\n| Word (Turkish) | Reading (pronunciation) | Uzbek meaning | Explanation of the rule |\n|---|---|---|---|\n| **değil** | [deyil] | not | *e + ğ + i* is clearly soft like **\"y\"** |\n| **eğer** | [eyer] | if | *e + ğ + e* is soft like **\"y\"** |\n| **eğitim** | [eyitim] | education | *e + ğ + i* → *\"eyitim\"* |\n| **beğenmek** | [beyenmek] | to like | *e + ğ + e* → *\"beyenmek\"* |\n| **ciğer** | [jiyer] | liver | *i + ğ + e* → *\"jiyer\"* |\n| **iğne** | [iyne] | needle | *i + ğ* → *\"iyne\"* |\n| **diğer** | [diyer] | another | *i + ğ + e* → *\"diyer\"* |\n| **eğlence** | [eylenje] | entertainment | *e + ğ* → *\"eylenje\"* |\n| **öğretmen** | [oʻyretmen / ööretmen] | teacher | very soft **\"y\"** after *ö* / long *ö* |\n| **öğrenci** | [oʻyrenji / öörenji] | a student | *ö* is softly lengthened into *y* |\n| **düğün** | [düüyün / düyün] | wedding | Light **\"y\"** tone between *ü*s |\n| **düğüm** | [düüyüm / düyüm] | node | Light **\"y\"** tone between *ü*s |\n\n> Attention: **Golden Rule (for easy remembering):**\n> 1. The Turkish word beginning with **ğ** is **not at all**.\n> 2. **Thick vowel (a, ı, o, u) + ğ** = **almost illegible, vowel is lengthened** (*dağ* → [daa], *correct* → [dooru]).\n> 3. **A thin vowel (e, i, ö, ü) + ğ** = **reads like a soft \"y\"** (*not* → [deyil], *if* → [eyer], *needle* → [iyne]).\n> 4. **Incorrect:** *\"dag\"*, *\"not\"*, *\"educator\"* ❌ → **Correct:** **[daa]**, **[deyil]**, **[oʻyretmen / ööretmen]** ✅\n\n### The upper and lowercase \"I / И\" rule (the most important spelling!)\nIn Turkish, **dotted i** and **dotless ı** are **two completely different letters**. Their initials are also written separately:\n- Small **i** → big **İ**: *istanbul* ❌ → **İstanbul** ✅; *izmir* ❌ → **İzmir** ✅; *good* → **Good day!**\n- Small **ı** → big **I**: *ığdır* → **Iğdır**; *light* → **Light** (light); *river* → **River** (river).\n\n### How does a dot change meaning? (Minimum Pairs)\n- *dirt* (field / break) ↔ *dirt* (dirt, filth)\n- *out* (outside) ↔ *tooth* (tooth)\n- *hair* (hair / hair) ↔ *hair* (clay / clay)\n- *ol* (be!) ↔ *öl* (die!)\n- *on* (ten — 10) ↔ *front* (front side)\n- *un* (flour) ↔ *ün* (fame / voice)\n- *koy* (sheep!) ↔ *köy* (village)\n\n### Daily greetings, introductions and farewell phrases\n| Situation | Turkish phrase | Pronunciation (reading) | The answer | Uzbek meaning |\n|---|---|---|---|---|\n| At any time | **Merhaba! / Selam!** | **[merhaba]** *(quick: jam)* / **[selam]** | Hello! / Hello! | Hello! (*Hello* friendly) |\n| Morning (until 11:00) | **Günaydın!** | **[günaydın / gyunaydın]** | Good morning! | Good Morning! |\n| Daytime (11:00–17:00) | **İyi günler!** | **[iyi günler]** | Good day / Say to you! **[size de]** | Good day! |\n| Evening (17:00–22:00) | **İyi akşamlar!** | **[iyi akshamlar]** | Good evening! | Good evening! |\n| At night / before going to bed | **İyi geceler!** | **[iyi jejeler]** | Good night! | Good night! |\n| Welcome guests | **Hoş geldiniz!** | **[hosh geldiniz]** | **Welcome!** **[hosh bulduk]** | Welcome! \"We're glad to see you!\" |\n| Asking how things are (formal) | **Nasılsınız?** | **[nasılsınız]** | **I'm fine, thank you.** **[iyiyim, teshekkür ederim]** | How are you? \"I'm fine, thank you.\" |\n| How are you doing (friendly) | **Nasılsın? / Ne var ne yok?** | **[nasılsın / ne var ne yok]** | **Good, thank you!** **[iyidir, saa ol]** | how are you / What's the matter? - Fine thanks! |\n| The man who is leaving says | **Hoşça kalın! / Görüşürüz!** | **[hoshcha qalın / görüshürüz]** | **Laugh!** **[güle güle]** | Bye, stay healthy! - Go well! |\n\n> Mini-dialogue (Introduction — with pronunciation):\n> — **Good morning! My name is Dilnoza. What is your name?** *[Good morning! My name is Dilnoza. what is your name?]* (Good morning! My name is Dilnoza. What is your name?)\n> — **Good morning, I'm glad! My name is Kerem. How are you?** *[good morning, I'm glad! my name is Kerem. how are you?]* (Good morning, nice to meet you! My name is Kerem. How are you?)\n> — **Teşekkür ederim, I eat. How are you?** *[thank you, I'm fine. how are you?]* (Thank you, I'm fine. How are you?)\n> — **I'm fine, welcome!** *[ben de iyiyim, hosh geldiniz!]* — **Welcome!** *[hosh bulduk!]* (I'm fine too, welcome! — We're welcome!)\n\n### The most common mistakes (Comparison)\n- **Incorrect:** *I'm going to Istanbul.* → **Correct:** **I'm going to Istanbul.** (Capital **I** dot!)\n- **Incorrect:** *Tesekkur ederim.* → **Correct:** **Teşekkür ederim.** (**ş** and **ü** are not omitted!)\n- **Incorrect:** *Welcome! — I'm welcome!* → **True:** **Welcome! - Hosh bulduk!\n- **Incorrect:** *Cok guzel gun.* → **Correct:** **Чок гузел гун.** (The letters **ç** and **ü** give the meaning and sound correctly.)\n\n> Reminder: **ğ (soft g)** is never pronounced like a hard \"g\" or \"г\"! In the **\"Complete Rule of Soft G (ğ)\"** section above, repeat the difference with vowels *thick* (**a, ı, o, u**) and *ince* (**e, i, ö, ü**) with sound examples.\n\n> Practice exercise (check yourself): Read the following words aloud: **mountain** [daa], **rain** [yaamur], **cold** [soouk], **not** [deyil], **if** [eyer], **needle** [iyne], **teacher** [oʻyretmen], **working** [chalishqan], **sun** [gyunesh].",
+  "grammarExamples": [
+    {
+      "uz": "Hello! You are welcome. - Thank you.",
+      "noteUz": "The host says \"You're welcome\" and the guest says \"Welcome\" (plural)"
+    },
+    {
+      "uz": "Good morning teacher, how are you?",
+      "noteUz": "ğ lengthens the preceding vowel \"ö\"; \"you are\" is a form of honorific"
+    },
+    {
+      "uz": "I'm fine, stay healthy. will you stay",
+      "noteUz": "İ (dotted capital) — thin vowel; ğ is lengthened in \"thank you\"."
+    },
+    {
+      "uz": "My name is Aziz, I come from Uzbekistan.",
+      "noteUz": "Ö (thin round) + z; without the dot in \"light\"."
+    },
+    {
+      "uz": "Nice to meet you! See you soon.",
+      "noteUz": "ş = \"sh\", ü = rounded \"i\"; end of dating"
+    },
+    {
+      "uz": "Istanbul is a very big and beautiful city.",
+      "noteUz": "І is a large point; ç = \"ch\", ü = round \"i\", ş = \"sh\""
+    },
+    {
+      "uz": "I like hot tea and sweet bread in the morning.",
+      "noteUz": "The difference between the sounds ı (bold without a dot) and c (\"j\"): hot [sijaq]"
+    },
+    {
+      "uz": "Children are playing in the park on a sunny day.",
+      "noteUz": "child [chojuk], garden [bahche], sun [gyunesh]"
+    },
+    {
+      "uz": "I wore a jacket because it was cold.",
+      "noteUz": "Thick vowel + ğ: cold [soouk], it is [olduu]; c = \"j\": jacket [jeket]"
+    },
+    {
+      "uz": "This book is not expensive, it is very valuable for education.",
+      "noteUz": "Thin vowel + ğ (like \"y\"): not [deyil], education [eyitim], valuable [deyerli]"
+    },
+    {
+      "uz": "It is raining in the mountains and the trees are very green.",
+      "noteUz": "Bold vowel + ğ (almost illegible): in mountains [daalarda], yağır [yaamur], trees [aaachlar]"
+    },
+    {
+      "uz": "Goodbye, stay healthy, have a good evening! \"Go well, good night!\"",
+      "noteUz": "The one who is leaving says \"Stay away\" and the one who is staying says \"Güle güle\"."
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-a101-1",
+      "meaningUz": "hello",
+      "exampleUz": "Hi, I'm Dilnoza."
+    },
+    {
+      "id": "v-a101-2",
+      "meaningUz": "Good morning",
+      "exampleUz": "Good morning, my teacher."
+    },
+    {
+      "id": "v-a101-3",
+      "meaningUz": "Good evening",
+      "exampleUz": "Good evening, friends!"
+    },
+    {
+      "id": "v-a101-4",
+      "meaningUz": "Thank you",
+      "exampleUz": "Thank you for your help."
+    },
+    {
+      "id": "v-a101-5",
+      "meaningUz": "See you soon",
+      "exampleUz": "See you tomorrow!"
+    },
+    {
+      "id": "v-a101-x01",
+      "meaningUz": "hello (informal)",
+      "exampleUz": "Hello Ali, how are you?"
+    },
+    {
+      "id": "v-a101-x02",
+      "meaningUz": "Good day",
+      "exampleUz": "Good day, madam."
+    },
+    {
+      "id": "v-a101-x03",
+      "meaningUz": "Good night",
+      "exampleUz": "Good night, sweet dreams."
+    },
+    {
+      "id": "v-a101-x04",
+      "meaningUz": "You are welcome",
+      "exampleUz": "Welcome to our home!"
+    },
+    {
+      "id": "v-a101-x05",
+      "meaningUz": "We liked it",
+      "exampleUz": "Thank you very much, welcome."
+    },
+    {
+      "id": "v-a101-x06",
+      "meaningUz": "Goodbye (to stayer)",
+      "exampleUz": "Bye, see you tomorrow."
+    },
+    {
+      "id": "v-a101-x07",
+      "meaningUz": "goodbye (to the departed)",
+      "exampleUz": "Goodbye, white road."
+    },
+    {
+      "id": "v-a101-x08",
+      "meaningUz": "how are you",
+      "exampleUz": "How are you, brother?"
+    },
+    {
+      "id": "v-a101-x09",
+      "meaningUz": "How are you?",
+      "exampleUz": "Hello, how are you?"
+    },
+    {
+      "id": "v-a101-x10",
+      "meaningUz": "I'm fine",
+      "exampleUz": "I'm fine, how are you?"
+    },
+    {
+      "id": "v-a101-x11",
+      "meaningUz": "Not bad",
+      "exampleUz": "I'm not bad today."
+    },
+    {
+      "id": "v-a101-x12",
+      "meaningUz": "Thank you",
+      "exampleUz": "Thank you, everything is fine."
+    },
+    {
+      "id": "v-a101-x13",
+      "meaningUz": "thank you (informal)",
+      "exampleUz": "Thank you my friend."
+    },
+    {
+      "id": "v-a101-x14",
+      "meaningUz": "Thank you",
+      "exampleUz": "Thanks for the coffee."
+    },
+    {
+      "id": "v-a101-x15",
+      "meaningUz": "Not worth it",
+      "exampleUz": "It's okay, it's not worth it."
+    },
+    {
+      "id": "v-a101-x16",
+      "meaningUz": "It's okay",
+      "exampleUz": "Not a problem, not worth it."
+    },
+    {
+      "id": "v-a101-x17",
+      "meaningUz": "please",
+      "exampleUz": "Please speak slowly."
+    },
+    {
+      "id": "v-a101-x18",
+      "meaningUz": "I'm sorry (appeal)",
+      "exampleUz": "Excuse me, what time is it?"
+    },
+    {
+      "id": "v-a101-x19",
+      "meaningUz": "I apologize",
+      "exampleUz": "Sorry for being late."
+    },
+    {
+      "id": "v-a101-x20",
+      "meaningUz": "I'm sorry",
+      "exampleUz": "Sorry, I didn't hear."
+    },
+    {
+      "id": "v-a101-x21",
+      "meaningUz": "Name",
+      "exampleUz": "My name is Kerem."
+    },
+    {
+      "id": "v-a101-x22",
+      "meaningUz": "Name / name",
+      "exampleUz": "what is your name"
+    },
+    {
+      "id": "v-a101-x23",
+      "meaningUz": "Surname",
+      "exampleUz": "What is your last name?"
+    },
+    {
+      "id": "v-a101-x24",
+      "meaningUz": "Nice to meet you",
+      "exampleUz": "Nice to meet you."
+    },
+    {
+      "id": "v-a101-x25",
+      "meaningUz": "get to know",
+      "exampleUz": "I want to meet you."
+    },
+    {
+      "id": "v-a101-x26",
+      "meaningUz": "where are you from",
+      "exampleUz": "You from?"
+    },
+    {
+      "id": "v-a101-x27",
+      "meaningUz": "where are you from",
+      "exampleUz": "Excuse me, where are you from?"
+    },
+    {
+      "id": "v-a101-x28",
+      "meaningUz": "Uzbekistan",
+      "exampleUz": "I am coming from Uzbekistan."
+    },
+    {
+      "id": "v-a101-x29",
+      "meaningUz": "Turkey",
+      "exampleUz": "Turkey is a very beautiful country."
+    },
+    {
+      "id": "v-a101-x30",
+      "meaningUz": "Letter",
+      "exampleUz": "There are 29 letters in the Turkish alphabet."
+    },
+    {
+      "id": "v-a101-x31",
+      "meaningUz": "Sound / voice",
+      "exampleUz": "The sound of this letter is soft."
+    },
+    {
+      "id": "v-a101-x32",
+      "meaningUz": "A vowel",
+      "exampleUz": "Turkish has eight vowels."
+    },
+    {
+      "id": "v-a101-x33",
+      "meaningUz": "Consonant letter",
+      "exampleUz": "There are twenty one consonants."
+    },
+    {
+      "id": "v-a101-x34",
+      "meaningUz": "Pronunciation",
+      "exampleUz": "Your pronunciation is very clear."
+    },
+    {
+      "id": "v-a101-x35",
+      "meaningUz": "A syllable",
+      "exampleUz": "Divide the word into syllables."
+    },
+    {
+      "id": "v-a101-x36",
+      "meaningUz": "Word",
+      "exampleUz": "I'm learning new words."
+    },
+    {
+      "id": "v-a101-x37",
+      "meaningUz": "Talk",
+      "exampleUz": "Read this sentence again."
+    },
+    {
+      "id": "v-a101-x38",
+      "meaningUz": "Alphabet",
+      "exampleUz": "I memorized the alphabet."
+    },
+    {
+      "id": "v-a101-x39",
+      "meaningUz": "Point",
+      "exampleUz": "There is a dot in the letter I."
+    },
+    {
+      "id": "v-a101-x40",
+      "meaningUz": "Capital letter",
+      "exampleUz": "Names begin with a capital letter."
+    },
+    {
+      "id": "v-a101-x41",
+      "meaningUz": "Small letter",
+      "exampleUz": "Write in lower case."
+    },
+    {
+      "id": "v-a101-x42",
+      "meaningUz": "Repeat",
+      "exampleUz": "Please repeat."
+    },
+    {
+      "id": "v-a101-x43",
+      "meaningUz": "to understand",
+      "exampleUz": "Yes, I understand now."
+    },
+    {
+      "id": "v-a101-x44",
+      "meaningUz": "To ask",
+      "exampleUz": "Can I ask you a question?"
+    },
+    {
+      "id": "v-a101-x45",
+      "meaningUz": "Answer",
+      "exampleUz": "Your answer is correct."
+    },
+    {
+      "id": "v-a101-x46",
+      "meaningUz": "Yes",
+      "exampleUz": "Yes, that's right."
+    },
+    {
+      "id": "v-a101-x47",
+      "meaningUz": "No",
+      "exampleUz": "No thanks."
+    },
+    {
+      "id": "v-a101-x48",
+      "meaningUz": "Of course",
+      "exampleUz": "Of course, I will help immediately."
+    },
+    {
+      "id": "v-a101-x49",
+      "meaningUz": "Thank you",
+      "exampleUz": "Please have a seat."
+    },
+    {
+      "id": "v-a101-x50",
+      "meaningUz": "Friend",
+      "exampleUz": "He is my close friend."
+    },
+    {
+      "id": "v-a101-x51",
+      "meaningUz": "Teacher",
+      "exampleUz": "Our teacher is very patient."
+    },
+    {
+      "id": "v-a101-x52",
+      "meaningUz": "Take care of yourself",
+      "exampleUz": "See you later, take care!"
+    }
+  ],
+  "dialogue": [
+    "Hello! Good morning, welcome.",
+    "We enjoyed it! Hello, my name is Aziz.",
+    "My name is Aisha. Where are you from, Azizbek?",
+    "I am from Uzbekistan, coming from Tashkent. Where do you come from?",
+    "I am from Turkey, from Istanbul. How are you?",
+    "Thanks, I'm fine. will you stay",
+    "I'm fine too, stay healthy. I'm so glad to meet you!",
+    "I'm happy too. Good day, see you soon!"
+  ],
+  "listeningTranslation": "Hello friends! My name is Dilnoza. Today is the first day of our Turkish language class. I am a teacher and I come from Istanbul. There are students from different countries in our class. For example, Aziz is coming from Tashkent, Madina is coming from Samarkand, and Ali is coming from Ankara. Every morning at nine o'clock we say \"Good morning\" and ask each other \"How are you?\" we ask. At the end of the lesson, \"Goodbye, see you!\" we say",
+  "updatedAt": "2026-12-28T08:55:24.269Z"
+}

@@ -39,13 +39,34 @@ Turk alifbosi **lotin yozuviga** asoslangan boʻlib, unda **29 ta harf** bor: **
 
 *(Eslatma: Turk alifbosida **q, w, x** harflari **yoʻq**. Chet el soʻzlaridagi "x" koʻpincha **ks** bilan (*taksi*), "w" esa **v** bilan (*web/veb*) yoziladi.)*
 
-### 8 ta unlining guruhlanishi (keyingi barcha darslar asosi!)
-| Unlilar guruhi | Harflar | Talaffuz xususiyati | Oʻzbekcha oʻxshashi |
-|---|---|---|---|
-| **Qalin, lablanmagan** | **a, ı** | Til orqaroqda, lablar yoyiq | *a* — qalin "a"; *ı* — "ы" ga yaqin qisqa unli |
-| **Qalin, lablangan** | **o, u** | Til orqaroqda, lablar yumaloq | *o* — chuqurroq "o"; *u* — "u" |
-| **Ingichka, lablanmagan** | **e, i** | Til oldinroqda, lablar yoyiq | *e* — "e"; *i* — nuqtali tiniq "i" |
-| **Ingichka, lablangan** | **ö, ü** | Til oldinroqda, lablar yumaloq | *ö* — "e" ni lablar yumaloq aytish; *ü* — "i" ni lablar yumaloq aytish |
+### 8 ta unlining guruhlanishi (qalin, ingichka va aniq talaffuzi)
+Turk tilidagi **8 ta unli** (*a, e, ı, i, o, ö, u, ü*) keyingi barcha darslar va qoʻshimchalarning asosidir. Ular tilning holatiga koʻra **2 ta asosiy guruhga** boʻlinadi: **4 ta qalin (*kalın*)** va **4 ta ingichka (*ince*)** unli.
+
+#### 1. Qalin unlilar (*Kalın ünlüler*): **A, I, O, U**
+Bu unlilarni aytganda **til orqaroqqa tortiladi**, tovush esa chuqur va qalin eshitiladi:
+
+| Unli | Talaffuzi (IPA) | Lab holati | Qanday talaffuz qilinadi? | Misollar va maʼnosi |
+|---|---|---|---|---|
+| **A a** | **[a]** /a/ | Lablanmagan | Ogʻiz keng ochiladi, til orqada — oʻzbekcha *a* dan biroz qalinroq | *araba* — mashina; *kapı* — eshik |
+| **I ı** *(nuqtasiz!)* | **[ı / ы]** /ɯ/ | Lablanmagan | Lablar yoyiq, til orqada — qisqa **"ы"** ga yaqin chuqur unli | *kız* — qiz; *balık* — baliq |
+| **O o** | **[o]** /o/ | Lablangan | Lablar yumaloq, chuqurroq va qisqa **"o"** (*"oʻ"* emas!) | *okul* — maktab; *oda* — xona |
+| **U u** | **[u]** /u/ | Lablangan | Lablar oldinga yumaloqlanib, aniq va qalin **"u"** chiqadi | *uçak* — samolyot; *su* — suv |
+
+#### 2. Ingichka unlilar (*İnce ünlüler*): **E, İ, Ö, Ü**
+Bu unlilarni aytganda **til oldinroqqa suriladi**, tovush esa yengil, yumshoq va ingichka eshitiladi:
+
+| Unli | Talaffuzi (IPA) | Lab holati | Qanday talaffuz qilinadi? | Misollar va maʼnosi |
+|---|---|---|---|---|
+| **E e** | **[e]** /e/ | Lablanmagan | Lablar yoyiq, tiniq **"e"** (oʻzbekcha *e* kabi) | *elma* — olma; *ev* — uy |
+| **İ i** *(nuqtali!)* | **[i]** /i/ | Lablanmagan | Katta harfda ham **İ** nuqtali! Ingichka, tiniq **"i"** | *isim* — ism; *iyi* — yaxshi |
+| **Ö ö** | **[ö / oʻ-e]** /ø/ | Lablangan | **"e"** aytayotib lablarni **"o"** dagidek yumaloqlang | *göz* — koʻz; *ördek* — oʻrdak |
+| **Ü ü** | **[ü / u-i]** /y/ | Lablangan | **"i"** aytayotib lablarni **"u"** dagidek yumaloqlang | *üzüm* — uzum; *gün* — kun |
+
+> Talaffuz boʻyicha oson juftliklar (**Qalin ↔ Ingichka**):
+> - **a ↔ e:** *at* (ot) ↔ *et* (goʻsht)
+> - **ı ↔ i:** *kır* (dala) ↔ *kir* (kir)
+> - **o ↔ ö:** *on* (oʻn — 10) ↔ *ön* (old tomon)
+> - **u ↔ ü:** *un* (un) ↔ *ün* (shuhrat)
 
 ### Oʻzbek tilidan farq qiluvchi eng muhim 9 ta harf
 | Harf | Turkcha nomi | Oʻqilishi | Misollar (tarjima va talaffuz) |
@@ -120,23 +141,23 @@ Turk tilida **nuqtali i** va **nuqtasiz ı** — **ikki mutlaqo boshqa harf**. U
 - *koy* (qoʻy!) ↔ *köy* (qishloq)
 
 ### Kundalik salomlashish, tanishish va xayrlashish iboralari
-| Vaziyat | Turkcha ibora | Javobi | Oʻzbekcha ma'nosi |
-|---|---|---|---|
-| Har qanday vaqtda | **Merhaba! / Selam!** | Merhaba! / Selam! | Salom! (*Selam* doʻstona) |
-| Ertalab (~11:00 gacha) | **Günaydın!** | Günaydın! | Xayrli tong! |
-| Kunduzi (11:00–17:00) | **İyi günler!** | İyi günler / Size de! | Xayrli kun! |
-| Kechqurun (17:00–22:00) | **İyi akşamlar!** | İyi akşamlar! | Xayrli kech! |
-| Tunda / uxlashdan oldin | **İyi geceler!** | İyi geceler! | Xayrli tun! |
-| Mehmon kutib olish | **Hoş geldiniz!** | **Hoş bulduk!** | Xush kelibsiz! — Xush koʻrdik! |
-| Hol-ahvol soʻrash (rasmiy) | **Nasılsınız?** | **İyiyim, teşekkür ederim.** | Qalaysiz? — Yaxshiman, rahmat. |
-| Hol-ahvol soʻrash (doʻstona) | **Nasılsın? / Ne var ne yok?** | **İyidir, sağ ol!** | Qalaysan? / Nima gap? — Yaxshi, rahmat! |
-| Ketayotgan odam aytadi | **Hoşça kalın! / Görüşürüz!** | **Güle güle!** | Xayr, sogʻ qoling! — Yaxshi boring! |
+| Vaziyat | Turkcha ibora | Talaffuzi (oʻqilishi) | Javobi | Oʻzbekcha maʼnosi |
+|---|---|---|---|---|
+| Har qanday vaqtda | **Merhaba! / Selam!** | **[merhaba]** *(tez: meraba)* / **[selam]** | Merhaba! / Selam! | Salom! (*Selam* doʻstona) |
+| Ertalab (~11:00 gacha) | **Günaydın!** | **[günaydın / gyunaydın]** | Günaydın! | Xayrli tong! |
+| Kunduzi (11:00–17:00) | **İyi günler!** | **[iyi günler]** | İyi günler / Size de! **[size de]** | Xayrli kun! |
+| Kechqurun (17:00–22:00) | **İyi akşamlar!** | **[iyi akshamlar]** | İyi akşamlar! | Xayrli kech! |
+| Tunda / uxlashdan oldin | **İyi geceler!** | **[iyi jejeler]** | İyi geceler! | Xayrli tun! |
+| Mehmon kutib olish | **Hoş geldiniz!** | **[hosh geldiniz]** | **Hoş bulduk!** **[hosh bulduk]** | Xush kelibsiz! — Xush koʻrdik! |
+| Hol-ahvol soʻrash (rasmiy) | **Nasılsınız?** | **[nasılsınız]** | **İyiyim, teşekkür ederim.** **[iyiyim, teshekkür ederim]** | Qalaysiz? — Yaxshiman, rahmat. |
+| Hol-ahvol soʻrash (doʻstona) | **Nasılsın? / Ne var ne yok?** | **[nasılsın / ne var ne yok]** | **İyidir, sağ ol!** **[iyidir, saa ol]** | Qalaysan? / Nima gap? — Yaxshi, rahmat! |
+| Ketayotgan odam aytadi | **Hoşça kalın! / Görüşürüz!** | **[hoshcha qalın / görüshürüz]** | **Güle güle!** **[güle güle]** | Xayr, sogʻ qoling! — Yaxshi boring! |
 
-> Mini-dialog (Tanishuv):
-> — **Günaydın! Benim adım Dilnoza. Sizin adınız ne?** (Xayrli tong! Mening ismim Dilnoza. Sizning ismingiz nima?)
-> — **Günaydın, memnun oldum! Benim adım Kerem. Nasılsınız?** (Xayrli tong, tanishganimdan xursandman! Mening ismim Kerem. Qalaysiz?)
-> — **Teşekkür ederim, iyiyim. Siz nasılsınız?** (Rahmat, yaxshiman. Siz qalaysiz?)
-> — **Ben de iyiyim, hoş geldiniz!** (Men ham yaxshiman, xush kelibsiz!) — **Hoş bulduk!** (Xush koʻrdik!)
+> Mini-dialog (Tanishuv — talaffuzi bilan):
+> — **Günaydın! Benim adım Dilnoza. Sizin adınız ne?** *[günaydın! benim adım dilnoza. sizin adınız ne?]* (Xayrli tong! Mening ismim Dilnoza. Sizning ismingiz nima?)
+> — **Günaydın, memnun oldum! Benim adım Kerem. Nasılsınız?** *[günaydın, memnun oldum! benim adım kerem. nasılsınız?]* (Xayrli tong, tanishganimdan xursandman! Mening ismim Kerem. Qalaysiz?)
+> — **Teşekkür ederim, iyiyim. Siz nasılsınız?** *[teshekkür ederim, iyiyim. siz nasılsınız?]* (Rahmat, yaxshiman. Siz qalaysiz?)
+> — **Ben de iyiyim, hoş geldiniz!** *[ben de iyiyim, hosh geldiniz!]* — **Hoş bulduk!** *[hosh bulduk!]* (Men ham yaxshiman, xush kelibsiz! — Xush koʻrdik!)
 
 ### Eng koʻp uchraydigan xatolar (Taqqoslash)
 - **Notoʻgʻri:** *Istanbul'a gidiyorum.* → **Toʻgʻri:** **İstanbul’a gidiyorum.** (Katta **İ** nuqtali!)

@@ -1,0 +1,345 @@
+{
+  "lessonId": "c1-09",
+  "language": "en",
+  "sourceHash": "4eb8e8c1adb14a76",
+  "provider": "google-mt",
+  "title": "Cultural heritage and history of thought",
+  "summary": "Discussing great scholars, historical processes, and philosophical concepts.",
+  "category": "History and philosophy",
+  "grammarTitle": "Patterns of historical-philosophical speech",
+  "grammarExplanation": "### Historical, cultural and philosophical speech patterns\n**contextual assistants** give depth and academic validity to the speech when speaking at C1 level about scholars, common Turkish-Uzbek heritage, literature and philosophical ideas:\n\n| Mold | Uzbek meaning | An example |\n|---|---|---|\n| **...about** | ...in the context of / within | *Tarihsel **bağlamında** ele alınmalıdır.* |\n| **...in the light** | ... under / on the basis of light | *Bu bulgular **ışığında** yeniden değerlendirelim.* |\n| **...on the occasion of** | ...attitude | *Bu sempozyum **vesilesiyle** bir araya geldik.* |\n| **despite passing through...** | despite the passage of ... | *Aradan **yüzyıllar geçmesine rağmen** unutulmadı.* |\n| **stretching from... to...** | extended from ... to ... | *Ali Kuşçu’**dan** Mimar Sinan’**a uzanan** miras.* |\n| **...for centuries** | for centuries | ***Yüzyıllar boyunca** insanlığa ışık tutmuştur.* |\n| **...blue weight** | take deep root | *Bu gelenek Anadolu’da **kök salmıştır**.* |\n| **...for ages** | beyond the ages / eternal | *Mevlânâ’nın **çağlar ötesi** mesajı...* |\n\n### Lexicon of general Turkish-Uzbek historical and cultural heritage\n- **tolerance** — tolerance (*Mevlânâ's philosophy of tolerance*)\n- **common cultural heritage** — common cultural heritage\n- **to leave a permanent mark** - to leave an unforgettable / eternal mark\n- **the world of knowledge and thought** is the world of knowledge and thought\n- **rehberlik etmek / ısık tutmak** — to guide / shine light\n- **contemporary** — modern / contemporary\n- **kadim** - ancient, ancient (*kadim medeniyet* - ancient civilization)\n- **to pass down from generation to generation** - to pass on from generation to generation\n\n### Image style C1 on the example of historical figures\n- **Ali Kuşçu: ** *Uluğ Bey Rasathanesi’nden İstanbul’a uzanan bir bilim köprüsü kuran büyük astronom ve matematikçi.*\n  *Translation:* Ali Kushchi is a great astronomer and mathematician who built a bridge of science from Ulugbek Observatory to Istanbul.\n- **Ali Şîr Nevâî / Yunus Emre: ** *Söze ruh katan, insan sevgisi ve güzel ahlakı çağlar ötesi bir dille dile getiren büyük düşünürler.*\n  *Translation:* Alisher Navoi / Yunus Emre - great thinkers who gave life to the word and glorified humanity and beautiful morality in a language superior to the times.\n- **Mimar Sinan: ** *Osmanlı mimarisinin zirvesini inşa eden, taşlara estetik ve mühendislik dehası kazandıran eşsiz sanatkâr.*\n  *Translation:* Architect Sinon is a unique artist who created the pinnacle of Ottoman architecture and gave aesthetic and engineering genius to stones.\n\n### Simple sentence vs Historical-philosophical C1 sentence\n- **Oddiy: ** *Mevlânâ çok eski zamanda yaşadı ama hâlâ seviliyor.*\n  *Translation:* Maulana lived in a very ancient time, but is still loved.\n- **C1: ** *Aradan yüzyıllar geçmesine rağmen Mevlânâ’nın hoşgörü ve insan sevgisi eksenindeki çağlar ötesi felsefesi, tarihsel bağlamından kopmadan güncelliğini korumaktadır.*\n  *Translation:* Despite the passing of centuries, Maulana's eternal philosophy based on tolerance and human love is still relevant without being separated from its historical context.\n\n> Attention: Translate **baglam** into Uzbek as **\"context\"**, not \"connection\". It is the most appropriate academic term for analyzing a work, idea, or event in the context of its time.",
+  "grammarExamples": [
+    {
+      "uz": "This concept is understood much deeper when studied in a historical context.",
+      "noteUz": "tarihsel bağımında = in the historical context"
+    },
+    {
+      "uz": "Despite the passage of centuries, the philosophy of tolerance remains relevant.",
+      "noteUz": "keep up-to-date = keep up-to-date"
+    },
+    {
+      "uz": "Our heritage of common knowledge, stretching from Ali Kushchi to Me'mor Sinon, is very rich.",
+      "noteUz": "extending from ... to"
+    },
+    {
+      "uz": "On the occasion of this international conference, researchers of the two sister countries met.",
+      "noteUz": "on the occasion of = on the occasion of"
+    },
+    {
+      "uz": "The works of great thinkers shine light on humanity with a language that transcends time.",
+      "noteUz": "beyond the ages + lighting"
+    },
+    {
+      "uz": "The ancient Silk Road was a bridge of ideas and art as well as trade.",
+      "noteUz": "kadim = ancient; as well as"
+    },
+    {
+      "uz": "Our tradition of oral literature has been carefully passed down from generation to generation.",
+      "noteUz": "to pass from generation to generation"
+    },
+    {
+      "uz": "The history of the area is being rewritten based on new archaeological findings.",
+      "noteUz": "in light of the findings"
+    },
+    {
+      "uz": "Yunus Emro's vision of love and unity has been rooted in Anatolia for centuries.",
+      "noteUz": "kok salmak = to take root"
+    },
+    {
+      "uz": "These unique works have left an indelible and eternal mark on the memory of mankind.",
+      "noteUz": "leave a lasting mark"
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-c109-1",
+      "meaningUz": "heritage",
+      "exampleUz": "Common cultural heritage."
+    },
+    {
+      "id": "v-c109-2",
+      "meaningUz": "context",
+      "exampleUz": "Historical context."
+    },
+    {
+      "id": "v-c109-3",
+      "meaningUz": "tolerance",
+      "exampleUz": "Culture of tolerance."
+    },
+    {
+      "id": "v-c109-4",
+      "meaningUz": "eternal / long-lasting",
+      "exampleUz": "He left an unforgettable mark."
+    },
+    {
+      "id": "v-c109-x01",
+      "meaningUz": "Civilization / civilization",
+      "exampleUz": "The Silk Road connected civilizations."
+    },
+    {
+      "id": "v-c109-x02",
+      "meaningUz": "Historical process",
+      "exampleUz": "The historical process has been carefully studied."
+    },
+    {
+      "id": "v-c109-x03",
+      "meaningUz": "Philosophy",
+      "exampleUz": "Eastern philosophy is a deep heritage."
+    },
+    {
+      "id": "v-c109-x04",
+      "meaningUz": "Thinker",
+      "exampleUz": "Great thinkers left their mark."
+    },
+    {
+      "id": "v-c109-x05",
+      "meaningUz": "A wise man",
+      "exampleUz": "Wise words are passed down from generation to generation."
+    },
+    {
+      "id": "v-c109-x06",
+      "meaningUz": "Wisdom / wisdom",
+      "exampleUz": "Experience gives wisdom."
+    },
+    {
+      "id": "v-c109-x07",
+      "meaningUz": "Leave a legacy",
+      "exampleUz": "Humanity has left a legacy of works."
+    },
+    {
+      "id": "v-c109-x08",
+      "meaningUz": "Manuscript",
+      "exampleUz": "Rare manuscripts are being preserved."
+    },
+    {
+      "id": "v-c109-x09",
+      "meaningUz": "A cultural treasure",
+      "exampleUz": "Libraries are cultural treasures."
+    },
+    {
+      "id": "v-c109-x10",
+      "meaningUz": "The Great Silk Road",
+      "exampleUz": "Samarkand was the heart of the Silk Road."
+    },
+    {
+      "id": "v-c109-x11",
+      "meaningUz": "An architectural masterpiece",
+      "exampleUz": "This mosque is an architectural masterpiece."
+    },
+    {
+      "id": "v-c109-x12",
+      "meaningUz": "Recovery / restoration",
+      "exampleUz": "Extensive restoration has begun."
+    },
+    {
+      "id": "v-c109-x13",
+      "meaningUz": "Archaeology",
+      "exampleUz": "Archaeological excavations are ongoing."
+    },
+    {
+      "id": "v-c109-x14",
+      "meaningUz": "Excavation",
+      "exampleUz": "New findings came out in the excavation."
+    },
+    {
+      "id": "v-c109-x15",
+      "meaningUz": "Not found",
+      "exampleUz": "The historical find was transferred to the museum."
+    },
+    {
+      "id": "v-c109-x16",
+      "meaningUz": "Museology",
+      "exampleUz": "Modern museology is developing."
+    },
+    {
+      "id": "v-c109-x17",
+      "meaningUz": "Intangible heritage",
+      "exampleUz": "Phrases are intangible heritage."
+    },
+    {
+      "id": "v-c109-x18",
+      "meaningUz": "Oral culture",
+      "exampleUz": "The oral tradition is very strong."
+    },
+    {
+      "id": "v-c109-x19",
+      "meaningUz": "Epic",
+      "exampleUz": "Ancient epics live on today."
+    },
+    {
+      "id": "v-c109-x20",
+      "meaningUz": "Folklore / ethnography",
+      "exampleUz": "Folklore studies proliferated."
+    },
+    {
+      "id": "v-c109-x21",
+      "meaningUz": "The art of calligraphy",
+      "exampleUz": "Calligraphy requires a lot of patience."
+    },
+    {
+      "id": "v-c109-x22",
+      "meaningUz": "The art of marbling",
+      "exampleUz": "Marbling art is on the UNESCO list."
+    },
+    {
+      "id": "v-c109-x23",
+      "meaningUz": "Tile / ceramic decoration",
+      "exampleUz": "Iznik tiles are world famous."
+    },
+    {
+      "id": "v-c109-x24",
+      "meaningUz": "Miniature",
+      "exampleUz": "Miniature art requires delicate work."
+    },
+    {
+      "id": "v-c109-x25",
+      "meaningUz": "Sufism",
+      "exampleUz": "Sufism places love at the center."
+    },
+    {
+      "id": "v-c109-x26",
+      "meaningUz": "Enlightenment / Enlightenment",
+      "exampleUz": "The tradition of enlightenment elevates man."
+    },
+    {
+      "id": "v-c109-x27",
+      "meaningUz": "Enlightenment",
+      "exampleUz": "The era of science and enlightenment."
+    },
+    {
+      "id": "v-c109-x28",
+      "meaningUz": "A classic work",
+      "exampleUz": "Classics are timeless."
+    },
+    {
+      "id": "v-c109-x29",
+      "meaningUz": "Universal / universal",
+      "exampleUz": "Universal values unite everyone."
+    },
+    {
+      "id": "v-c109-x30",
+      "meaningUz": "Pluralism / diversity",
+      "exampleUz": "Cultural diversity is wealth."
+    },
+    {
+      "id": "v-c109-x31",
+      "meaningUz": "A sister culture",
+      "exampleUz": "Our common past is strong."
+    },
+    {
+      "id": "v-c109-x32",
+      "meaningUz": "A memory",
+      "exampleUz": "Social memory must be kept alive."
+    },
+    {
+      "id": "v-c109-x33",
+      "meaningUz": "Roots",
+      "exampleUz": "Knowing his roots, he looks forward with confidence."
+    },
+    {
+      "id": "v-c109-x34",
+      "meaningUz": "Freedom of thought",
+      "exampleUz": "Freedom of thought is a prerequisite for development."
+    },
+    {
+      "id": "v-c109-x35",
+      "meaningUz": "Rationalism / reliance on reason",
+      "exampleUz": "Scientific rationalism is valued."
+    },
+    {
+      "id": "v-c109-x36",
+      "meaningUz": "Virtue",
+      "exampleUz": "Justice is the highest virtue."
+    },
+    {
+      "id": "v-c109-x37",
+      "meaningUz": "Ethics",
+      "exampleUz": "Good manners are valuable at any time."
+    },
+    {
+      "id": "v-c109-x38",
+      "meaningUz": "Conscience",
+      "exampleUz": "A conscientious decision will live long."
+    },
+    {
+      "id": "v-c109-x39",
+      "meaningUz": "Justice",
+      "exampleUz": "Justice is the pillar of society."
+    },
+    {
+      "id": "v-c109-x40",
+      "meaningUz": "Peace",
+      "exampleUz": "Peace in the country, peace in the world."
+    },
+    {
+      "id": "v-c109-x41",
+      "meaningUz": "Synthesis",
+      "exampleUz": "Synthesis of Eastern and Western thought."
+    },
+    {
+      "id": "v-c109-x42",
+      "meaningUz": "Interaction",
+      "exampleUz": "Cultural interaction created new art."
+    },
+    {
+      "id": "v-c109-x43",
+      "meaningUz": "Continuity",
+      "exampleUz": "Continuity is important in tradition."
+    },
+    {
+      "id": "v-c109-x44",
+      "meaningUz": "Conservation consciousness",
+      "exampleUz": "Care consciousness should be formed early."
+    },
+    {
+      "id": "v-c109-x45",
+      "meaningUz": "Science",
+      "exampleUz": "Learning is lifelong."
+    },
+    {
+      "id": "v-c109-x46",
+      "meaningUz": "Skill / mastery",
+      "exampleUz": "Each stone has great skill."
+    },
+    {
+      "id": "v-c109-x47",
+      "meaningUz": "Historical document",
+      "exampleUz": "Historical documents have been digitized."
+    },
+    {
+      "id": "v-c109-x48",
+      "meaningUz": "Archive",
+      "exampleUz": "State archives are open to the researcher."
+    },
+    {
+      "id": "v-c109-x49",
+      "meaningUz": "Memorial / memento",
+      "exampleUz": "A relic from the ages."
+    },
+    {
+      "id": "v-c109-x50",
+      "meaningUz": "Spiritual world",
+      "exampleUz": "Poetry enriches the spiritual world."
+    },
+    {
+      "id": "v-c109-x51",
+      "meaningUz": "A source of inspiration",
+      "exampleUz": "The past is a source of inspiration for the future."
+    },
+    {
+      "id": "v-c109-x52",
+      "meaningUz": "Human heritage",
+      "exampleUz": "All these works are the heritage of mankind."
+    }
+  ],
+  "dialogue": [
+    "The Silk Road was not just a route for trade caravans.",
+    "At the same time, it was a huge cultural bridge where ideas, science and works of art met.",
+    "Of course. This interaction, stretching from Samarkand and Bukhara to Anatolia, formed a common world of thought.",
+    "So how can we most effectively pass this legacy on to today's youth?",
+    "By digitizing manuscripts and preparing interactive exhibitions instead of memorizing dry dates.",
+    "Societies that have established a lively connection with their past create a more conscious future."
+  ],
+  "listeningTranslation": "Cultural heritage does not consist only of stone buildings and museum showcases; it is a complex of science, philosophy, music and human values ​​created by one society over the centuries. From Ibn Sina to Mawlana, from Ali Kushchi to Yunus Emro, the thinkers of our common region have left a deep mark in the history of world mankind. To preserve this heritage is not to live in the past, but to be able to create unique answers to the questions of the time with the light from our roots.",
+  "updatedAt": "2026-12-28T08:57:09.171Z"
+}

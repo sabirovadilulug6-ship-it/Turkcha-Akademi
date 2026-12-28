@@ -2,6 +2,7 @@ import { AlertTriangle, Eye, EyeOff, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { apiRequest } from '../lib/api';
 import { useLanguage } from '../lib/i18n';
+import { AUTH_EXTRA_I18N } from '../lib/app-ui-i18n';
 import type { LevelCode, UserProfile } from '../types/academy';
 
 export type AuthMode = 'login' | 'register' | 'reset' | 'admin';
@@ -14,7 +15,8 @@ interface AuthModalProps {
 }
 
 export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthModalProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const authExtra = AUTH_EXTRA_I18N[lang];
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -94,7 +96,7 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Amalni bajarishda xatolik.');
+      setError(err instanceof Error ? err.message : authExtra.genericError);
     } finally {
       setLoading(false);
     }
@@ -199,7 +201,7 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
               required={mode !== 'admin' || Boolean(isFirstRunClaim) || isSupabaseMode}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="ismingiz@email.com"
+              placeholder={authExtra.emailPlaceholder}
               className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
             />
           </div>

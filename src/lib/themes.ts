@@ -10,10 +10,19 @@ export interface ThemeOption {
   secondary: string;
 }
 
-export const THEME_STORAGE_KEY = 'turkce-akademi-theme-v2';
-export const DEFAULT_THEME_ID: ThemeId = 'editorial';
+export const THEME_STORAGE_KEY = 'turkce-akademi-theme-v3';
+export const DEFAULT_THEME_ID: ThemeId = 'crimson';
 
 export const THEME_OPTIONS: ThemeOption[] = [
+  {
+    id: 'crimson',
+    nameUz: 'Qirmizi & Marvarid',
+    subtitleUz: 'Marvarid kulrang, yoqut va bordo qizil',
+    fontLabel: 'Playfair & Script',
+    bg: '#DFDCDA',
+    accent: '#9E1F24',
+    secondary: '#5E0B0E',
+  },
   {
     id: 'editorial',
     nameUz: 'Kofe & Tosh',
@@ -33,15 +42,6 @@ export const THEME_OPTIONS: ThemeOption[] = [
     secondary: '#365688',
   },
   {
-    id: 'crimson',
-    nameUz: 'Qirmizi & Marvarid',
-    subtitleUz: 'Marvarid kulrang, yoqut va bordo qizil',
-    fontLabel: 'Playfair & Script',
-    bg: '#DFDCDA',
-    accent: '#9E1F24',
-    secondary: '#5E0B0E',
-  },
-  {
     id: 'emerald',
     nameUz: 'Zumrad & Marvarid',
     subtitleUz: 'Marvarid kulrang, barg va toʻq zumrad',
@@ -53,11 +53,11 @@ export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'obsidian',
     nameUz: 'Qora & Marvarid',
-    subtitleUz: 'Marvarid kulrang, grafit va mat qora',
+    subtitleUz: 'Kulrang, grafit va mat qora',
     fontLabel: 'Playfair & Script',
-    bg: '#DFDFDC',
-    accent: '#1A1A18',
-    secondary: '#3B3A36',
+    bg: '#C4C6CA',
+    accent: '#141517',
+    secondary: '#32353B',
   },
 ];
 

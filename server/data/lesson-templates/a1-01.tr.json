@@ -1,0 +1,360 @@
+{
+  "lessonId": "a1-01",
+  "language": "tr",
+  "sourceHash": "097e6ede60249cc8",
+  "provider": "google-mt",
+  "title": "Türk alfabesi ve selamlar",
+  "summary": "29 harften oluşan Türk alfabesi, özel sesler (ç, ğ, ı, ö, ş, ü) ve günlük selamlaşma cümleleri.",
+  "category": "Alfabe ve telaffuz",
+  "grammarTitle": "Türk alfabesi ile Özbek dili arasındaki farklar",
+  "grammarExplanation": "### Türk alfabesi (29 harf - tam tablo)\nTürk alfabesi **Latin alfabesine** dayalıdır ve **29 harf** içerir: **8 sesli harf** (*a, e, ı, i, o, ö, u, ü*) ve **21 ünsüz**. Türkçe **fonetik bir dildir**; yani neredeyse her harf her yerde aynı sese sahiptir. Kelimeler yazıldığı gibi okunur.\n\n| № | Büyük / küçük | Türkçe adı | Tür | Telaffuz / Özbekçe karşılığı | Örnek ve anlam |\n|---|---|---|---|---|---|\n| 1 | **A a** | a | Ünlü | kalın \"a\" | *araba* — araba |\n| 2 | **B b** | be | Ünsüz | \"b\" | *balık* — balık |\n| 3 | **C c** | ce | Ünsüz | **\"j\"** | *cam* [jam] — ayna |\n| 4 | **Ç ç** | çe | Ünsüz | **\"ç\"** | *çay* [chay] — çay |\n| 5 | **D d** | de | Ünsüz | \"d\" | *deniz* — deniz |\n| 6 | **E e** | e | Ünlü | \"e\" | *elma* — elma |\n| 7 | **F f** | fe | Ünsüz | \"f\" | *fırça* — fırça |\n| 8 | **G g** | ge | Ünsüz | \"g\" | *gün* — gün |\n| 9 | **Ğ ğ** | yumuşak ge | Ünsüz | kalın bir sesli harf neredeyse okunamaz (uzar); ince bir sesli harfteki yumuşak **\"y\"** gibi | *dağ* [daa] — dağ; *değil* [deyil] — değil |\n| 10 | **H h** | he | Ünsüz | yumuşak \"h\" | *hava* — hava |\n| 11 | **I ı** | ı *(nuqtasiz)* | Ünlü | kalın, kısa **\"y\"** | *kız* — kız, *ishik* — hafif |\n| 12 | **İ i** | i *(nuqtali)* | Ünlü | ince, şeffaf **\"i\"** | *isim* — isim, *İstanbul* — İstanbul |\n| 13 | **J j** | je | Ünsüz | yumuşak **\"j\"** (Rusça \"j\") | *garaj* — garaj |\n| 14 | **K k** | ke | Ünsüz | \"k\" (kalın sesli harfle \"q\"ya yakın) | *kitap* — kitap, *kapy* — kapı |\n| 15 | **L l** | le | Ünsüz | \"ben\" | *limon* — limon |\n| 16 | **M m** | me | Ünsüz | \"m\" | *masa* — masa |\n| 17 | **N n** | ne | Ünsüz | \"n\" | *nar* — nar |\n| 18 | **O o** | o | Ünlü | daha derin, yuvarlak \"o\" | *okul* — okul |\n| 19 | **Ö ö** | ö | Ünlü | yuvarlak ince **\"o'/e\"** | *göz* — göz, *öğrenci* - öğrenci |\n| 20 | **P p** | pe | Ünsüz | \"p\" | *para* — para |\n| 21 | **R r** | re | Ünsüz | \"r\" | *renk* — renk |\n| 22 | **S s** | se | Ünsüz | \"s\" | *su* — su |\n| 23 | **Ş ş** | şe | Ünsüz | **\"ş\"** | *şeker* [sheker] — şeker |\n| 24 | **T t** | te | Ünsüz | \"t\" | *tarih* — tarih |\n| 25 | **U u** | u | Ünlü | \"o\" | *uçak* — uçak |\n| 26 | **Ü ü** | ü | Ünlü | yuvarlak ince **\"u/i\"** | *üzüm* — üzüm, *süt* — süt |\n| 27 | **V v** | ve | Ünsüz | \"c\" | *vakit* — zaman |\n| 28 | **Y y** | ye | Ünsüz | \"e\" | *yıldız* — yıldız |\n| 29 | **Z z** | ze | Ünsüz | \"z\" | *zaman* — zaman |\n\n*(Not: Türk alfabesinde **q, w, x** harfleri bulunmaktadır. Yabancı kelimelerde \"x\" genellikle **ks** (*taxi*), \"w\" ise **v** (*web/web*) ile yazılır.*\n\n### 8 sesli harfin gruplandırılması (kalın, ince ve net telaffuz)\nTürkçedeki **8 sesli harf** (*a, e, ı, i, o, ö, u, ü*) bundan sonraki tüm derslerin ve eklemelerin temelini oluşturmaktadır. Dilin konumuna göre **2 ana gruba** ayrılırlar: **4 kalın (*kalın*)** ve **4 ince (*ince*)** sesli harfler.\n\n#### 1. Kalın sesli harfler (*Kalın sesli harfler*): **A, I, O, U**\nBu sesli harfleri telaffuz ederken **dil geriye çekilir** ve ses derin ve kalındır:\n\n| Ünlü | Telaffuz (IPA) | Dudak konumu | Nasıl telaffuz edilir? | Örnekler ve anlam |\n|---|---|---|---|---|\n| **A a** | **[a]** /a/ | dudaklı değil | Ağız geniş açık, dil geride - Özbekçeden biraz daha kalın *a* | *araba* — araba; *kapı* — kapı |\n| **Ben ben** *(nokta yok!)* | **[ı / ы]** /ɯ/ | dudaklı değil | Dudaklar açık, dil geride; kısa **\"y\"** harfine yakın derin sesli harf | *kız* — kız; *balık* — balık |\n| **O o** | **[o]** /o/ | Dudaklı | Dudaklar yuvarlak, daha derin ve kısa **\"o\"** (*\"o'\"* değil!) | *okul* — okul; *oda* — oda |\n| **U u** | **[u]** /u/ | Dudaklı | Dudaklar öne doğru yuvarlanarak net ve kalın bir **\"u\"** görünümü verir. | *uçak* — uçak; *su* — su |\n\n#### 2. İnce sesli harfler (*İnce sesli harfler*): **E, İ, Ö, Ü**\nBu sesli harfleri telaffuz ederken **dil ileri doğru itilir** ve ses hafif, yumuşak ve incedir:\n\n| Ünlü | Telaffuz (IPA) | Dudak konumu | Nasıl telaffuz edilir? | Örnekler ve anlam |\n|---|---|---|---|---|\n| **E e** | **[e]** /e/ | dudaklı değil | Dudaklar geniş, belirgin **\"e\"** (Özbekçedeki *e* gibi) | *elma* — elma; *ev* — ev |\n| **Ben i** *(noktalı!)* | **[i]** /i/ | dudaklı değil | Büyük harfle bile **И** noktalıdır! İnce, net **\"i\"** | *isim* — isim; *iyi* — iyi |\n| **Ö ö** | **[ö / oʻ-e]** /ø/ | Dudaklı | **\"e\"** derken dudakları **\"o\"** gibi yuvarlaklaştırın | *göz* — göz; *ördek* — ördek |\n| **Ü ü** | **[ü / u-i]** /y/ | Dudaklı | **\"i\"** derken dudakları **\"u\"** gibi yuvarlaklaştırın | *üzüm* — üzüm; *gün* — gün |\n\n> Kolay telaffuz çiftleri (**Kalın ↔ İnce**):\n> - **a ↔ e:** *at* (at) ↔ *et* (et)\n> - **ı ↔ i:** *kır* (tarla) ↔ *kır* (kır)\n> - **o ↔ ö:** *açık* (on — 10) ↔ *ön* (ön taraf)\n> - **u ↔ ü:** *un* (un) ↔ *ün* (şöhret)\n\n### Özbek dilinden farklılık gösteren en önemli 9 harf\n| Mektup | Türkçe adı | Okuma | Örnekler (çeviri ve telaffuz) |\n|---|---|---|---|\n| **c** | ce | oʻzbekcha **\"j\"** | *cam* [jam] — ayna; *cevap* [jevap] — cevap; *cüzdan* [jyuzdan] — cüzdan |\n| **ç** | çe | oʻzbekcha **\"ch\"** | *çay* [chay] — çay; *çocuk* [chojuk] — çocuk; *çiçek* [chichek] — çiçek |\n| **ş** | şe | oʻzbekcha **\"sh\"** | *şeker* [sheker] — şeker; *şehir* [shehir] — şehir; *şimdi* [shimdi] — şimdi |\n| **j** | je | yumshoq **\"j\"** (rus. \"ж\") | *garaj*, *yelek*, *masaj*, *jandarma* |\n| **ğ** | yumuşak g | **2 xil oʻqiladi!** | **Kalın (a, ı, o, u):** neredeyse okunmaz, sesli harfi uzatır (*dağ* [daa]). **İnce (e, i, ö, ü):** yumuşak **\"y\" gibi** (*değil* [deyil]) |\n| **ı** | ı (nuqtasiz!) | qalin, qisqa \"ы\" | *kız* — kız; *sıcak* — sıcak; *kapı* — kapı; *balık* — balık |\n| **i** | i (nuqtali!) | ingichka tiniq \"i\" | *iş* — iş; *iyi* — iyi; *isim* — isim; *kitap* — kitap |\n| **ö** | ö | yumaloq \"oʻ/e\" | *göz* — göz; *söz* — kelime; *ördek* — ördek |\n| **ü** | ü | yumaloq \"u/i\" | *gün* — gün; *süt* — süt; *üzüm* — üzüm; *türkçe* — türk |\n\n### Yumuşak G (ğ) nasıl telaffuz edilir? (Kalın ve ince sesli harflerle tam kural)\nTürkçedeki **ğ (soft ge)** harfi Özbekçede hiçbir zaman sert **\"г\"** veya **\"г\"** şeklinde telaffuz edilmemektedir. Telaffuzu, bir sonraki sesli harfin kalın veya ince olmasına bağlı olarak **2 ana kurala** bölünmüştür**:\n\n#### Kural 1: **Kalın sesli harfler** (**a, ı, o, u**) ile geldiğinde → **neredeyse okunamaz durumda, sesli harfi uzatır!**\n**г** harfinin önünde **a, ı, o, u**, **г** sesli harfleri geliyorsa, **г** neredeyse duyulamaz; sanki düşürülmüş gibi olur ve önceki sesli harf **biraz uzatılmış** olarak telaffuz edilir. İki kalın sesli harf arasında sorunsuz bir şekilde birleşirler.\n\n| Kelime (Türkçe) | Okuma (telaffuz) | Özbekçe anlamı | Kuralın açıklaması |\n|---|---|---|---|\n| **dağ** | [daa] | dağ | *a* uzatılır, *г* telaffuz edilmez |\n| **bağ** | [baa] | bahçe | *a* uzatılır, *г* telaffuz edilmez |\n| **sağ** | [saa] | doğru | *a* uzatılır, *г* telaffuz edilmez |\n| **yağmur** | [yaamur] | yağmur | *a* uzatılır, sonra *-mur* |\n| **ağaç** | [aaach] | bir ağaç | iki *a* düzgün bir şekilde gerilerek birbirine bağlanır |\n| **ağabey** | [aabey] | erkek kardeş | *а* uzar, *г* düşer |\n| **çığlık** | [chıılık] | çığlık | *ı* uzatılır |\n| **soğan** | [soaan] | soğan | *o* ile *a* arası *ğ* okunamıyor |\n| **doğru** | [dooru] | doğru | *o* uzatılır, ardından *-ru* |\n| **soğuk** | [soouk] | soğuk | *o* ve *u* sorunsuz bir şekilde bağlanıyor |\n| **oğul** | [ooul] | oğul | *o* ve *u* sorunsuz bir şekilde bağlanıyor |\n| **buğday** | [buuday] | buğday | *u* uzatılır, *г* telaffuz edilmez |\n\n#### Kural 2: **İnce sesli harfler** (**e, i, ö, ü**) eşlik ettiğinde → **yumuşak \"y\" gibi telaffuz edilir!**\n**г** harfi ince sesli harflerle **e, i** (ve sıklıkla **ö, ü**) ile geliyorsa, dil ağızda ileri doğru hareket eder ve **г** **yumuşak, hafif \"y\"** sesine benzer bir ses çıkarır. Özellikle **e** ve **i**'nin **\"y\"** gibi telaffuz edilmesiyle; **ö** ve **ü** ile çok düzgün bir şekilde esner ve yumuşak bir **\"y\"** tonu verir.\n\n| Kelime (Türkçe) | Okuma (telaffuz) | Özbekçe anlamı | Kuralın açıklaması |\n|---|---|---|---|\n| **değil** | [deyil] | değil | *e + ğ + i* açıkça **\"y\"** gibi yumuşaktır |\n| **eğer** | [eyer] | eğer | *e + ğ + e* **\"y\"** gibi yumuşaktır |\n| **eğitim** | [eyitim] | eğitim | *e + ğ + i* → *\"eyitim\"* |\n| **beğenmek** | [beyenmek] | hoşlanmak | *e + ğ + e* → *\"beyenmek\"* |\n| **ciğer** | [jiyer] | karaciğer | *i + ğ + e* → *\"jiyer\"* |\n| **iğne** | [iyne] | iğne | *i + ğ* → *\"iyne\"* |\n| **diğer** | [diyer] | başka biri | *i + ğ + e* → *\"diyer\"* |\n| **eğlence** | [eylenje] | eğlence | *e + ğ* → *\"eylenje\"* |\n| **öğretmen** | [oʻyretmen / ööretmen] | öğretmen | çok yumuşak **\"y\"** *ö* / uzun *ö*'den sonra |\n| **öğrenci** | [oʻyrenji / öörenji] | bir öğrenci | *ö* yavaşça *y* şeklinde uzatılır |\n| **düğün** | [düüyün / düyün] | düğün | *ü*s arasında hafif **\"y\"** tonu |\n| **düğüm** | [düüyüm / düyüm] | düğüm | *ü*s arasında hafif **\"y\"** tonu |\n\n> Dikkat: **Altın Kural (kolay hatırlama için):**\n> 1. **ğ** ile başlayan Türkçe kelime **hiç de değil**.\n> 2. **Kalın sesli harf (a, ı, o, u) + ğ** = **neredeyse okunaksız, sesli harf uzatılmış** (*dağ* → [daa], *doğru* → [dooru]).\n> 3. **İnce sesli harf (e, i, ö, ü) + ğ** = **yumuşak \"y\" gibi okunur** (*değil* → [deyil], *if* → [eyer], *iğne* → [iyne]).\n> 4. **Yanlış:** *\"dag\"*, *\"değil\"*, *\"eğitimci\"* ❌ → **Doğru:** **[daa]**, **[deyil]**, **[oʻyretmen / ööretmen]** ✅\n\n### Büyük ve küçük harf \"I / И\" kuralı (en önemli yazım!)\nTürkçede **noktalı i** ve **noktasız ı** **tamamen farklı iki harftir**. Baş harfleri de ayrı ayrı yazılmıştır:\n- Küçük **i** → büyük **İ**: *istanbul* ❌ → **İstanbul** ✅; *izmir* ❌ → **İzmir** ✅; *iyi* → **İyi günler!**\n- Küçük **ı** → büyük **I**: *ığdır* → **Iğdır**; *ışık* → **Işık** (ışık); *nehir* → **Nehir** (nehir).\n\n### Nokta nasıl anlam değiştirir? (Minimum Çift)\n- *kir* (alan / ara) ↔ *kir* (kir, pislik)\n- *dışarı* (dışarı) ↔ *diş* (diş)\n- *saç* (saç / saç) ↔ *saç* (kil / kil)\n- *ol* (ol!) ↔ *öl* (öl!)\n- *açık* (on — 10) ↔ *ön* (ön taraf)\n- *un* (un) ↔ *ün* (şöhret/ses)\n- *köy* (koyun!) ↔ *köy* (köy)\n\n### Günlük selamlar, tanıtımlar ve veda ifadeleri\n| Durum | Türkçe ifade | Telaffuz (okuma) | Cevap | Özbekçe anlamı |\n|---|---|---|---|---|\n| herhangi bir zamanda | **Merhaba! / Selam!** | **[merhaba]** *(hızlı: reçel)* / **[selam]** | Merhaba! / Merhaba! | Merhaba! (*Merhaba* dost canlısı) |\n| Sabah (11:00'a kadar) | **Günaydın!** | **[günaydın / gyunaydın]** | Günaydın! | Günaydın! |\n| Gündüz (11:00–17:00) | **İyi günler!** | **[iyi günler]** | İyi günler / Sana söylüyorum! **[size de]** | İyi günler! |\n| Akşam (17:00–22:00) | **İyi akşamlar!** | **[iyi akshamlar]** | İyi akşamlar! | İyi akşamlar! |\n| Gece / yatmadan önce | **İyi geceler!** | **[iyi jejeler]** | İyi geceler! | İyi geceler! |\n| Misafirlere hoş geldiniz | **Hoş geldiniz!** | **[hosh geldiniz]** | **Hoş geldiniz!** **[hosh bulduk]** | Hoş geldiniz! \"Sizi gördüğümüze sevindik!\" |\n| İşlerin nasıl olduğunu sormak (resmi) | **Nasılsınız?** | **[nasılsınız]** | **İyiyim, teşekkür ederim.** **[iyiyim, teshekkür ederim]** | Nasılsın? \"İyiyim teşekkürler.\" |\n| nasılsın (arkadaş canlısı) | **Nasılsın? / Ne var ne yok?** | **[nasılsın / ne var ne yok]** | **Güzel, teşekkürler!** **[iyidir, saa ol]** | nasılsın / sorun nedir? - İyiyim, teşekkürler! |\n| Giden adam diyor ki | **Hoşça kalın! / Görüşürüz!** | **[hoshcha qalın / görüshürüz]** | **Gülün!** **[güle güle]** | Hoşça kalın, sağlıklı kalın! - İyi git! |\n\n> Mini diyalog (Giriş — telaffuzlu):\n> — **Günaydın! Adım Dilnoza. Adınız nedir?** *[Günaydın! Adım Dilnoza. adın ne?]* (Günaydın! Benim adım Dilnoza. Senin adın ne?)\n> — **Günaydın, sevindim! Adım Kerem. Nasılsın?** *[günaydın, sevindim! Benim adım Kerem. nasılsın?]* (Günaydın, tanıştığıma memnun oldum! Benim adım Kerem. Nasılsın?)\n> — **Teşekkür ederim, yerim. Nasılsın?** *[teşekkür ederim, iyiyim. nasılsın?]* (Teşekkür ederim, iyiyim. Sen nasılsın?)\n> — **Ben iyiyim, hoş geldiniz!** *[ben de iyiyim, hosh geldiniz!]* — **Hoş geldiniz!** *[hosh bulduk!]* (Ben de iyiyim, hoş geldiniz! — Hoş geldiniz!)\n\n### En yaygın hatalar (Karşılaştırma)\n- **Yanlış:** *İstanbul'a gidiyorum.* → **Doğru:** **İstanbul'a gidiyorum.** (Büyük **I** nokta!)\n- **Yanlış:** *Tesekkur ederim.* → **Doğru:** **Teşekkür ederim.** (**ş** ve **ü** atlanmamıştır!)\n- **Yanlış:** *Hoş geldiniz! — Bir şey değil!* → **Doğru:** **Hoş geldiniz! - Hoş geldin!\n- **Yanlış:** *Çok güzel gun.* → **Doğru:** **Чок гузел гун.** (**ç** ve **ü** harfleri anlamı ve sesi doğru vermektedir.)\n\n> Hatırlatma: **ğ (yumuşak g)** hiçbir zaman sert \"g\" veya \"г\" gibi telaffuz edilmez! Yukarıdaki **\"Yumuşak G (ğ)'nin Tam Kuralı\"** bölümünde, *kalın* (**a, ı, o, u**) ve *ince* (**e, i, ö, ü**) sesli harfleriyle farkı ses örnekleriyle tekrarlayın.\n\n> Egzersiz yapın (kendinizi kontrol edin): Şu kelimeleri yüksek sesle okuyun: **dağ** [daa], **yağmur** [yaamur], **soğuk** [soouk], **değil** [deyil], **if** [eyer], **iğne** [iyne], **öğretmen** [oʻyretmen], **çalışıyor** [chalishqan], **güneş** [gyunesh].",
+  "grammarExamples": [
+    {
+      "uz": "Merhaba! Rica ederim. - Teşekkür ederim.",
+      "noteUz": "Ev sahibi \"Bir şey değil\" diyor ve misafir \"Hoş geldiniz\" diyor (çoğul)"
+    },
+    {
+      "uz": "Günaydın öğretmenim nasılsınız?",
+      "noteUz": "ğ kendisinden önceki \"ö\" sesli harfini uzatır; \"sen\" bir tür onur ifadesidir"
+    },
+    {
+      "uz": "Ben iyiyim, sağlıklı kal. kalacak mısın",
+      "noteUz": "İ (noktalı büyük harf) — ince sesli harf; ğ \"teşekkür ederim\" şeklinde uzatılır."
+    },
+    {
+      "uz": "Adım Aziz, Özbekistanlıyım.",
+      "noteUz": "Ö (ince yuvarlak) + z; \"ışık\"taki nokta olmadan."
+    },
+    {
+      "uz": "Tanıştığıma memnun oldum! Yakında görüşürüz.",
+      "noteUz": "ş = \"sh\", ü = yuvarlatılmış \"i\"; flörtün sonu"
+    },
+    {
+      "uz": "İstanbul çok büyük ve güzel bir şehir.",
+      "noteUz": "І büyük bir noktadır; ç = \"ch\", ü = yuvarlak \"i\", ş = \"sh\""
+    },
+    {
+      "uz": "Sabahları sıcak çay ve tatlı ekmeği severim.",
+      "noteUz": "ı (noktasız kalın) ve c (\"j\") sesleri arasındaki fark: sıcak [sijaq]"
+    },
+    {
+      "uz": "Çocuklar güneşli bir günde parkta oynuyorlar.",
+      "noteUz": "çocuk [chojuk], bahçe [bahche], güneş [gyunesh]"
+    },
+    {
+      "uz": "Hava soğuk olduğu için ceket giydim.",
+      "noteUz": "Kalın ünlü + ğ: soğuk [soouk], [olduu]; c = \"j\": ceket [jeket]"
+    },
+    {
+      "uz": "Bu kitap pahalı değil, eğitim açısından çok değerli.",
+      "noteUz": "İnce sesli harf + ğ (\"y\" gibi): [deyil] değil, eğitim [eyitim], değerli [deyerli]"
+    },
+    {
+      "uz": "Dağlarda yağmur yağıyor ve ağaçlar yemyeşil.",
+      "noteUz": "Kalın sesli harf + ğ (neredeyse okunamıyor): dağlarda [daalarda], yağır [yaamur], ağaçlar [aaachlar]"
+    },
+    {
+      "uz": "Hoşçakalın, sağlıklı kalın, iyi akşamlar! \"İyi git, iyi geceler!\"",
+      "noteUz": "Giden \"Uzak dur\" diyor, kalan ise \"Güle güle\" diyor."
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-a101-1",
+      "meaningUz": "merhaba",
+      "exampleUz": "Merhaba ben Dilnoza."
+    },
+    {
+      "id": "v-a101-2",
+      "meaningUz": "Günaydın",
+      "exampleUz": "Günaydın öğretmenim."
+    },
+    {
+      "id": "v-a101-3",
+      "meaningUz": "İyi akşamlar",
+      "exampleUz": "İyi akşamlar arkadaşlar!"
+    },
+    {
+      "id": "v-a101-4",
+      "meaningUz": "Teşekkür ederim",
+      "exampleUz": "Yardımlarınız için teşekkür ederim."
+    },
+    {
+      "id": "v-a101-5",
+      "meaningUz": "yakında görüşürüz",
+      "exampleUz": "Yarın görüşürüz!"
+    },
+    {
+      "id": "v-a101-x01",
+      "meaningUz": "merhaba (gayri resmi)",
+      "exampleUz": "Merhaba Ali, nasılsın?"
+    },
+    {
+      "id": "v-a101-x02",
+      "meaningUz": "iyi günler",
+      "exampleUz": "İyi günler hanımefendi."
+    },
+    {
+      "id": "v-a101-x03",
+      "meaningUz": "iyi geceler",
+      "exampleUz": "İyi geceler, tatlı rüyalar."
+    },
+    {
+      "id": "v-a101-x04",
+      "meaningUz": "Rica ederim",
+      "exampleUz": "Evimize hoş geldiniz!"
+    },
+    {
+      "id": "v-a101-x05",
+      "meaningUz": "Biz bunu beğendik",
+      "exampleUz": "Çok teşekkür ederim, hoş geldiniz."
+    },
+    {
+      "id": "v-a101-x06",
+      "meaningUz": "Elveda (kalana)",
+      "exampleUz": "Hoşçakal, yarın görüşürüz."
+    },
+    {
+      "id": "v-a101-x07",
+      "meaningUz": "veda (gidenlere)",
+      "exampleUz": "Elveda beyaz yol."
+    },
+    {
+      "id": "v-a101-x08",
+      "meaningUz": "nasılsın",
+      "exampleUz": "Nasılsın kardeşim?"
+    },
+    {
+      "id": "v-a101-x09",
+      "meaningUz": "Nasılsın?",
+      "exampleUz": "Nasılsın?"
+    },
+    {
+      "id": "v-a101-x10",
+      "meaningUz": "ben iyiyim",
+      "exampleUz": "Ben iyiyim, sen nasılsın?"
+    },
+    {
+      "id": "v-a101-x11",
+      "meaningUz": "Fena değil",
+      "exampleUz": "Bugün fena değilim."
+    },
+    {
+      "id": "v-a101-x12",
+      "meaningUz": "teşekkür ederim",
+      "exampleUz": "Teşekkür ederim, her şey yolunda."
+    },
+    {
+      "id": "v-a101-x13",
+      "meaningUz": "teşekkür ederim (gayri resmi)",
+      "exampleUz": "Teşekkür ederim arkadaşım."
+    },
+    {
+      "id": "v-a101-x14",
+      "meaningUz": "teşekkür ederim",
+      "exampleUz": "Kahve için teşekkürler."
+    },
+    {
+      "id": "v-a101-x15",
+      "meaningUz": "Buna değmez",
+      "exampleUz": "Sorun değil, buna değmez."
+    },
+    {
+      "id": "v-a101-x16",
+      "meaningUz": "sorun değil",
+      "exampleUz": "Sorun değil, buna değmez."
+    },
+    {
+      "id": "v-a101-x17",
+      "meaningUz": "Lütfen",
+      "exampleUz": "Lütfen yavaş konuşun."
+    },
+    {
+      "id": "v-a101-x18",
+      "meaningUz": "üzgünüm (itiraz)",
+      "exampleUz": "Affedersiniz, saat kaç?"
+    },
+    {
+      "id": "v-a101-x19",
+      "meaningUz": "özür dilerim",
+      "exampleUz": "Geç kaldığım için özür dilerim."
+    },
+    {
+      "id": "v-a101-x20",
+      "meaningUz": "üzgünüm",
+      "exampleUz": "Üzgünüm, duyamadım."
+    },
+    {
+      "id": "v-a101-x21",
+      "meaningUz": "İsim",
+      "exampleUz": "Adım Kerem."
+    },
+    {
+      "id": "v-a101-x22",
+      "meaningUz": "İsim / isim",
+      "exampleUz": "adın ne"
+    },
+    {
+      "id": "v-a101-x23",
+      "meaningUz": "Soyadı",
+      "exampleUz": "Soyadınız nedir?"
+    },
+    {
+      "id": "v-a101-x24",
+      "meaningUz": "tanıştığıma memnun oldum",
+      "exampleUz": "Tanıştığımıza memnun oldum."
+    },
+    {
+      "id": "v-a101-x25",
+      "meaningUz": "tanımak",
+      "exampleUz": "Seninle tanışmak istiyorum."
+    },
+    {
+      "id": "v-a101-x26",
+      "meaningUz": "nerelisin",
+      "exampleUz": "Nerelisin?"
+    },
+    {
+      "id": "v-a101-x27",
+      "meaningUz": "nerelisin",
+      "exampleUz": "Affedersiniz, nerelisiniz?"
+    },
+    {
+      "id": "v-a101-x28",
+      "meaningUz": "Özbekistan",
+      "exampleUz": "Özbekistan'dan geliyorum."
+    },
+    {
+      "id": "v-a101-x29",
+      "meaningUz": "Türkiye",
+      "exampleUz": "Türkiye çok güzel bir ülke."
+    },
+    {
+      "id": "v-a101-x30",
+      "meaningUz": "Mektup",
+      "exampleUz": "Türk alfabesinde 29 harf bulunmaktadır."
+    },
+    {
+      "id": "v-a101-x31",
+      "meaningUz": "Ses / ses",
+      "exampleUz": "Bu mektubun sesi yumuşaktır."
+    },
+    {
+      "id": "v-a101-x32",
+      "meaningUz": "Bir sesli harf",
+      "exampleUz": "Türkçede sekiz sesli harf bulunmaktadır."
+    },
+    {
+      "id": "v-a101-x33",
+      "meaningUz": "Ünsüz harf",
+      "exampleUz": "Yirmi bir ünsüz var."
+    },
+    {
+      "id": "v-a101-x34",
+      "meaningUz": "Telaffuz",
+      "exampleUz": "Telaffuzunuz çok net."
+    },
+    {
+      "id": "v-a101-x35",
+      "meaningUz": "Bir hece",
+      "exampleUz": "Kelimeyi hecelere bölün."
+    },
+    {
+      "id": "v-a101-x36",
+      "meaningUz": "kelime",
+      "exampleUz": "Yeni kelimeler öğreniyorum."
+    },
+    {
+      "id": "v-a101-x37",
+      "meaningUz": "Konuşma",
+      "exampleUz": "Bu cümleyi bir daha okuyun."
+    },
+    {
+      "id": "v-a101-x38",
+      "meaningUz": "alfabe",
+      "exampleUz": "Alfabeyi ezberledim."
+    },
+    {
+      "id": "v-a101-x39",
+      "meaningUz": "Nokta",
+      "exampleUz": "I harfinde nokta var."
+    },
+    {
+      "id": "v-a101-x40",
+      "meaningUz": "Büyük harf",
+      "exampleUz": "İsimler büyük harfle başlar."
+    },
+    {
+      "id": "v-a101-x41",
+      "meaningUz": "Küçük harf",
+      "exampleUz": "Küçük harflerle yazın."
+    },
+    {
+      "id": "v-a101-x42",
+      "meaningUz": "Tekrarla",
+      "exampleUz": "Lütfen tekrar edin."
+    },
+    {
+      "id": "v-a101-x43",
+      "meaningUz": "anlamak",
+      "exampleUz": "Evet şimdi anlıyorum."
+    },
+    {
+      "id": "v-a101-x44",
+      "meaningUz": "Sormak",
+      "exampleUz": "Sana bir soru sorabilir miyim?"
+    },
+    {
+      "id": "v-a101-x45",
+      "meaningUz": "Cevap",
+      "exampleUz": "Cevabınız doğru."
+    },
+    {
+      "id": "v-a101-x46",
+      "meaningUz": "Evet",
+      "exampleUz": "Evet, doğru."
+    },
+    {
+      "id": "v-a101-x47",
+      "meaningUz": "Hayır",
+      "exampleUz": "Hayır, teşekkürler."
+    },
+    {
+      "id": "v-a101-x48",
+      "meaningUz": "elbette",
+      "exampleUz": "Tabii ki hemen yardım edeceğim."
+    },
+    {
+      "id": "v-a101-x49",
+      "meaningUz": "teşekkür ederim",
+      "exampleUz": "Lütfen oturun."
+    },
+    {
+      "id": "v-a101-x50",
+      "meaningUz": "Arkadaş",
+      "exampleUz": "O benim yakın arkadaşımdır."
+    },
+    {
+      "id": "v-a101-x51",
+      "meaningUz": "Öğretmen",
+      "exampleUz": "Öğretmenimiz çok sabırlıdır."
+    },
+    {
+      "id": "v-a101-x52",
+      "meaningUz": "Kendine iyi bak",
+      "exampleUz": "Sonra görüşürüz, kendine iyi bak!"
+    }
+  ],
+  "dialogue": [
+    "Merhaba! Günaydın, hoş geldiniz.",
+    "Çok eğlendik! Merhaba benim adım Aziz.",
+    "Benim adım Aisha. Nerelisin Azizbek?",
+    "Özbekistanlıyım, Taşkent'ten geliyorum. Nerelisiniz?",
+    "Ben Türkiyeliyim, İstanbulluyum. Nasılsın?",
+    "Teşekkürler, iyiyim. kalacak mısın",
+    "Ben de iyiyim, sağlıklı kalın. Seninle tanıştığıma çok sevindim!",
+    "Ben de mutluyum. İyi günler, yakında görüşürüz!"
+  ],
+  "listeningTranslation": "Merhaba arkadaşlar! Adım Dilnoza. Bugün Türkçe dersimizin ilk günü. Ben öğretmenim ve İstanbul'dan geliyorum. Sınıfımızda farklı ülkelerden öğrenciler bulunmaktadır. Mesela Aziz Taşkent'ten geliyor, Medine Semerkant'tan geliyor, Ali Ankara'dan geliyor. Her sabah saat dokuzda \"Günaydın\" diyoruz ve birbirimize \"Nasılsın?\" diye soruyoruz. soruyoruz. Dersin sonunda \"Güle güle, görüşürüz!\" diyoruz",
+  "updatedAt": "2026-12-28T08:57:02.289Z"
+}

@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Layers, List } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../lib/i18n';
+import { getSectionIcon } from './LessonMotionLabs';
 
 interface GrammarExplanationViewProps {
   content: string;
@@ -109,7 +110,7 @@ function renderMarkdownBlocks(lines: string[]): React.ReactNode[] {
         i++;
       }
       const joined = quoteLines.join(' ');
-      const isWarning = /^(diqqat|koʻp uchraydigan|muhim xato|eslatma:)/i.test(joined.trim());
+      const isWarning = /^(diqqat|koʻp uchraydigan|muhim xato|eslatma:|внимание|осторожно|важная ошибка|примечание:|warning|attention|common mistake|note:|dikkat|önemli hata|not:|диққат|хатои|диққат|ескерту|назар|diqqət|qeyd:)/i.test(joined.trim());
       blocks.push(
         <div
           key={blockKey++}
@@ -171,15 +172,29 @@ function renderMarkdownBlocks(lines: string[]): React.ReactNode[] {
       continue;
     }
 
-    // Bullet list: - ...
+    // Bullet list: - ... (with optional indented continuation lines like translation underneath)
     if (trimmed.startsWith('- ')) {
-      const items: string[] = [];
+      const items: Array<{ text: string; subLines: string[] }> = [];
       while (i < lines.length && lines[i]!.trim().startsWith('- ')) {
-        items.push(lines[i]!.trim().slice(2));
+        const mainText = lines[i]!.trim().slice(2);
+        const subLines: string[] = [];
         i++;
+        while (
+          i < lines.length &&
+          lines[i]!.trim() !== '' &&
+          /^\s+/.test(lines[i]!) &&
+          !lines[i]!.trim().startsWith('- ') &&
+          !lines[i]!.trim().startsWith('#') &&
+          !lines[i]!.trim().startsWith('>') &&
+          !lines[i]!.trim().startsWith('|')
+        ) {
+          subLines.push(lines[i]!.trim());
+          i++;
+        }
+        items.push({ text: mainText, subLines });
       }
       blocks.push(
-        <ul key={blockKey++} className="space-y-2 pl-1">
+        <ul key={blockKey++} className="space-y-3 pl-1">
           {items.map((item, ii) => (
             <li
               key={ii}
@@ -189,7 +204,17 @@ function renderMarkdownBlocks(lines: string[]): React.ReactNode[] {
                 className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B85C4F]"
                 aria-hidden="true"
               />
-              <span>{renderInline(item)}</span>
+              <div className="space-y-1 min-w-0">
+                <div>{renderInline(item.text)}</div>
+                {item.subLines.map((sub, si) => (
+                  <p
+                    key={si}
+                    className="text-xs sm:text-[13px] text-[#6B5E56] bg-[#FBF8F5] border-l-2 border-[#B85C4F]/45 pl-2.5 py-1 rounded-r-md leading-relaxed"
+                  >
+                    {renderInline(sub)}
+                  </p>
+                ))}
+              </div>
             </li>
           ))}
         </ul>
@@ -246,10 +271,21 @@ function renderMarkdownBlocks(lines: string[]): React.ReactNode[] {
   return blocks;
 }
 
-export function splitExplanationSections(content: string): ExplanationSection[] {
+const INTRO_TITLE_BY_LANG: Record<string, string> = {
+  uz: 'Mavzu kirishi',
+  ru: 'Введение',
+  en: 'Introduction',
+  tg: 'Муқаддима',
+  kaa: 'Kirisiw',
+  kk: 'Кіріспе',
+  az: 'Giriş',
+  tr: 'Giriş',
+};
+
+export function splitExplanationSections(content: string, lang = 'uz'): ExplanationSection[] {
   const lines = content.replace(/\r\n/g, '\n').split('\n');
   const sections: ExplanationSection[] = [];
-  let current: ExplanationSection = { title: 'Mavzu kirishi', lines: [] };
+  let current: ExplanationSection = { title: INTRO_TITLE_BY_LANG[lang] || 'Introduction', lines: [] };
 
   for (const line of lines) {
     const trimmed = line.trim();
@@ -275,14 +311,14 @@ export const GrammarExplanationView: React.FC<GrammarExplanationViewProps> = ({
   lessonId,
   renderSectionVisual,
 }) => {
-  const { t } = useLanguage();
-  const sections = useMemo(() => splitExplanationSections(content), [content]);
+  const { t, lang } = useLanguage();
+  const sections = useMemo(() => splitExplanationSections(content, lang), [content, lang]);
   const [viewMode, setViewMode] = useState<'step' | 'all'>('step');
   const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
     setActiveStep(0);
-  }, [lessonId, content]);
+  }, [lessonId]);
 
   const safeStep = Math.min(activeStep, Math.max(0, sections.length - 1));
   const showStepControls = sections.length > 1;
@@ -359,6 +395,7 @@ export const GrammarExplanationView: React.FC<GrammarExplanationViewProps> = ({
             const isCurrent = viewMode === 'step' && idx === safeStep;
             const isDone = viewMode === 'step' && idx < safeStep;
             const shortTitle = sec.title.length > 34 ? `${sec.title.slice(0, 32)}…` : sec.title;
+            const StepIcon = getSectionIcon(sec.title);
             return (
               <button
                 key={`${sec.title}-${idx}`}
@@ -375,6 +412,7 @@ export const GrammarExplanationView: React.FC<GrammarExplanationViewProps> = ({
                       : 'bg-white text-[#4E423B] border-[#E0D6CA] hover:border-[#2C221E]/40'
                 }`}
               >
+                <StepIcon className="w-3.5 h-3.5 shrink-0 opacity-85" />
                 <span className="tabular-nums font-semibold">{idx + 1}.</span>
                 <span>{shortTitle}</span>
               </button>
@@ -387,12 +425,22 @@ export const GrammarExplanationView: React.FC<GrammarExplanationViewProps> = ({
       {viewMode === 'step' ? (
         <article className="rounded-2xl border border-[#E6DCD1] bg-white p-5 sm:p-7 shadow-[0_12px_30px_-24px_rgba(34,23,19,0.22)] space-y-4">
           <div className="flex items-start gap-3 pb-3 border-b border-[#EFE7DE]">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#2C221E] text-white text-sm font-semibold tabular-nums">
-              {safeStep + 1}
-            </span>
-            <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#2C221E] leading-snug">
-              {renderInline(sections[safeStep]!.title)}
-            </h3>
+            {(() => {
+              const ActiveIcon = getSectionIcon(sections[safeStep]!.title);
+              return (
+                <span className="lesson-float inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2C221E] text-white shadow-sm">
+                  <ActiveIcon className="w-4 h-4" />
+                </span>
+              );
+            })()}
+            <div className="min-w-0">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#7D7067] tabular-nums">
+                {safeStep + 1} / {sections.length}
+              </span>
+              <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#2C221E] leading-snug">
+                {renderInline(sections[safeStep]!.title)}
+              </h3>
+            </div>
           </div>
 
           {renderSectionVisual?.(sections[safeStep]!.title, safeStep)}
@@ -428,23 +476,29 @@ export const GrammarExplanationView: React.FC<GrammarExplanationViewProps> = ({
         </article>
       ) : (
         <div className="space-y-5">
-          {sections.map((sec, idx) => (
-            <article
-              key={`${sec.title}-${idx}`}
-              className="rounded-2xl border border-[#E6DCD1] bg-white p-5 sm:p-6 shadow-[0_10px_26px_-22px_rgba(34,23,19,0.2)] space-y-4"
-            >
-              <div className="flex items-start gap-3 pb-3 border-b border-[#EFE7DE]">
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2C221E] text-white text-xs font-semibold tabular-nums">
-                  {idx + 1}
-                </span>
-                <h3 className="font-display text-lg sm:text-xl font-semibold text-[#2C221E] leading-snug">
-                  {renderInline(sec.title)}
-                </h3>
-              </div>
-              {renderSectionVisual?.(sec.title, idx)}
-              <div className="space-y-4">{renderMarkdownBlocks(sec.lines)}</div>
-            </article>
-          ))}
+          {sections.map((sec, idx) => {
+            const SecIcon = getSectionIcon(sec.title);
+            return (
+              <article
+                key={`${sec.title}-${idx}`}
+                className="rounded-2xl border border-[#E6DCD1] bg-white p-5 sm:p-6 shadow-[0_10px_26px_-22px_rgba(34,23,19,0.2)] space-y-4"
+              >
+                <div className="flex items-start gap-3 pb-3 border-b border-[#EFE7DE]">
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#2C221E] text-white">
+                    <SecIcon className="w-4 h-4" />
+                  </span>
+                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[#2C221E] leading-snug">
+                    <span className="mr-1.5 text-sm font-sans font-semibold text-[#7D7067] tabular-nums">
+                      {idx + 1}.
+                    </span>
+                    {renderInline(sec.title)}
+                  </h3>
+                </div>
+                {renderSectionVisual?.(sec.title, idx)}
+                <div className="space-y-4">{renderMarkdownBlocks(sec.lines)}</div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

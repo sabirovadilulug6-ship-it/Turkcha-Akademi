@@ -2,6 +2,7 @@ import { ArrowRight, Award, CheckCircle2, Download, Eye, LogOut, MessageSquare, 
 import { useState } from 'react';
 import { FEATURED_CERT_SAMPLE } from '../lib/certificateSamples';
 import { useLanguage } from '../lib/i18n';
+import { getLocalizedLessonTitle } from '../lib/lesson-catalog-i18n';
 import { STORYBOOK_SKY_BG } from '../lib/images';
 import { downloadCertificatePdf } from '../lib/pdfCertificate';
 import type { CertificateRecord, DashboardData, LevelCode } from '../types/academy';
@@ -25,7 +26,7 @@ export function DashboardView({
   onLogout,
   onOpenFounderChat,
 }: DashboardViewProps) {
-  const { t, dateLocale } = useLanguage();
+  const { lang, t, dateLocale } = useLanguage();
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   const handleDownload = async (cert: CertificateRecord) => {
@@ -146,7 +147,7 @@ export function DashboardView({
                   {data.nextLesson.titleTr}
                 </h2>
                 <p className="text-sm text-[#EAE2D9]">
-                  {data.nextLesson.titleUz} · {data.nextLesson.durationMinutes} {t.dashboard.minutesWord}
+                  {getLocalizedLessonTitle(data.nextLesson.id, data.nextLesson.titleUz, lang)} · {data.nextLesson.durationMinutes} {t.dashboard.minutesWord}
                 </p>
               </div>
               <button

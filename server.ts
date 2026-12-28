@@ -21,7 +21,7 @@ import {
   deleteStudentReview,
   upsertStudentReview,
 } from './server/reviews.ts';
-import { getOrTranslateLesson } from './server/lesson-i18n.ts';
+import { getOrTranslateLesson, readStaticTemplate } from './server/lesson-i18n.ts';
 import {
   askTurkishTutor,
   evaluateTurkishRoleplayWithAi,
@@ -641,6 +641,9 @@ async function createServer() {
         res.status(404).json({ error: 'Dars topilmadi.' });
         return;
       }
+      const reqLang = typeof req.query.lang === 'string' ? req.query.lang : '';
+      const validLang = ['ru', 'en', 'tg', 'kaa', 'kk', 'az', 'tr'].includes(reqLang) ? reqLang : '';
+      const staticTranslated = validLang ? readStaticTemplate(lesson.id, validLang) : null;
       res.json({
         lesson: {
           ...lesson,
@@ -648,6 +651,7 @@ async function createServer() {
           writing: getPublicWritingByLessonId(lesson.id),
           speaking: getSpeakingByLessonId(lesson.id),
         },
+        translated: staticTranslated,
         schemaPending: useSupabase() && !useDb,
       });
     } catch (err) {
@@ -658,6 +662,9 @@ async function createServer() {
           res.status(404).json({ error: 'Dars topilmadi.' });
           return;
         }
+        const reqLang = typeof req.query.lang === 'string' ? req.query.lang : '';
+        const validLang = ['ru', 'en', 'tg', 'kaa', 'kk', 'az', 'tr'].includes(reqLang) ? reqLang : '';
+        const staticTranslated = validLang ? readStaticTemplate(lesson.id, validLang) : null;
         res.json({
           lesson: {
             ...lesson,
@@ -665,6 +672,7 @@ async function createServer() {
             writing: getPublicWritingByLessonId(lesson.id),
             speaking: getSpeakingByLessonId(lesson.id),
           },
+          translated: staticTranslated,
           schemaPending: true,
         });
         return;

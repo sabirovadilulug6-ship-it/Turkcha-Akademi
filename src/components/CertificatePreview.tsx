@@ -1,4 +1,6 @@
 import { useEffect, useId, useState } from 'react';
+import { useLanguage } from '../lib/i18n';
+import { CERT_PREVIEW_I18N } from '../lib/app-ui-i18n';
 import { generateCertificateQrDataUrl } from '../lib/pdfCertificate';
 import type { CertificateRecord } from '../types/academy';
 
@@ -8,6 +10,8 @@ interface CertificatePreviewProps {
 }
 
 export function CertificatePreview({ certificate, compact = false }: CertificatePreviewProps) {
+  const { lang, dateLocale } = useLanguage();
+  const cp = CERT_PREVIEW_I18N[lang];
   const [qrUrl, setQrUrl] = useState<string>('');
   const uid = useId().replace(/:/g, '');
 
@@ -32,7 +36,7 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
 
   const issuedDate = (() => {
     try {
-      return new Date(certificate.issuedAt).toLocaleDateString('uz-UZ');
+      return new Date(certificate.issuedAt).toLocaleDateString(dateLocale);
     } catch {
       return '';
     }
@@ -348,8 +352,8 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
           compact ? 'text-[3px] sm:text-[3.8px]' : 'text-[5px] sm:text-[7px]'
         }`}
       >
-        Raqamli imzo: {certificate.signatureHash} · Holat:{' '}
-        {certificate.status === 'active' ? 'HAQIQIY' : 'BEKOR QILINGAN'}
+        {cp.digitalSignature}: {certificate.signatureHash} · {cp.status}:{' '}
+        {certificate.status === 'active' ? cp.active : cp.revoked}
       </p>
 
       {/* Revoked Watermark */}
@@ -360,7 +364,7 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
               compact ? 'text-xs' : 'text-xl sm:text-3xl'
             }`}
           >
-            BEKOR QILINGAN
+            {cp.revoked}
           </span>
         </div>
       )}

@@ -242,7 +242,7 @@ export function HomePage({
                         type="button"
                         key={lvl.code}
                         onClick={() => onSelectLevel(lvl.code)}
-                        title={`${lvl.code} — ${lvl.titleUz}`}
+                        title={`${lvl.code} — ${t.levelTitles[lvl.code] || lvl.titleUz}`}
                         className="hero-level-avatar w-10 h-10 rounded-full overflow-hidden hover:-translate-y-1 transition-transform cursor-pointer shrink-0"
                       >
                         <img

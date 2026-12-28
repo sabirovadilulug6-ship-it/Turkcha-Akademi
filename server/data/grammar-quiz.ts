@@ -6,6 +6,12 @@ import type {
   Lesson,
   MatchingPairFeedback,
 } from '../../src/types/academy.ts';
+import {
+  QUIZ_TEMPLATES,
+  localizeExerciseExplanation,
+  localizeExercisePrompt,
+  type QuizLang,
+} from './quiz-i18n.ts';
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -274,7 +280,9 @@ export function buildGrammarQuiz(
   lesson: Lesson,
   seed = 0,
   questionCount = 24,
+  lang: QuizLang = 'uz',
 ): GrammarQuizResponse {
+  const qt = QUIZ_TEMPLATES[lang] || QUIZ_TEMPLATES.uz;
   const safeSeed = Number.isFinite(seed) ? Math.floor(Math.abs(seed)) : 0;
   const rng = mulberry32(hashString(`gq2:${lesson.id}:${safeSeed}`));
 
@@ -298,7 +306,7 @@ export function buildGrammarQuiz(
       id: ex.id,
       kind: ex.type === 'multiple_choice' ? 'original_mc' : 'original_fill',
       type: ex.type,
-      promptUz: ex.promptUz,
+      promptUz: localizeExercisePrompt(ex.id, ex.promptUz, lang),
       sentenceTr: ex.sentenceTr,
       options: ex.type === 'multiple_choice' && ex.options ? [...ex.options] : undefined,
     });
@@ -323,8 +331,8 @@ export function buildGrammarQuiz(
       id: `gq|build|${s.src}|${s.idx}`,
       kind: 'sentence_build',
       type: 'sentence_build',
-      promptUz: `Soʻzlarni toʻgʻri tartibda tanlab, turkcha gap tuzing:`,
-      hintUz: s.noteUz ? `${s.uz} · Eslatma: ${s.noteUz}` : s.uz,
+      promptUz: qt.buildPrompt,
+      hintUz: s.noteUz ? `${s.uz} · ${qt.noteLabel}: ${s.noteUz}` : s.uz,
       shuffledWords: scrambleWordsGuaranteed(words, rng),
     });
   }
@@ -352,7 +360,7 @@ export function buildGrammarQuiz(
         id: `gq|match|${encoded}`,
         kind: 'matching',
         type: 'matching',
-        promptUz: 'Eşleştirme: Turkcha gaplarni oʻzbekcha tarjimasi bilan moslashtiring.',
+        promptUz: qt.grammarMatchPrompt,
         matchLeft: picked.map((p) => ({ text: p.tr, audioTextTr: p.tr })),
         matchRight: shuffleWithRng(
           picked.map((p) => p.uz),
@@ -381,9 +389,9 @@ export function buildGrammarQuiz(
         id: `gq|filltype|${idx}|${tokIdx}`,
         kind: 'fill_grammar_type',
         type: 'fill_blank',
-        promptUz: 'Boʻshliqqa mos turkcha soʻzni (qoʻshimchani) yozing:',
+        promptUz: qt.fillTypePrompt,
         sentenceTr: masked,
-        hintUz: g.noteUz ? `${g.uz} · Eslatma: ${g.noteUz}` : g.uz,
+        hintUz: g.noteUz ? `${g.uz} · ${qt.noteLabel}: ${g.noteUz}` : g.uz,
         audioTextTr: g.tr,
       });
     } else if (fillMcQuestions.length < 4) {
@@ -392,9 +400,9 @@ export function buildGrammarQuiz(
         id: `gq|fill|${idx}|${tokIdx}`,
         kind: 'fill_grammar',
         type: 'multiple_choice',
-        promptUz: 'Grammatik qoidaga mos soʻzni (qoʻshimchani) tanlab boʻshliqni toʻldiring:',
+        promptUz: qt.fillMcPrompt,
         sentenceTr: masked,
-        hintUz: g.noteUz ? `${g.uz} · Eslatma: ${g.noteUz}` : g.uz,
+        hintUz: g.noteUz ? `${g.uz} · ${qt.noteLabel}: ${g.noteUz}` : g.uz,
         audioTextTr: g.tr,
         options: buildOptions(targetWord, harmonyDistractors, wordPool, rng, 4),
       });
@@ -412,7 +420,7 @@ export function buildGrammarQuiz(
       id: `gq|tr|${s.src}|${s.idx}`,
       kind: 'tr_match',
       type: 'multiple_choice',
-      promptUz: `“${s.uz}” gapining turkcha toʻgʻri grammatik shakli qaysi?`,
+      promptUz: qt.toTrMatchPrompt(s.uz),
       hintUz: s.noteUz,
       options: buildOptions(s.tr, [], trSentencesPool, rng, 4),
     });
@@ -428,7 +436,7 @@ export function buildGrammarQuiz(
       id: `gq|uz|${s.src}|${s.idx}`,
       kind: 'uz_match',
       type: 'multiple_choice',
-      promptUz: 'Quyidagi turkcha gapning toʻgʻri oʻzbekcha tarjimasi qaysi?',
+      promptUz: qt.toNativeMatchPrompt,
       sentenceTr: s.tr,
       audioTextTr: s.tr,
       options: buildOptions(s.uz, [], uzSentencesPool, rng, 4),
@@ -470,7 +478,7 @@ export function buildGrammarQuiz(
       id: `gq|next|${s.src}|${s.idx}|${tokIdx}`,
       kind: 'word_order',
       type: 'multiple_choice',
-      promptUz: `Soʻz tartibi: “${prevWord}” soʻzidan keyin gapga qaysi soʻz mos keladi?`,
+      promptUz: qt.wordOrderPrompt(prevWord),
       sentenceTr: maskTokenAtIndex(tokens, tokIdx),
       hintUz: s.uz,
       options: buildOptions(
@@ -529,7 +537,9 @@ export function checkGrammarQuiz(
   answers: Record<string, string>,
   questionIds: string[],
   authoritativeExercises?: Lesson['exercises'],
+  lang: QuizLang = 'uz',
 ): GrammarQuizCheckResult {
+  const qt = QUIZ_TEMPLATES[lang] || QUIZ_TEMPLATES.uz;
   const origList = authoritativeExercises ?? lesson.exercises ?? [];
   const feedback: GrammarQuizFeedbackItem[] = [];
   let correctCount = 0;
@@ -553,7 +563,7 @@ export function checkGrammarQuiz(
         questionId: qid,
         isCorrect,
         correctAnswer,
-        explanationUz: orig.explanationUz || lesson.grammarTitleUz,
+        explanationUz: localizeExerciseExplanation(qid, orig.explanationUz || lesson.grammarTitleUz, lang),
       });
       continue;
     }
@@ -581,7 +591,7 @@ export function checkGrammarQuiz(
         questionId: qid,
         isCorrect,
         correctAnswer: trText.trim(),
-        explanationUz: `Toʻgʻri tartib: ${trText} — ${uzText}.`,
+        explanationUz: qt.buildFeedback(trText, uzText),
       });
       continue;
     }
@@ -631,7 +641,7 @@ export function checkGrammarQuiz(
         questionId: qid,
         isCorrect: allMatched,
         correctAnswer: pairFeedback.map((p) => `${p.left} = ${p.correctRight}`).join(' · '),
-        explanationUz: `${matchedNum}/${pairFeedback.length} ta juftlik toʻgʻri moslashtirildi.`,
+        explanationUz: qt.matchFeedback(matchedNum, pairFeedback.length),
         pairFeedback,
       });
       continue;
@@ -709,7 +719,7 @@ export function checkGrammarQuiz(
         questionId: qid,
         isCorrect,
         correctAnswer,
-        explanationUz: `Toʻliq gap: ${trText} — ${uzText}.`,
+        explanationUz: qt.fullSentenceFeedback(trText, uzText),
       });
       continue;
     }

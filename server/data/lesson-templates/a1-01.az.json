@@ -1,0 +1,360 @@
+{
+  "lessonId": "a1-01",
+  "language": "az",
+  "sourceHash": "097e6ede60249cc8",
+  "provider": "google-mt",
+  "title": "Türk əlifbası və salamlar",
+  "summary": "29 hərfdən ibarət türk əlifbası, xüsusi səslər (ç, ğ, ı, ö, ş, ü) və gündəlik salamlaşma ifadələri.",
+  "category": "Əlifba və tələffüz",
+  "grammarTitle": "Türk əlifbası və özbək dilindən fərqlər",
+  "grammarExplanation": "### Türk əlifbası (29 hərf - tam cədvəl)\nTürk əlifbası **latın qrafikası** əsasında qurulub və **29 hərf** var: **8 sait** (*a, e, ı, i, o, ö, u, ü*) və **21 samit**. Türk dili **fonetik dildir** — yəni demək olar ki, hər hərf hər yerdə eyni səsə malikdir. Sözlər yazıldığı kimi oxunur.\n\n| № | Böyük / kiçik | türk adı | Növ | Tələffüz / özbək ekvivalenti | Nümunə və məna |\n|---|---|---|---|---|---|\n| 1 | **A a** | a | Sait | qalın \"a\" | *araba* — avtomobil |\n| 2 | **B b** | be | Samit | \"b\" | *balık* — balıq |\n| 3 | **C c** | ce | Samit | **\"j\"** | *cam* [jam] — güzgü |\n| 4 | **Ç ç** | çe | Samit | **\"ch\"** | *çay* [chay] — çay |\n| 5 | **D d** | de | Samit | \"d\" | *deniz* — dəniz |\n| 6 | **E e** | e | Sait | \"e\" | *elma* — alma |\n| 7 | **F f** | fe | Samit | \"f\" | *fırça* — fırça |\n| 8 | **G g** | ge | Samit | \"g\" | *gün* — gün |\n| 9 | **Ğ ğ** | yumuşak ge | Samit | qalın sait demək olar ki, oxunmur (uzanır); nazik saitdə yumşaq **\"y\"** kimi | *dağ* [daa] — dağ; *değil* [deyil] — yox |\n| 10 | **H h** | he | Samit | yumşaq \"h\" | *hava* — hava |\n| 11 | **I ı** | ı *(nuqtasiz)* | Sait | qalın, qısa **\"y\"** | *kız* — qız, *işik* — işıq |\n| 12 | **İ i** | i *(nuqtali)* | Sait | nazik, aydın **\"i\"** | *isim* — adı, *İstanbul* — İstanbul |\n| 13 | **J j** | je | Samit | yumşaq **\"j\"** (rusca \"j\") | *garaj* — qaraj |\n| 14 | **K k** | ke | Samit | \"k\" (qalın saitdə \"q\"-a yaxın) | *kitap* — kitab, *kapy* — qapı |\n| 15 | **L l** | le | Samit | \"l\" | *limon* — limon |\n| 16 | **M m** | me | Samit | \"m\" | *masa* — masa |\n| 17 | **N n** | ne | Samit | \"n\" | *nar* — nar |\n| 18 | **O o** | o | Sait | daha dərin, dairəvi \"o\" | *okul* — məktəb |\n| 19 | **Ö ö** | ö | Sait | dəyirmi nazik **\"o'/e\"** | *göz* — göz, *tələbə* - tələbə |\n| 20 | **P p** | pe | Samit | \"p\" | *para* — pul |\n| 21 | **R r** | re | Samit | \"r\" | *renk* — rəng |\n| 22 | **S s** | se | Samit | \"s\" | *su* — su |\n| 23 | **Ş ş** | şe | Samit | **\"ş\"** | *şeker* [sheker] — şəkər |\n| 24 | **T t** | te | Samit | \"t\" | *tarih* — tarix |\n| 25 | **U u** | u | Sait | \"o\" | *uçak* — təyyarə |\n| 26 | **Ü ü** | ü | Sait | dəyirmi nazik **\"u/i\"** | *üzüm* — üzüm, *süd* — süd |\n| 27 | **V v** | ve | Samit | \"c\" | *vakit* — vaxt |\n| 28 | **Y y** | ye | Samit | \"y\" | *yıldız* — ulduz |\n| 29 | **Z z** | ze | Samit | \"z\" | *zaman* — vaxt |\n\n*(Qeyd: Türk əlifbasında **q, w, x** hərfləri var. Xarici sözlərdə “x” çox vaxt **ks** (*taxi*), “w” isə **v** (*web/web*) ilə yazılır).*\n\n### 8 saitlərin qruplaşdırılması (qalın, nazik və aydın tələffüz)\nTürk dilində **8 sait** (*a, e, ı, i, o, ö, u, ü*) aşağıdakı bütün dərs və əlavələrin əsasını təşkil edir. Dilin mövqeyinə görə **2 əsas qrupa** bölünürlər: **4 qalın (*qalın*)** və **4 nazik (*ince*)** saitlər.\n\n#### 1. Qalın saitlər (*Qalın saitlər*): **A, I, O, U**\nBu saitləri tələffüz edərkən **dil geri çəkilir**, səsi isə dərin və qalın olur:\n\n| Sait | Tələffüz (IPA) | Dodaq mövqeyi | Necə tələffüz olunur? | Nümunələr və məna |\n|---|---|---|---|---|\n| **A a** | **[a]** /a/ | Dodaqsız | Ağız geniş açılır, dil arxada - özbəkdən bir qədər qalın *a* | *araba* — avtomobil; *kapı* — qapı |\n| **Mən** *(heç bir dövr yoxdur!)* | **[ı / ы]** /ɯ/ | Dodaqsız | Dodaqlar yayılıb, dil arxada — qısa **\"y\"**-a yaxın dərin sait | *kız* — qız; *balık* — balıq |\n| **O o** | **[o]** /o/ | Dodaqlı | Dodaqlar yuvarlaqlaşdırılmış, daha dərin və qısadır **\"o\"** (*\"o'\"* deyil!) | *okul* — məktəb; *oda* — otaq |\n| **U u** | **[u]** /u/ | Dodaqlı | Dodaqlar irəli yuvarlaqlaşdırılaraq aydın və qalın **\"u\"** verir. | *uçak* — təyyarə; *su* — su |\n\n#### 2. Nazik saitlər (*İncə saitləri*): **E, İ, Ö, Ü**\nBu saitləri tələffüz edərkən **dil irəli çəkilir**, səsi isə yüngül, yumşaq və nazik olur:\n\n| Sait | Tələffüz (IPA) | Dodaq mövqeyi | Necə tələffüz olunur? | Nümunələr və məna |\n|---|---|---|---|---|\n| **E e** | **[e]** /e/ | Dodaqsız | Dodaqlar geniş, aydın **\"e\"** (özbək dilində *e* kimi) | *elma* — alma; *ev* — ev |\n| **mən** *(nöqtəli!)* | **[i]** /i/ | Dodaqsız | Hətta böyük hərflə **И** nöqtə ilə işarələnmişdir! İncə, aydın **\"i\"** | *isim* — ad; *iyi* — yaxşı |\n| **Ö ö** | **[ö / oʻ-e]** /ø/ | Dodaqlı | **\"e\"** deyərkən **\"o\"**dakı kimi dodaqları yuvarlayın | *göz* — göz; *ördek* — ördək |\n| **Ü ü** | **[ü / u-i]** /y/ | Dodaqlı | **\"i\"** deyərkən **\"u\"**dakı kimi dodaqları yuvarlayın | *üzüm* — üzüm; *gün* — gün |\n\n> Asan tələffüz cütləri (**Qalın ↔ İncə**):\n> - **a ↔ e:** *at* (at) ↔ *et* (ət)\n> - **ı ↔ i:** *kır* (sahə) ↔ *kır* (kır)\n> - **o ↔ ö:** *on* (on — 10) ↔ *ön* (ön tərəf)\n> - **u ↔ ü:** *un* (un) ↔ *ün* (şöhrət)\n\n### Özbək dilindən fərqlənən ən vacib 9 hərf\n| Məktub | türk adı | Oxumaq | Nümunələr (tərcümə və tələffüz) |\n|---|---|---|---|\n| **c** | ce | oʻzbekcha **\"j\"** | *cam* [jam] — güzgü; *cevap* [jevap] — cavab; *cüzdan* [jyuzdan] — pul kisəsi |\n| **ç** | çe | oʻzbekcha **\"ch\"** | *çay* [chay] — çay; *çocuk* [chojuk] — uşaq; *çiçek* [chichek] — çiçək |\n| **ş** | şe | oʻzbekcha **\"sh\"** | *şeker* [sheker] — şəkər; *şehir* [shehir] — şəhər; *şimdi* [shimdi] — indi |\n| **j** | je | yumshoq **\"j\"** (rus. \"ж\") | *qaraj*, *jilet*, *masaj*, *jandarm* |\n| **ğ** | yumuşak g | **2 xil oʻqiladi!** | **Qalın (a, ı, o, u):** demək olar ki, oxunmur, saiti uzadır (*dağ* [daa]). **İnce (e, i, ö, ü):** yumşaq **\"y\" kimi** (*deyil* [deyil]) |\n| **ı** | ı (nuqtasiz!) | qalin, qisqa \"ы\" | *kız* — qız; *sıcak* — isti; *kapı* — qapı; *balık* — balıq |\n| **i** | i (nuqtali!) | ingichka tiniq \"i\" | *iş* — iş; *iyi* — yaxşı; *isim* — ad; *kitap* — kitab |\n| **ö** | ö | yumaloq \"oʻ/e\" | *göz* — göz; *söz* — söz; *ördek* — ördək |\n| **ü** | ü | yumaloq \"u/i\" | *gün* — gün; *süt* — süd; *üzüm* — üzüm; *türkçe* — türk |\n\n### soft G (ğ) Sözü Necə Oxunur? (Qalın və nazik saitlərlə tam qayda)\nTürk hərfi **ğ (yumşaq ge)** özbək dilində heç vaxt sərt **\"г\"** və ya **\"г\"** kimi tələffüz edilmir. Onun tələffüzü sonrakı saitin qalın və ya nazik olmasından asılı olaraq **2 əsas qaydaya** bölünür**:\n\n#### Qayda 1: **qalın saitlərlə** gələndə (**a, ı, o, u**) → **demək olar ki, oxunmur, saiti uzadır!**\nƏgər **г** hərfindən əvvəl **a, ı, o, u** saitləri gəlirsə, **г** demək olar ki, eşidilmirsə — düşmüş kimidir və əvvəlki sait **bir qədər uzanmış** tələffüz olunur. İki qalın sait arasında rəvan birləşirlər.\n\n| Söz (türk) | Oxu (tələffüz) | özbək mənası | Qaydanın izahı |\n|---|---|---|---|\n| **dağ** | [daa] | dağ | *a* uzadılır, *г* tələffüz edilmir |\n| **bağ** | [baa] | bağ | *a* uzadılır, *г* tələffüz edilmir |\n| **sağ** | [saa] | sağ | *a* uzadılır, *г* tələffüz edilmir |\n| **yağmur** | [yaamur] | yağış | *a* uzadılır, sonra *-mur* |\n| **ağaç** | [aaach] | ağac | iki *a * hamar uzanma ilə bağlanır |\n| **ağabey** | [aabey] | qardaş | *а* uzanır, *г* düşür |\n| **çığlık** | [chıılık] | qışqırmaq | *ı* uzadılır |\n| **soğan** | [soaan] | soğan | *o* və *a* arasında *ğ* oxuna bilməz |\n| **doğru** | [dooru] | sağ | *o* uzadılır, sonra *-ru* |\n| **soğuk** | [soouk] | soyuq | *o* və *u* rəvan birləşir |\n| **oğul** | [ooul] | oğlum | *o* və *u* rəvan birləşir |\n| **buğday** | [buuday] | buğda | *u* uzadılır, *г* tələffüz edilmir |\n\n#### Qayda 2: **nazik saitlər** (**e, i, ö, ü**) ilə müşayiət olunduqda → **yumşaq \"y\" kimi tələffüz edir!**\n**г** hərfi **e, i** (və çox vaxt **ö, ü**) incə saitləri ilə gəlirsə, dil ağızda irəliləyir və **г** **yumşaq, yüngül «y»** səsi kimi səslənir. Xüsusilə **e** və **\"y\"** kimi tələffüz edilən **i** ilə; Və **ö** və **ü** ilə çox hamar şəkildə uzanır və yumşaq **\"y\"** ton verir.\n\n| Söz (türk) | Oxu (tələffüz) | özbək mənası | Qaydanın izahı |\n|---|---|---|---|\n| **değil** | [deyil] | yox | *e + ğ + i* aydın şəkildə **\"y\"** kimi yumşaqdır |\n| **eğer** | [eyer] | əgər | *e + ğ + e* **\"y\"** kimi yumşaqdır |\n| **eğitim** | [eyitim] | təhsil | *e + ğ + i* → *\"eyitim\"* |\n| **beğenmek** | [beyenmek] | bəyənmək | *e + ğ + e* → *\"beyenmek\"* |\n| **ciğer** | [jiyer] | qaraciyər | *i + ğ + e* → *\"jiyer\"* |\n| **iğne** | [iyne] | iynə | *i + ğ* → *\"iyne\"* |\n| **diğer** | [diyer] | başqa | *i + ğ + e* → *\"diyer\"* |\n| **eğlence** | [eylenje] | əyləncə | *e + ğ* → *\"eylenje\"* |\n| **öğretmen** | [oʻyretmen / ööretmen] | müəllim | *ö* / uzun *ö* sonra çox yumşaq **\"y\"** |\n| **öğrenci** | [oʻyrenji / öörenji] | tələbə | *ö* yumşaq bir şəkildə *y* şəklində uzanır |\n| **düğün** | [düüyün / düyün] | toy | *ü*s arasında açıq **\"y\"** tonu |\n| **düğüm** | [düüyüm / düyüm] | düyün | *ü*s arasında açıq **\"y\"** tonu |\n\n> Diqqət: **Qızıl qayda (asan yadda saxlamaq üçün):**\n> 1. **ğ** ilə başlayan türk sözü **heç deyil**dir.\n> 2. **Qalın sait (a, ı, o, u) + ğ** = **demək olar ki, oxunmur, sait uzadılır** (*dağ* → [daa], *düzgün* → [dooru]).\n> 3. **Nazik sait (e, i, ö, ü) + ğ** = **yumşaq “y” kimi oxunur** (*deyil* → [deyil], *əgər* → [eyer], *iynə* → [iyne]).\n> 4. **Yanlış:** *\"dag\"*, *\"deyil\"*, *\"təhsilçi\"* ❌ → **Düzgün:** **[daa]**, **[deyil]**, **[oʻyretmen / ööretmen]** ✅\n\n### Böyük və kiçik \"I / И\" qaydası (ən vacib orfoqrafiya!)\nTürk dilində **nöqtəli i** və **nöqtəsiz ı** **tamamilə fərqli iki hərfdir**. Onların baş hərfləri də ayrıca yazılır:\n- Kiçik **i** → böyük **İ**: *istanbul* ❌ → **İstanbul** ✅; *izmir* ❌ → **İzmir** ✅; *yaxşı* → **Gününüz xeyir!**\n- Kiçik **ı** → böyük **I**: *ığdır* → **Iğdır**; *işıq* → **İşıq** (işıq); *çay* → **Çay** (çay).\n\n### Nöqtə mənasını necə dəyişir? (Minimum Cütlər)\n- *kir* (tarla / fasilə) ↔ *kir* (kir, çirk)\n- *xarici* (xarici) ↔ *diş* (diş)\n- *saç* (saç/saç) ↔ *saç* (gil/gil)\n- *ol* (ol!) ↔ *öl* (öl!)\n- *on* (on — 10) ↔ *ön* (ön tərəf)\n- *un* (un) ↔ *ün* (şöhrət / səs)\n- *koy* (qoyun!) ↔ *köy* (kənd)\n\n### Gündəlik təbriklər, təqdimatlar və vida ifadələri\n| Vəziyyət | türkcə ifadə | Tələffüz (oxumaq) | Cavab | özbək mənası |\n|---|---|---|---|---|\n| İstənilən vaxt | **Merhaba! / Selam!** | **[merhaba]** *(sürətli: mürəbbə)* / **[selam]** | salam! / Salam! | salam! (*Salam* dostluq) |\n| Səhər (11:00-a qədər) | **Günaydın!** | **[günaydın / gyunaydın]** | Sabahınız xeyir! | Sabahınız xeyir! |\n| Gündüz (11:00-17:00) | **İyi günler!** | **[iyi günler]** | Gününüz xeyir / Sizə deyin! **[size de]** | Gününüz xeyir! |\n| Axşam (17:00-22:00) | **İyi akşamlar!** | **[iyi akshamlar]** | Axşamınız xeyir! | Axşamınız xeyir! |\n| Gecə / yatmazdan əvvəl | **İyi geceler!** | **[iyi jejeler]** | Gecəniz xeyrə! | Gecəniz xeyrə! |\n| Xoş gəldiniz qonaqlar | **Hoş geldiniz!** | **[hosh geldiniz]** | **Xoş gəlmisiniz!** **[hosh bulduk]** | Xoş gəldiniz! \"Sizi görməyə şadıq!\" |\n| İşlərin necə olduğunu soruşmaq (rəsmi) | **Nasılsınız?** | **[nasılsınız]** | **Mən yaxşıyam, təşəkkür edirəm.** **[iyiyim, teshekkür ederim]** | necesen \"Mən yaxşıyam, təşəkkür edirəm.\" |\n| necesen (mehriban) | **Nasılsın? / Ne var ne yok?** | **[nasılsın / ne var ne yok]** | **Yaxşı, təşəkkür edirəm!** **[iyidir, saa ol]** | necəsən / Nə olub? -Yaxşı sağol! |\n| Gedən adam deyir | **Hoşça kalın! / Görüşürüz!** | **[hoshcha qalın / görüshürüz]** | **Gülün!** **[güle güle]** | Əlvida, sağlam qalın! - Yaxşı get! |\n\n> Mini dialoq (Giriş — tələffüzlə):\n> -**Sabahınız xeyir! Mənim adım Dilnozadır. Adınız nədir?** *[Sabahınız xeyir! Mənim adım Dilnozadır. adınız nədir?]* (Sabahınız xeyir! Mənim adım Dilnoza. Adınız nədir?)\n> — **Sabahınız xeyir, şadam! Mənim adım Keremdir. Necəsən?** *[sabahınız xeyir, şadam! mənim adım Keremdir. necesen?]* (Sabahin xeyir, taniş oldugumuza sevindim! Adim Keremdir. Necesen?)\n> — **Təşəkkür edirəm, yeyirəm. Necəsən?** *[sağ ol, yaxşıyam. necəsən?]* (Sağ ol, yaxşıyam. Necəsən?)\n> — **Mən yaxşıyam, xoş gəlmisiniz!** *[ben de iyiyim, hosh geldiniz!]* — **Xoş gəlmisiniz!** *[hosh bulduk!]* (Mən də yaxşıyam, xoş gəlmisiniz! — Xoş gəldiniz!)\n\n### Ən çox yayılmış səhvlər (Müqayisə)\n- **Yanlış:** *İstanbula gedirəm.* → **Düzgün:** **İstanbula gedirəm.** (Paytaxt **I** nöqtə!)\n- **Yanlış:** *Təsəkkür edirəm.* → **Düzgün:** **Təşəkkür edirəm.** (**ş** və **ü** buraxılmır!)\n- **Yanlış:** *Xoş gəlmisiniz! — Xoş gəldiniz!* → **Doğru:** **Xoş gəlmisiniz! - Hoş bulduk!\n- **Yanlış:** *Cok guzel gun.* → **Düzgün:** **Чок гузел гун.** (**ç** və **ü** hərfləri məna və səsi düzgün verir.)\n\n> Xatırlatma: **ğ (yumşaq g)** heç vaxt sərt \"g\" və ya \"г\" kimi tələffüz edilmir! Yuxarıdakı **\"Tam G (ğ) Yumşaq Qaydası\"** bölməsində *qalın* (**a, ı, o, u**) və *ince* (**e, i, ö, ü**) saitləri ilə fərqi səs nümunələri ilə təkrarlayın.\n\n> Məşq edin (özünüzü yoxlayın): Aşağıdakı sözləri ucadan oxuyun: **dağ** [daa], **yağış** [yaamur], **soyuq** [soouk], **deyil** [deyil], **əgər** [eyer], **iynə** [eyer], **iynə** ⟪**5te **işləyir** [chalishqan], **günəş** [gyunesh].",
+  "grammarExamples": [
+    {
+      "uz": "salam! Xoş gəldiniz. - Təşəkkür edirəm.",
+      "noteUz": "Aparıcı \"Xoş gəldin\" deyir, qonaq isə \"Xoş gəlmisiniz\" deyir (cəm)"
+    },
+    {
+      "uz": "Sabahiniz xeyir muellim necesiz?",
+      "noteUz": "ğ özündən əvvəlki “ö” saitini uzadır; \"sən\" şərəf ifadəsinin bir formasıdır"
+    },
+    {
+      "uz": "Mən yaxşıyam,sağ ol. qalacaqsan",
+      "noteUz": "İ (nöqtəli baş) — nazik sait; ğ “sağ ol”da uzadılır."
+    },
+    {
+      "uz": "Adım Əziz, Özbəkistandan gəlirəm.",
+      "noteUz": "Ö (nazik dairə) + z; \"işıq\"da nöqtə olmadan."
+    },
+    {
+      "uz": "Tanış olmaqdan məmnunam! Tezliklə görüşərik.",
+      "noteUz": "ş = \"sh\", ü = yuvarlaqlaşdırılmış \"i\"; tanışlığın sonu"
+    },
+    {
+      "uz": "İstanbul çox böyük və gözəl şəhərdir.",
+      "noteUz": "I böyük nöqtədir; ç = \"ch\", ü = dairəvi \"i\", ş = \"sh\""
+    },
+    {
+      "uz": "Səhərlər isti çay və şirin çörəyi sevirəm.",
+      "noteUz": "ı (nöqtəsiz qalın) və c (\"j\") səsləri arasındakı fərq: isti [sijaq]"
+    },
+    {
+      "uz": "Günəşli bir gündə uşaqlar parkda oynayırlar.",
+      "noteUz": "uşaq [chojuk], bağ [bahche], günəş [gyunesh]"
+    },
+    {
+      "uz": "Soyuq olduğu üçün pencək geyindim.",
+      "noteUz": "Qalın sait + ğ: soyuq [soouk], o [olduu]; c = \"j\": gödəkçə [jeket]"
+    },
+    {
+      "uz": "Bu kitab bahalı deyil, təhsil üçün çox dəyərlidir.",
+      "noteUz": "İncə sait + ğ (“y” kimi): [deyil] deyil, təhsil [eyitim], qiymətli [deyerli]"
+    },
+    {
+      "uz": "Dağlarda yağış yağır və ağaclar çox yaşıldır.",
+      "noteUz": "Qalın sait + ğ (demək olar ki, oxunmur): dağlarda [daalarda], yağır [yaamur], ağaclarda [aaachlar]"
+    },
+    {
+      "uz": "Əlvida, sağlam qalın, axşamınız xeyir! \"Yaxşı get, gecən xeyrə!\"",
+      "noteUz": "Gedən “uzaq dur” deyir, qalan da “Güle gülə” deyir."
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-a101-1",
+      "meaningUz": "salam",
+      "exampleUz": "Salam, mən Dilnoza."
+    },
+    {
+      "id": "v-a101-2",
+      "meaningUz": "Sabahiniz xeyir",
+      "exampleUz": "Sabahınız xeyir müəllimim."
+    },
+    {
+      "id": "v-a101-3",
+      "meaningUz": "Axşamınız xeyir",
+      "exampleUz": "Axşamınız xeyir, dostlar!"
+    },
+    {
+      "id": "v-a101-4",
+      "meaningUz": "təşəkkür edirəm",
+      "exampleUz": "yardımınız üçün təşəkkür edirik."
+    },
+    {
+      "id": "v-a101-5",
+      "meaningUz": "Tezliklə görüşərik",
+      "exampleUz": "Sabah görüşərik!"
+    },
+    {
+      "id": "v-a101-x01",
+      "meaningUz": "salam (qeyri-rəsmi)",
+      "exampleUz": "salam Əli necesen"
+    },
+    {
+      "id": "v-a101-x02",
+      "meaningUz": "Gününüz xeyir",
+      "exampleUz": "Gününüz xeyir, xanım."
+    },
+    {
+      "id": "v-a101-x03",
+      "meaningUz": "Gecəniz xeyrə",
+      "exampleUz": "Gecəniz xeyrə, şirin yuxular."
+    },
+    {
+      "id": "v-a101-x04",
+      "meaningUz": "Xoş gəldiniz",
+      "exampleUz": "Evimizə xoş gəldiniz!"
+    },
+    {
+      "id": "v-a101-x05",
+      "meaningUz": "Bəyəndik",
+      "exampleUz": "Çox sağ olun, xoş gəlmisiniz."
+    },
+    {
+      "id": "v-a101-x06",
+      "meaningUz": "Əlvida (qalıcıya)",
+      "exampleUz": "Əlvida, sabah görüşərik."
+    },
+    {
+      "id": "v-a101-x07",
+      "meaningUz": "sağol (rəhmətə gedənlərə)",
+      "exampleUz": "Əlvida, ağ yol."
+    },
+    {
+      "id": "v-a101-x08",
+      "meaningUz": "necesen",
+      "exampleUz": "Necəsən, qardaş?"
+    },
+    {
+      "id": "v-a101-x09",
+      "meaningUz": "necesen",
+      "exampleUz": "salam necesen"
+    },
+    {
+      "id": "v-a101-x10",
+      "meaningUz": "Mən yaxşıyam",
+      "exampleUz": "Mən yaxşıyam, necəsən?"
+    },
+    {
+      "id": "v-a101-x11",
+      "meaningUz": "Pis deyil",
+      "exampleUz": "Bu gün pis deyiləm."
+    },
+    {
+      "id": "v-a101-x12",
+      "meaningUz": "təşəkkür edirəm",
+      "exampleUz": "Təşəkkür edirəm, hər şey yaxşıdır."
+    },
+    {
+      "id": "v-a101-x13",
+      "meaningUz": "təşəkkür edirəm (qeyri-rəsmi)",
+      "exampleUz": "sağ ol dostum."
+    },
+    {
+      "id": "v-a101-x14",
+      "meaningUz": "təşəkkür edirəm",
+      "exampleUz": "Qəhvə üçün təşəkkür edirik."
+    },
+    {
+      "id": "v-a101-x15",
+      "meaningUz": "Buna dəyməz",
+      "exampleUz": "Eybi yoxdur, buna dəyməz."
+    },
+    {
+      "id": "v-a101-x16",
+      "meaningUz": "eybi yoxdur",
+      "exampleUz": "Problem deyil, dəyər deyil."
+    },
+    {
+      "id": "v-a101-x17",
+      "meaningUz": "zəhmət olmasa",
+      "exampleUz": "Zəhmət olmasa yavaş danışın."
+    },
+    {
+      "id": "v-a101-x18",
+      "meaningUz": "üzr istəyirəm (müraciət)",
+      "exampleUz": "Bağışlayın, saat neçədir?"
+    },
+    {
+      "id": "v-a101-x19",
+      "meaningUz": "üzr istəyirəm",
+      "exampleUz": "Gecikdiyim üçün üzr istəyirik."
+    },
+    {
+      "id": "v-a101-x20",
+      "meaningUz": "üzr istəyirəm",
+      "exampleUz": "Bağışlayın, eşitmədim."
+    },
+    {
+      "id": "v-a101-x21",
+      "meaningUz": "ad",
+      "exampleUz": "Mənim adım Keremdir."
+    },
+    {
+      "id": "v-a101-x22",
+      "meaningUz": "Ad / ad",
+      "exampleUz": "sənin adın nədir"
+    },
+    {
+      "id": "v-a101-x23",
+      "meaningUz": "soyad",
+      "exampleUz": "soyadın nədir?"
+    },
+    {
+      "id": "v-a101-x24",
+      "meaningUz": "Tanış olmaqdan məmnunam",
+      "exampleUz": "Tanış olmaqdan məmnunam."
+    },
+    {
+      "id": "v-a101-x25",
+      "meaningUz": "tanış olmaq",
+      "exampleUz": "Mən sizinlə tanış olmaq istəyirəm."
+    },
+    {
+      "id": "v-a101-x26",
+      "meaningUz": "hardansan",
+      "exampleUz": "səndən?"
+    },
+    {
+      "id": "v-a101-x27",
+      "meaningUz": "hardansan",
+      "exampleUz": "Bağışlayın, haralısınız?"
+    },
+    {
+      "id": "v-a101-x28",
+      "meaningUz": "Özbəkistan",
+      "exampleUz": "Mən Özbəkistandan gəlirəm."
+    },
+    {
+      "id": "v-a101-x29",
+      "meaningUz": "Türkiyə",
+      "exampleUz": "Türkiyə çox gözəl ölkədir."
+    },
+    {
+      "id": "v-a101-x30",
+      "meaningUz": "Məktub",
+      "exampleUz": "Türk əlifbasında 29 hərf var."
+    },
+    {
+      "id": "v-a101-x31",
+      "meaningUz": "Səs / səs",
+      "exampleUz": "Bu məktubun səsi yumşaqdır."
+    },
+    {
+      "id": "v-a101-x32",
+      "meaningUz": "Sait",
+      "exampleUz": "Türk dilində səkkiz sait var."
+    },
+    {
+      "id": "v-a101-x33",
+      "meaningUz": "Samit hərf",
+      "exampleUz": "İyirmi bir samit var."
+    },
+    {
+      "id": "v-a101-x34",
+      "meaningUz": "Tələffüz",
+      "exampleUz": "Tələffüzünüz çox aydındır."
+    },
+    {
+      "id": "v-a101-x35",
+      "meaningUz": "Heca",
+      "exampleUz": "Sözü hecalara bölün."
+    },
+    {
+      "id": "v-a101-x36",
+      "meaningUz": "Söz",
+      "exampleUz": "Yeni sözlər öyrənirəm."
+    },
+    {
+      "id": "v-a101-x37",
+      "meaningUz": "Danışmaq",
+      "exampleUz": "Bu cümləni yenidən oxuyun."
+    },
+    {
+      "id": "v-a101-x38",
+      "meaningUz": "Əlifba",
+      "exampleUz": "Əlifbanı əzbərlədim."
+    },
+    {
+      "id": "v-a101-x39",
+      "meaningUz": "Nöqtə",
+      "exampleUz": "I hərfində bir nöqtə var."
+    },
+    {
+      "id": "v-a101-x40",
+      "meaningUz": "Baş hərf",
+      "exampleUz": "Adlar böyük hərflə başlayır."
+    },
+    {
+      "id": "v-a101-x41",
+      "meaningUz": "Kiçik məktub",
+      "exampleUz": "Kiçik hərflə yazın."
+    },
+    {
+      "id": "v-a101-x42",
+      "meaningUz": "təkrarlayın",
+      "exampleUz": "Zəhmət olmasa təkrarlayın."
+    },
+    {
+      "id": "v-a101-x43",
+      "meaningUz": "başa düşmək",
+      "exampleUz": "Bəli, indi başa düşürəm."
+    },
+    {
+      "id": "v-a101-x44",
+      "meaningUz": "Soruşmaq",
+      "exampleUz": "Mən sizə bir sual verə bilərəm?"
+    },
+    {
+      "id": "v-a101-x45",
+      "meaningUz": "Cavab verin",
+      "exampleUz": "Cavabınız düzgündür."
+    },
+    {
+      "id": "v-a101-x46",
+      "meaningUz": "Bəli",
+      "exampleUz": "Bəli, düzdür."
+    },
+    {
+      "id": "v-a101-x47",
+      "meaningUz": "Xeyr",
+      "exampleUz": "Yox sağ ol."
+    },
+    {
+      "id": "v-a101-x48",
+      "meaningUz": "Əlbəttə",
+      "exampleUz": "Təbii ki, dərhal kömək edəcəyəm."
+    },
+    {
+      "id": "v-a101-x49",
+      "meaningUz": "təşəkkür edirəm",
+      "exampleUz": "Zəhmət olmasa oturun."
+    },
+    {
+      "id": "v-a101-x50",
+      "meaningUz": "dost",
+      "exampleUz": "O mənim yaxın dostumdur."
+    },
+    {
+      "id": "v-a101-x51",
+      "meaningUz": "müəllim",
+      "exampleUz": "Müəllimimiz çox səbirlidir."
+    },
+    {
+      "id": "v-a101-x52",
+      "meaningUz": "Özünüzə qulluq edin",
+      "exampleUz": "Sonra görüşərik, diqqətli ol!"
+    }
+  ],
+  "dialogue": [
+    "salam! Sabahınız xeyir, xoş gəlmisiniz.",
+    "Biz bundan həzz aldıq! salam menim adim Aziz.",
+    "Mənim adım Aişədir. Sən haralısan, Əzizbek?",
+    "Mən Özbəkistandanam, Daşkənddən gəlirəm. hardan gelmisen",
+    "Mən Türkiyədən, İstanbuldanam. necesen",
+    "Təşəkkür edirəm, yaxşıyam. qalacaqsan",
+    "Mən də yaxşıyam, sağlam qalın. Sizinlə görüşdüyümə çox şadam!",
+    "Mən də xoşbəxtəm. Gününüz xeyir, tezliklə görüşərik!"
+  ],
+  "listeningTranslation": "salam dostlar! Mənim adım Dilnozadır. Bu gün türk dili dərsimizin ilk günüdür. Mən müəlliməm və İstanbuldan gəlirəm. Sinifimizdə müxtəlif ölkələrdən olan tələbələr var. Məsələn, Əziz Daşkənddən, Mədinə Səmərqənddən, Əli isə Ankaradan gəlir. Hər səhər saat doqquzda “Sabahınız xeyir” deyirik və bir-birimizdən “necəsiniz?” deyə soruşuruq. soruşuruq. Dərsin sonunda \"Əlvida, görüşənədək!\" deyirik",
+  "updatedAt": "2026-12-28T08:56:41.991Z"
+}

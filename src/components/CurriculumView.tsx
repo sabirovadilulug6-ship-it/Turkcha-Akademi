@@ -2,6 +2,13 @@ import { ArrowRight, CheckCircle2, Headphones, Search, Volume2 } from 'lucide-re
 import { useMemo, useState } from 'react';
 import { speakTurkishText } from '../lib/audio';
 import { useLanguage } from '../lib/i18n';
+import { translateLessonCategory } from '../lib/lesson-ui-templates';
+import {
+  getLocalizedLessonSummary,
+  getLocalizedLessonTitle,
+  getLocalizedLevelDescription,
+} from '../lib/lesson-catalog-i18n';
+import { getLocalizedAudioTitle } from '../lib/audio-catalog-i18n';
 import { LEVEL_IMAGES, STORYBOOK_SKY_BG } from '../lib/images';
 import type { AudioTrack, LessonSummary, LevelCode, LevelInfo } from '../types/academy';
 
@@ -20,7 +27,7 @@ export function CurriculumView({
   initialLevel,
   onOpenLesson,
 }: CurriculumViewProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [selectedLevel, setSelectedLevel] = useState<LevelCode | 'ALL'>(initialLevel);
   const [searchQuery, setSearchQuery] = useState('');
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
@@ -31,14 +38,20 @@ export function CurriculumView({
     return lessons.filter((l) => {
       if (selectedLevel !== 'ALL' && l.levelCode !== selectedLevel) return false;
       if (!q) return true;
+      const localTitle = getLocalizedLessonTitle(l.id, l.titleUz, lang).toLowerCase();
+      const localSummary = getLocalizedLessonSummary(l.id, l.summaryUz, lang).toLowerCase();
+      const localCategory = translateLessonCategory(l.categoryUz, lang).toLowerCase();
       return (
         l.titleTr.toLowerCase().includes(q) ||
         l.titleUz.toLowerCase().includes(q) ||
         l.categoryUz.toLowerCase().includes(q) ||
-        l.summaryUz.toLowerCase().includes(q)
+        l.summaryUz.toLowerCase().includes(q) ||
+        localTitle.includes(q) ||
+        localSummary.includes(q) ||
+        localCategory.includes(q)
       );
     });
-  }, [lessons, selectedLevel, searchQuery]);
+  }, [lessons, selectedLevel, searchQuery, lang]);
 
   const activeLevelInfo = selectedLevel !== 'ALL' ? levels.find((l) => l.code === selectedLevel) : null;
 
@@ -117,7 +130,7 @@ export function CurriculumView({
           <div className="md:col-span-4 aspect-[4/3] md:aspect-auto bg-[#F4EEE7]">
             <img
               src={LEVEL_IMAGES[activeLevelInfo.code]}
-              alt={activeLevelInfo.titleUz}
+              alt={t.levelTitles[activeLevelInfo.code] || activeLevelInfo.titleUz}
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
@@ -130,7 +143,7 @@ export function CurriculumView({
               {t.levelTitles[activeLevelInfo.code] || activeLevelInfo.titleUz}
             </h2>
             <p className="text-sm text-[#6B5E56] leading-relaxed max-w-2xl">
-              {activeLevelInfo.descriptionUz}
+              {getLocalizedLevelDescription(activeLevelInfo.code, activeLevelInfo.descriptionUz, lang)}
             </p>
           </div>
         </div>
@@ -152,7 +165,7 @@ export function CurriculumView({
               <div>
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <p className="text-xs text-[#7D7067] tabular-nums">
-                    {lesson.levelCode}.{lesson.orderInLevel} <span aria-hidden="true">·</span> {lesson.categoryUz} <span aria-hidden="true">·</span> {lesson.durationMinutes} {t.curriculum.minShort}
+                    {lesson.levelCode}.{lesson.orderInLevel} <span aria-hidden="true">·</span> {translateLessonCategory(lesson.categoryUz, lang)} <span aria-hidden="true">·</span> {lesson.durationMinutes} {t.curriculum.minShort}
                   </p>
                   {lesson.completed && (
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-[#727760] shrink-0">
@@ -165,10 +178,10 @@ export function CurriculumView({
                   {lesson.titleTr}
                 </h3>
                 <p className="text-sm font-medium text-[#4E423B] mt-0.5 mb-2">
-                  {lesson.titleUz}
+                  {getLocalizedLessonTitle(lesson.id, lesson.titleUz, lang)}
                 </p>
                 <p className="text-xs text-[#7D7067] leading-relaxed">
-                  {lesson.summaryUz}
+                  {getLocalizedLessonSummary(lesson.id, lesson.summaryUz, lang)}
                 </p>
               </div>
               <div className="mt-5 pt-3 border-t border-[#F1EAE2] flex items-center justify-between text-xs text-[#7D7067] tabular-nums">
@@ -215,7 +228,9 @@ export function CurriculumView({
                     <p className="text-xs text-[#7D7067] mb-1 tabular-nums">
                       {track.levelCode} · {track.durationLabel}
                     </p>
-                    <h3 className="text-sm font-semibold text-[#2C221E] mb-2">{track.titleUz}</h3>
+                    <h3 className="text-sm font-semibold text-[#2C221E] mb-2">
+                      {getLocalizedAudioTitle(track.id, track.titleUz, lang)}
+                    </h3>
                     <p className="text-sm text-[#3A2F2A] italic mb-1.5">“{track.transcriptTr}”</p>
                     <p className="text-xs text-[#7D7067]">{track.translationUz}</p>
                   </div>

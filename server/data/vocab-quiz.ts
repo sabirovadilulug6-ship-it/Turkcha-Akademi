@@ -7,6 +7,7 @@ import type {
   VocabQuizQuestion,
   VocabQuizResponse,
 } from '../../src/types/academy.ts';
+import { QUIZ_TEMPLATES, type QuizLang } from './quiz-i18n.ts';
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -106,7 +107,9 @@ export function buildVocabQuiz(
   vocabulary: VocabItem[],
   seed = 0,
   questionCount = 24,
+  lang: QuizLang = 'uz',
 ): VocabQuizResponse {
+  const qt = QUIZ_TEMPLATES[lang] || QUIZ_TEMPLATES.uz;
   const safeSeed = Number.isFinite(seed) ? Math.floor(Math.abs(seed)) : 0;
   const rng = mulberry32(hashString(`vq2:${lessonId}:${safeSeed}`));
 
@@ -150,7 +153,7 @@ export function buildVocabQuiz(
       matchingQuestions.push({
         id: `vq|matching|${picked.map((p) => p.id).join('~')}`,
         kind: 'matching',
-        promptUz: 'Eşleştirme: Turkcha soʻzlarni oʻzbekcha maʼnosi bilan juftlang.',
+        promptUz: qt.vocabMatchPrompt,
         options: [],
         matchLeft: picked.map((p) => ({ text: p.wordTr, audioTextTr: p.wordTr })),
         matchRight: shuffleWithRng(
@@ -171,8 +174,8 @@ export function buildVocabQuiz(
     typingQuestions.push({
       id: `vq|typing_tr|${item.id}`,
       kind: 'typing_tr',
-      promptUz: `“${item.meaningUz}” maʼnosini beruvchi turkcha soʻzni yozing:`,
-      hintUz: item.pronunciationUz ? `Talaffuz ishorasi: [${item.pronunciationUz}]` : undefined,
+      promptUz: qt.vocabTypeTrPrompt(item.meaningUz),
+      hintUz: item.pronunciationUz ? qt.pronHint(item.pronunciationUz) : undefined,
       options: [],
     });
   }
@@ -189,7 +192,7 @@ export function buildVocabQuiz(
       ctxQuestions.push({
         id: `vq|fill_context|${item.id}`,
         kind: 'fill_context',
-        promptUz: `Gapning mazmuniga mos turkcha soʻzni tanlang (${item.exampleUz}).`,
+        promptUz: qt.vocabFillContextPrompt(item.exampleUz),
         sentenceTr: masked,
         options: buildOptions(item.wordTr, trPool, rng),
       });
@@ -209,7 +212,7 @@ export function buildVocabQuiz(
     trToUzQuestions.push({
       id: `vq|tr_to_uz|${item.id}`,
       kind: 'tr_to_uz',
-      promptUz: 'Quyidagi turkcha soʻzning oʻzbekcha maʼnosi qaysi?',
+      promptUz: qt.vocabTrToNativePrompt,
       wordTr: item.wordTr,
       audioTextTr: item.wordTr,
       options: buildOptions(item.meaningUz, uzPool, rng),
@@ -224,7 +227,7 @@ export function buildVocabQuiz(
     uzToTrQuestions.push({
       id: `vq|uz_to_tr|${item.id}`,
       kind: 'uz_to_tr',
-      promptUz: `“${item.meaningUz}” maʼnosini beruvchi turkcha soʻzni toping.`,
+      promptUz: qt.vocabNativeToTrPrompt(item.meaningUz),
       options: buildOptions(item.wordTr, trPool, rng),
     });
   }
@@ -265,7 +268,9 @@ export function checkVocabQuiz(
   vocabulary: VocabItem[],
   answers: Record<string, string>,
   questionIds: string[],
+  lang: QuizLang = 'uz',
 ): VocabQuizCheckResult {
+  const qt = QUIZ_TEMPLATES[lang] || QUIZ_TEMPLATES.uz;
   const byId = new Map<string, VocabItem>();
   for (const v of vocabulary) {
     byId.set(v.id, v);
@@ -320,7 +325,7 @@ export function checkVocabQuiz(
         questionId: qid,
         isCorrect: allMatched,
         correctAnswer: pairFeedback.map((p) => `${p.left} = ${p.correctRight}`).join(' · '),
-        explanationUz: `${matchedNum}/${pairFeedback.length} ta soʻz juftligi toʻgʻri topildi.`,
+        explanationUz: qt.vocabMatchFeedback(matchedNum, pairFeedback.length),
         pairFeedback,
       });
       continue;
@@ -352,7 +357,7 @@ export function checkVocabQuiz(
       correctAnswer,
       explanationUz:
         kind === 'tr_to_uz' || kind === 'typing_tr'
-          ? `${item.wordTr} [${item.pronunciationUz}] — ${item.meaningUz}. Misol: ${item.exampleTr}`
+          ? `${item.wordTr} [${item.pronunciationUz}] — ${item.meaningUz}. ${qt.exampleLabel}: ${item.exampleTr}`
           : `${item.wordTr} [${item.pronunciationUz}] — ${item.meaningUz}.`,
     });
   }

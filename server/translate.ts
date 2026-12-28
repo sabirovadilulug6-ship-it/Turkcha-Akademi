@@ -1,0 +1,827 @@
+import type { Lesson } from '../src/types/academy.ts';
+import type { TranslatedLessonPayload } from './ai.ts';
+
+const GOOGLE_MT_LANG_MAP: Record<string, string> = {
+  ru: 'ru',
+  en: 'en',
+  tg: 'tg',
+  kaa: 'kk', // Google MT lacks kaa; translate uz->kk then transliterate to Karakalpak Latin
+  kk: 'kk',
+  az: 'az',
+  tr: 'tr',
+};
+
+const TURKISH_COL_HEADER_RE =
+  /^(turkcha|türkçe|turk|turk\s+nomi|turk\s+alifbosi|katta|kichik|büyük|küçük|harf|belgi|misol|namuna|so[ʻ'’`]?z|so[ʻ'’`]?zlar|gap|jumla|qo[ʻ'’`]?shimcha|affiks|ibora|birikma|talaffuz|o[ʻ'’`]?qilishi|o[ʻ'’`]?qish|savol|javob|dialog|shakl|ildiz|birlik|ko[ʻ'’`]?plik|turlanish|örnek|kalıp|kelime|ses|fonetik|ipa)$/i;
+
+const STANDALONE_TERMS: Record<string, Record<string, string>> = {
+  unli: { ru: 'Гласная', en: 'Vowel', tg: 'Садонок', kaa: 'Dawıslı', kk: 'Дауысты', az: 'Sait', tr: 'Ünlü' },
+  undosh: { ru: 'Согласная', en: 'Consonant', tg: 'Ҳамсадо', kaa: 'Dawıssız', kk: 'Дауыссыз', az: 'Samit', tr: 'Ünsüz' },
+  'qalin unli': { ru: 'Твёрдая гласная', en: 'Back vowel', tg: 'Садоноки ғафс', kaa: 'Juwan dawıslı', kk: 'Жуан дауысты', az: 'Qalın sait', tr: 'Kalın ünlü' },
+  'ingichka unli': { ru: 'Мягкая гласная', en: 'Front vowel', tg: 'Садоноки борик', kaa: 'Jińishke dawıslı', kk: 'Жіңішке дауысты', az: 'İncə sait', tr: 'İnce ünlü' },
+  ha: { ru: 'Да', en: 'Yes', tg: 'Бале', kaa: 'Awa', kk: 'Иә', az: 'Bəli', tr: 'Evet' },
+  'yoʻq': { ru: 'Нет', en: 'No', tg: 'Не', kaa: 'Yaq', kk: 'Жоқ', az: 'Xeyr', tr: 'Hayır' },
+  "yo'q": { ru: 'Нет', en: 'No', tg: 'Не', kaa: 'Yaq', kk: 'Жоқ', az: 'Xeyr', tr: 'Hayır' },
+};
+
+const TRANSLATION_LABEL_RE =
+  /^(\*{1,2})?(tarjimasi|o[ʻ'’`]?zbekcha\s+tarjimasi|o[ʻ'’`]?zbekchasi|ma[ʻ'’`]?nosi|izoh|izohi|tushuntirish|misol|diqqat|eslatma|muhim|maslahat|türkçe|turkcha)(\*{1,2})?:(\*{1,2})?\s*(.*)$/i;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Converts Kazakh Cyrillic (output of Google Translate `kk`) into clean,
+ * readable Karakalpak Latin script (Qaraqalpaqsha).
+ */
+export function kazakhCyrillicToKarakalpakLatin(text: string): string {
+  const map: Record<string, string> = {
+    А: 'A', а: 'a',
+    Ә: 'Á', ә: 'á',
+    Б: 'B', б: 'b',
+    В: 'V', в: 'v',
+    Г: 'G', г: 'g',
+    Ғ: 'Ǵ', ғ: 'ǵ',
+    Д: 'D', д: 'd',
+    Е: 'E', е: 'e',
+    Ё: 'Yo', ё: 'yo',
+    Ж: 'J', ж: 'j',
+    З: 'Z', з: 'z',
+    И: 'I', и: 'i',
+    Й: 'Y', й: 'y',
+    К: 'K', к: 'k',
+    Қ: 'Q', қ: 'q',
+    Л: 'L', л: 'l',
+    М: 'M', м: 'm',
+    Н: 'N', н: 'n',
+    Ң: 'Ń', ң: 'ń',
+    О: 'O', о: 'o',
+    Ө: 'Ó', ө: 'ó',
+    П: 'P', п: 'p',
+    Р: 'R', р: 'r',
+    С: 'S', с: 's',
+    Т: 'T', т: 't',
+    У: 'U', у: 'u',
+    Ұ: 'U', ұ: 'u',
+    Ү: 'Ú', ү: 'ú',
+    Ф: 'F', ф: 'f',
+    Х: 'X', х: 'x',
+    Һ: 'H', һ: 'h',
+    Ц: 'C', ц: 'c',
+    Ч: 'Ch', ч: 'ch',
+    Ш: 'Sh', ш: 'sh',
+    Щ: 'Sh', щ: 'sh',
+    Ъ: '', ъ: '',
+    Ы: 'Í', ы: 'ı',
+    І: 'I', і: 'i',
+    Ь: '', ь: '',
+    Э: 'E', э: 'e',
+    Ю: 'Yu', ю: 'yu',
+    Я: 'Ya', я: 'ya',
+  };
+
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    out += map[ch] !== undefined ? map[ch] : ch;
+  }
+  return out;
+}
+
+function postProcessForLanguage(text: string, languageCode: string): string {
+  if (languageCode === 'kaa') {
+    return kazakhCyrillicToKarakalpakLatin(text);
+  }
+  return text;
+}
+
+/**
+ * Protects inline code spans (`...`) and square-bracket pronunciations ([...])
+ * so machine translation never mangles phonetic transcriptions or symbols.
+ */
+function protectInlineTokens(text: string): { masked: string; tokens: string[] } {
+  const tokens: string[] = [];
+  const masked = text.replace(/(`[^`\n]+`|\[[^\][\n]{1,40}\])/g, (match) => {
+    const idx = tokens.length;
+    tokens.push(match);
+    return `⟪${idx}⟫`;
+  });
+  return { masked, tokens };
+}
+
+function restoreInlineTokens(text: string, tokens: string[]): string {
+  if (tokens.length === 0) return text;
+  return text.replace(/⟪\s*(\d+)\s*⟫/g, (whole, numStr) => {
+    const idx = Number(numStr);
+    return Number.isInteger(idx) && tokens[idx] !== undefined ? tokens[idx]! : whole;
+  });
+}
+
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&');
+}
+
+async function fetchClients5Post(text: string, tl: string): Promise<string> {
+  const body = new URLSearchParams({
+    client: 'dict-chrome-ex',
+    sl: 'uz',
+    tl,
+    q: text,
+  });
+  const res = await fetch('https://clients5.google.com/translate_a/t', {
+    method: 'POST',
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+      Accept: 'application/json,text/plain,*/*',
+    },
+    body: body.toString(),
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) {
+    throw new Error(`CLIENTS5_MT_HTTP_${res.status}`);
+  }
+  const data = (await res.json()) as unknown;
+  if (Array.isArray(data) && typeof data[0] === 'string') {
+    return data[0];
+  }
+  if (Array.isArray(data) && Array.isArray(data[0]) && typeof data[0][0] === 'string') {
+    return (data[0] as unknown[]).map((c) => (typeof c === 'string' ? c : '')).join('');
+  }
+  throw new Error('CLIENTS5_MT_BAD_RESPONSE');
+}
+
+async function fetchGtxGet(text: string, tl: string): Promise<string> {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=uz&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      Accept: 'application/json,text/plain,*/*',
+    },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) {
+    throw new Error(`GOOGLE_MT_HTTP_${res.status}`);
+  }
+  const data = (await res.json()) as unknown;
+  if (!Array.isArray(data) || !Array.isArray(data[0])) {
+    throw new Error('GOOGLE_MT_BAD_RESPONSE');
+  }
+  return (data[0] as unknown[])
+    .map((chunk) => (Array.isArray(chunk) && typeof chunk[0] === 'string' ? chunk[0] : ''))
+    .join('');
+}
+
+async function fetchMyMemorySingle(text: string, tl: string): Promise<string> {
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=uz|${encodeURIComponent(tl)}`;
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      Accept: 'application/json',
+    },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) {
+    throw new Error(`MYMEMORY_HTTP_${res.status}`);
+  }
+  const data = (await res.json()) as {
+    responseStatus?: number;
+    quotaFinished?: boolean;
+    responseData?: { translatedText?: string };
+    responseDetails?: string;
+  };
+  if (data.quotaFinished || data.responseStatus === 429) {
+    throw new Error('MYMEMORY_HTTP_429');
+  }
+  const raw = data.responseData?.translatedText;
+  if (typeof raw !== 'string' || !raw.trim()) {
+    throw new Error(`MYMEMORY_BAD_${data.responseStatus ?? 'ERR'}`);
+  }
+  if (/MYMEMORY WARNING:/i.test(raw)) {
+    throw new Error('MYMEMORY_HTTP_429');
+  }
+  return decodeHtmlEntities(raw).replace(/\r\n/g, '\n');
+}
+
+function splitByUtf8Bytes(text: string, maxBytes: number): string[] {
+  if (Buffer.byteLength(text, 'utf8') <= maxBytes) return [text];
+
+  // First try splitting on paragraph/double-newline boundaries
+  const blocks = text.split('\n\n');
+  if (blocks.length > 1) {
+    const out: string[] = [];
+    let current = '';
+    for (const block of blocks) {
+      const cand = current ? `${current}\n\n${block}` : block;
+      if (Buffer.byteLength(cand, 'utf8') <= maxBytes) {
+        current = cand;
+      } else {
+        if (current) out.push(current);
+        if (Buffer.byteLength(block, 'utf8') <= maxBytes) {
+          current = block;
+        } else {
+          out.push(...splitByUtf8Bytes(block, maxBytes));
+          current = '';
+        }
+      }
+    }
+    if (current) out.push(current);
+    return out;
+  }
+
+  // Fallback: split by sentence or word boundary inside a single oversized segment
+  const words = text.split(' ');
+  const out: string[] = [];
+  let line = '';
+  for (const w of words) {
+    const cand = line ? `${line} ${w}` : w;
+    if (Buffer.byteLength(cand, 'utf8') <= maxBytes) {
+      line = cand;
+    } else {
+      if (line) out.push(line);
+      line = w;
+    }
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+async function fetchMyMemoryChunked(text: string, tl: string): Promise<string> {
+  // MyMemory enforces ~500 byte limit per request; stay safely under 420 bytes
+  if (Buffer.byteLength(text, 'utf8') <= 420) {
+    return fetchMyMemorySingle(text, tl);
+  }
+  const paragraphs = text.split('\n\n');
+  if (paragraphs.length > 1) {
+    const groups: string[] = [];
+    let cur = '';
+    for (const p of paragraphs) {
+      const cand = cur ? `${cur}\n\n${p}` : p;
+      if (Buffer.byteLength(cand, 'utf8') <= 420) {
+        cur = cand;
+      } else {
+        if (cur) groups.push(cur);
+        cur = p;
+      }
+    }
+    if (cur) groups.push(cur);
+
+    const translatedGroups: string[] = [];
+    for (let i = 0; i < groups.length; i++) {
+      const g = groups[i]!;
+      if (Buffer.byteLength(g, 'utf8') <= 420) {
+        translatedGroups.push(await fetchMyMemorySingle(g, tl));
+      } else {
+        const pieces = splitByUtf8Bytes(g, 420);
+        const pieceOuts: string[] = [];
+        for (const pc of pieces) {
+          pieceOuts.push(await fetchMyMemorySingle(pc, tl));
+          await sleep(100);
+        }
+        translatedGroups.push(pieceOuts.join(' '));
+      }
+      if (i < groups.length - 1) await sleep(100);
+    }
+    return translatedGroups.join('\n\n');
+  }
+
+  const pieces = splitByUtf8Bytes(text, 420);
+  const pieceOuts: string[] = [];
+  for (let i = 0; i < pieces.length; i++) {
+    pieceOuts.push(await fetchMyMemorySingle(pieces[i]!, tl));
+    if (i < pieces.length - 1) await sleep(100);
+  }
+  return pieceOuts.join(' ');
+}
+
+let googleMtCooldownUntil = 0;
+const GOOGLE_MT_COOLDOWN_MS = 10 * 60 * 1000;
+const segmentCache = new Map<string, string>();
+const SEGMENT_CACHE_MAX = 4000;
+
+function getSegmentCached(key: string): string | undefined {
+  return segmentCache.get(key);
+}
+
+function setSegmentCached(key: string, val: string): void {
+  if (segmentCache.size >= SEGMENT_CACHE_MAX) {
+    const oldest = segmentCache.keys().next().value;
+    if (oldest) segmentCache.delete(oldest);
+  }
+  segmentCache.set(key, val);
+}
+
+async function fetchGoogleMtRaw(text: string, targetLang: string): Promise<string> {
+  const tl = GOOGLE_MT_LANG_MAP[targetLang] || 'en';
+  let lastErr: unknown;
+
+  // Tier 1: Google Translate (gtx / clients5) when not in 429 cooldown
+  if (Date.now() >= googleMtCooldownUntil) {
+    const gProviders =
+      text.length > 1800
+        ? [() => fetchClients5Post(text, tl), () => fetchGtxGet(text, tl)]
+        : [() => fetchGtxGet(text, tl), () => fetchClients5Post(text, tl)];
+
+    for (const run of gProviders) {
+      try {
+        return await run();
+      } catch (err) {
+        lastErr = err;
+        const msg = err instanceof Error ? err.message : '';
+        if (/429/.test(msg)) {
+          googleMtCooldownUntil = Date.now() + GOOGLE_MT_COOLDOWN_MS;
+          console.warn('[TRANSLATE] Google MT 429 detected, cooling down 10m and switching to MyMemory');
+          break;
+        }
+      }
+    }
+  }
+
+  // Tier 2: MyMemory API (reliable fallback with byte-safe splitting & HTML decoding)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await fetchMyMemoryChunked(text, tl);
+    } catch (err) {
+      lastErr = err;
+      if (attempt === 0) await sleep(500);
+    }
+  }
+
+  throw lastErr instanceof Error ? lastErr : new Error('MT_UNAVAILABLE');
+}
+
+function shouldSkipTranslation(text: string): boolean {
+  const t = text.trim();
+  if (!t) return true;
+  if (!/[a-zA-ZçğıİöşüÇĞÖŞÜʻ'’а-яА-Я]/.test(t)) return true;
+  if (/^[\d\s.,;:!?()[\]{}<>/\\|+\-*=~^_@#%&–—→←•·]+$/.test(t)) return true;
+  return false;
+}
+
+/**
+ * Translates an array of Uzbek segments into targetLang while guaranteeing
+ * 1:1 index alignment (falls back to splitting chunks if line count shifts).
+ */
+async function translateSegments(segments: string[], targetLang: string): Promise<string[]> {
+  if (segments.length === 0) return [];
+  const results = segments.slice();
+
+  const translatableIndices: number[] = [];
+  const maskedTexts: string[] = [];
+  const tokenLists: string[][] = [];
+
+  for (let i = 0; i < segments.length; i++) {
+    const raw = segments[i]!;
+    if (shouldSkipTranslation(raw)) continue;
+    const glossaryKey = raw.replace(/\*+/g, '').trim().toLowerCase();
+    const glossaryHit = STANDALONE_TERMS[glossaryKey]?.[targetLang];
+    if (glossaryHit) {
+      results[i] = glossaryHit;
+      continue;
+    }
+    const cacheKey = `${targetLang}:${raw.trim()}`;
+    const cachedHit = getSegmentCached(cacheKey);
+    if (cachedHit) {
+      results[i] = cachedHit;
+      continue;
+    }
+    const { masked, tokens } = protectInlineTokens(raw);
+    translatableIndices.push(i);
+    maskedTexts.push(masked);
+    tokenLists.push(tokens);
+  }
+
+  if (translatableIndices.length === 0) return results;
+
+  const translateChunk = async (start: number, end: number): Promise<void> => {
+    const slice = maskedTexts.slice(start, end);
+    if (slice.length === 0) return;
+
+    if (slice.length === 1) {
+      const idx = translatableIndices[start]!;
+      const rawOut = await fetchGoogleMtRaw(slice[0]!, targetLang);
+      const restored = restoreInlineTokens(rawOut.trim(), tokenLists[start]!);
+      const finalVal = postProcessForLanguage(restored || segments[idx]!, targetLang);
+      results[idx] = finalVal;
+      if (finalVal && finalVal !== segments[idx]) {
+        setSegmentCached(`${targetLang}:${segments[idx]!.trim()}`, finalVal);
+      }
+      return;
+    }
+
+    const payload = slice.join('\n\n');
+    const rawOut = await fetchGoogleMtRaw(payload, targetLang);
+    const parts = rawOut.split(/\n{2,}/);
+
+    if (parts.length === slice.length) {
+      for (let j = 0; j < slice.length; j++) {
+        const globalPos = start + j;
+        const idx = translatableIndices[globalPos]!;
+        const restored = restoreInlineTokens((parts[j] ?? '').trim(), tokenLists[globalPos]!);
+        const finalVal = postProcessForLanguage(restored || segments[idx]!, targetLang);
+        results[idx] = finalVal;
+        if (finalVal && finalVal !== segments[idx]) {
+          setSegmentCached(`${targetLang}:${segments[idx]!.trim()}`, finalVal);
+        }
+      }
+      return;
+    }
+
+    // Fallback: split chunk in half to preserve exact 1:1 alignment
+    const mid = start + Math.floor((end - start) / 2);
+    await translateChunk(start, mid);
+    await sleep(120);
+    await translateChunk(mid, end);
+  };
+
+  // Larger chunks (~2800 chars, max 36 segments) minimize HTTP calls and avoid 429 limits
+  const ranges: Array<[number, number]> = [];
+  let cursor = 0;
+  while (cursor < maskedTexts.length) {
+    let charCount = 0;
+    let end = cursor;
+    while (end < maskedTexts.length && end - cursor < 36) {
+      const nextLen = maskedTexts[end]!.length + 2;
+      if (end > cursor && charCount + nextLen > 2800) break;
+      charCount += nextLen;
+      end++;
+    }
+    ranges.push([cursor, end]);
+    cursor = end;
+  }
+
+  // Execute chunks sequentially with gentle spacing for rock-solid reliability
+  for (let i = 0; i < ranges.length; i++) {
+    const [s, e] = ranges[i]!;
+    await translateChunk(s, e);
+    if (i < ranges.length - 1) {
+      await sleep(120);
+    }
+  }
+
+  return results;
+}
+
+function isSeparatorRow(trimmed: string): boolean {
+  return /^\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?$/.test(trimmed);
+}
+
+function splitTableRow(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((c) => c.trim());
+}
+
+function hasTurkishDiacriticOrLabel(text: string): boolean {
+  // Check Turkish-specific characters (ğ, ş, ı, ç, ö, ü) excluding common Uzbek latin oʻ/gʻ
+  const cleaned = text.replace(/[og][ʻ'’`]/gi, '');
+  if (/[ğışçöüĞİŞÇÖÜ]/.test(cleaned)) return true;
+  if (/^\*{0,2}(türkçe|turkcha)\*{0,2}:/i.test(text.trim())) return true;
+  return false;
+}
+
+interface MarkdownSlot {
+  segmentIndex: number;
+  apply: (translated: string) => void;
+}
+
+/**
+ * Translates Markdown grammar explanations while strictly preserving:
+ * - Headings (`###`, `####`), blockquotes (`>`), bullets (`- `), numbered lists, indented sub-lines
+ * - Tables (`| ... |`) with automatic detection of Turkish vs Explanation columns
+ * - Turkish example sentences that are followed by `*Tarjimasi:* ...`
+ * - Inline bold/italic markers (`**...**`, `*...*`) and `[pronunciation]` hints
+ */
+async function translateGrammarMarkdown(
+  markdown: string,
+  targetLang: string,
+): Promise<string> {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+  const segmentsToTranslate: string[] = [];
+  const lineBuilders: Array<() => string> = [];
+
+  const enqueue = (text: string, onDone: (val: string) => void): void => {
+    const idx = segmentsToTranslate.length;
+    segmentsToTranslate.push(text);
+    slots.push({ segmentIndex: idx, apply: onDone });
+  };
+
+  const slots: MarkdownSlot[] = [];
+  const deferredCells: Array<() => void> = [];
+
+  let i = 0;
+  while (i < lines.length) {
+    const rawLine = lines[i]!;
+    const trimmed = rawLine.trim();
+
+    if (!trimmed) {
+      lineBuilders.push(() => '');
+      i++;
+      continue;
+    }
+
+    // Markdown table block
+    if (trimmed.startsWith('|') && i + 1 < lines.length && isSeparatorRow(lines[i + 1]!.trim())) {
+      const headerCells = splitTableRow(trimmed);
+      const separatorRaw = lines[i + 1]!.trim();
+
+      // Determine which columns hold Turkish examples/pronunciations vs Uzbek meanings
+      const keepVerbatimCol = headerCells.map((h) => {
+        const clean = h.replace(/\*+/g, '').trim().split(/[\s/(]/)[0] || '';
+        return TURKISH_COL_HEADER_RE.test(clean) && !/tarjima|ma[ʻ'’`]?no|izoh|qoida|vazifa|natija|tushuntir/i.test(h);
+      });
+
+      const outHeader = headerCells.slice();
+      headerCells.forEach((h, ci) => {
+        enqueue(h, (v) => {
+          outHeader[ci] = v;
+        });
+      });
+      lineBuilders.push(() => `| ${outHeader.join(' | ')} |`);
+      lineBuilders.push(() => separatorRaw);
+      i += 2;
+
+      while (i < lines.length && lines[i]!.trim().startsWith('|')) {
+        const rowCells = splitTableRow(lines[i]!.trim());
+        const outRow = headerCells.map((_, ci) => rowCells[ci] ?? '');
+        outRow.forEach((cell, ci) => {
+          const ct = cell.trim();
+          const isBracketOnly = /^\[[^\]]+\]$/.test(ct);
+          // Protect standalone alphabet/letter cells like "**Ç ç**", "**Ğ ğ**", "**I ı**", "**İ i**"
+          const isLetterPairCell =
+            /^\*{0,2}[A-ZÇĞİÖŞÜa-zçğıöşü]{1,2}(\s+[A-ZÇĞİÖŞÜa-zçğıöşü]{1,2})?\*{0,2}$/.test(ct) &&
+            !/^(ha|yo|va|ki|bu|u)$/i.test(ct.replace(/\*+/g, ''));
+          const shouldKeep =
+            isBracketOnly ||
+            isLetterPairCell ||
+            (keepVerbatimCol[ci] && !/^(masalan|e'tibor|eslatma|muhim|yoʻq|bor|ha|yo'q)/i.test(ct));
+          if (shouldKeep || !ct) return;
+
+          // Preserve Turkish italic examples before em-dash inside cells, e.g. "*dağ* [daa] — togʻ; *değil* [deyil] — emas"
+          if (ct.includes('—') && /\*[^*\n]+\*/.test(ct)) {
+            const subParts = ct.split(/\s*;\s*/);
+            const builtSubs = subParts.slice();
+            let matchedAny = false;
+            subParts.forEach((sp, si) => {
+              const m = sp.match(/^(\*[^*\n]+\*(?:\s*\[[^\]]+\])?)\s*(—)\s*(.+)$/);
+              if (m) {
+                matchedAny = true;
+                const trWord = m[1]!;
+                enqueue(m[3]!, (v) => {
+                  builtSubs[si] = `${trWord} — ${v}`;
+                });
+              } else if (sp.trim()) {
+                enqueue(sp, (v) => {
+                  builtSubs[si] = v;
+                });
+              }
+            });
+            if (matchedAny) {
+              // Build cell lazily after all slots apply using a sentinel builder via outRow getter
+              deferredCells.push(() => {
+                outRow[ci] = builtSubs.join('; ');
+              });
+              return;
+            }
+          }
+
+          enqueue(cell, (v) => {
+            outRow[ci] = v;
+          });
+        });
+        const captured = outRow;
+        lineBuilders.push(() => `| ${captured.join(' | ')} |`);
+        i++;
+      }
+      continue;
+    }
+
+    // Look ahead: if next non-empty line is an indented `*Tarjimasi:*`, keep Turkish content intact
+    const nextRaw = i + 1 < lines.length ? lines[i + 1]! : '';
+    const nextIsTranslationSub =
+      /^\s+/.test(nextRaw) && /\*{1,2}(tarjimasi|o[ʻ'’`]?zbekcha\s+tarjimasi)\*{0,2}:/i.test(nextRaw.trim());
+
+    // Prefix detection (indentation, headings, blockquotes, bullets, numbered lists)
+    const indentMatch = rawLine.match(/^(\s*)/);
+    const leadingIndent = indentMatch ? indentMatch[1]! : '';
+    let prefix = leadingIndent;
+    let body = trimmed;
+
+    if (trimmed.startsWith('#### ')) {
+      prefix = `${leadingIndent}#### `;
+      body = trimmed.slice(5);
+    } else if (trimmed.startsWith('### ')) {
+      prefix = `${leadingIndent}### `;
+      body = trimmed.slice(4);
+    } else if (trimmed.startsWith('> ')) {
+      prefix = `${leadingIndent}> `;
+      body = trimmed.slice(2);
+    } else if (trimmed.startsWith('>')) {
+      prefix = `${leadingIndent}> `;
+      body = trimmed.slice(1).trim();
+    } else if (trimmed.startsWith('- ')) {
+      prefix = `${leadingIndent}- `;
+      body = trimmed.slice(2);
+    } else if (/^\d+\.\s+/.test(trimmed)) {
+      const m = trimmed.match(/^(\d+\.\s+)(.*)$/)!;
+      prefix = `${leadingIndent}${m[1]}`;
+      body = m[2]!;
+    }
+
+    // Special case: line is a Turkish sentence preceding `*Tarjimasi:*`
+    if (nextIsTranslationSub && body.includes(':')) {
+      const colonIdx = body.indexOf(':');
+      const head = body.slice(0, colonIdx + 1);
+      const tail = body.slice(colonIdx + 1).trim();
+      if (hasTurkishDiacriticOrLabel(tail) || hasTurkishDiacriticOrLabel(head)) {
+        // Keep Turkish sentence verbatim, only translate non-Turkish head label if needed
+        let outHead = head;
+        const headClean = head.replace(/\*+/g, '').replace(/:$/, '').trim();
+        const isTurkishTag = /^(türkçe|turkcha)$/i.test(headClean);
+        if (!isTurkishTag && !/ali kuşçu|yunus emre|mimar sinan|ali şîr nevâî/i.test(headClean)) {
+          // Leave proper names & Turkish headings intact, keep tail verbatim
+          outHead = head;
+        }
+        if (isTurkishTag) {
+          outHead = '**Türkçe:**';
+        }
+        const capturedHead = outHead;
+        const capturedTail = tail;
+        const capturedPrefix = prefix;
+        lineBuilders.push(() => `${capturedPrefix}${capturedHead} ${capturedTail}`);
+        i++;
+        continue;
+      }
+    }
+
+    // Special case: pure Turkish sentence prefixed by **Türkçe:** or followed by `*Tarjimasi:*`
+    if (nextIsTranslationSub && hasTurkishDiacriticOrLabel(body)) {
+      const capturedPrefix = prefix;
+      const capturedBody = body;
+      lineBuilders.push(() => `${capturedPrefix}${capturedBody}`);
+      i++;
+      continue;
+    }
+
+    // Special case: labeled line like `  *Tarjimasi:* ...` or `**Oʻzbekcha tarjimasi:** ...`
+    const labelMatch = body.match(TRANSLATION_LABEL_RE);
+    if (labelMatch) {
+      const openWrap = labelMatch[1] || '';
+      const rawLabel = labelMatch[2] || '';
+      const closeWrap = labelMatch[3] || openWrap;
+      const afterColonWrap = labelMatch[4] || '';
+      const rest = labelMatch[5] || '';
+      const isTurkishLabel = /^(türkçe|turkcha)$/i.test(rawLabel.trim());
+
+      if (isTurkishLabel) {
+        // Keep Turkish sentence after `**Türkçe:**` verbatim!
+        const capturedPrefix = prefix;
+        const capturedBody = body;
+        lineBuilders.push(() => `${capturedPrefix}${capturedBody}`);
+        i++;
+        continue;
+      }
+
+      const displayLabel = /^o[ʻ'’`]?zbekcha/i.test(rawLabel) ? 'Tarjimasi' : rawLabel;
+      let outLabel = displayLabel;
+      let outRest = rest;
+      enqueue(displayLabel, (v) => {
+        outLabel = v.replace(/:+$/, '').trim();
+      });
+      if (rest.trim()) {
+        enqueue(rest, (v) => {
+          outRest = v;
+        });
+      }
+      const capturedPrefix = prefix;
+      lineBuilders.push(() => {
+        const labelPart = afterColonWrap
+          ? `${openWrap}${outLabel}:${afterColonWrap}`
+          : `${openWrap}${outLabel}${closeWrap}:`;
+        return `${capturedPrefix}${labelPart}${outRest ? ` ${outRest}` : ''}`;
+      });
+      i++;
+      continue;
+    }
+
+    // Normal line with optional **bold lead-in:** `**Title:** text`
+    const boldLeadMatch = body.match(/^\*\*([^*\n]+)\*\*:\s+(.+)$/);
+    if (boldLeadMatch) {
+      let outLead = boldLeadMatch[1]!;
+      let outRest = boldLeadMatch[2]!;
+      enqueue(boldLeadMatch[1]!, (v) => {
+        outLead = v.replace(/:+$/, '').trim();
+      });
+      enqueue(boldLeadMatch[2]!, (v) => {
+        outRest = v;
+      });
+      const capturedPrefix = prefix;
+      lineBuilders.push(() => `${capturedPrefix}**${outLead}:** ${outRest}`);
+      i++;
+      continue;
+    }
+
+    let outBody = body;
+    enqueue(body, (v) => {
+      outBody = v;
+    });
+    const capturedPrefix = prefix;
+    lineBuilders.push(() => `${capturedPrefix}${outBody}`);
+    i++;
+  }
+
+  const translatedResults = await translateSegments(segmentsToTranslate, targetLang);
+  for (const slot of slots) {
+    slot.apply(translatedResults[slot.segmentIndex] ?? segmentsToTranslate[slot.segmentIndex]!);
+  }
+  for (const fn of deferredCells) {
+    fn();
+  }
+
+  return lineBuilders.map((fn) => fn()).join('\n');
+}
+
+export async function translateLessonWithGoogleMT(
+  lesson: Lesson,
+  languageCode: string,
+): Promise<TranslatedLessonPayload> {
+  if (!GOOGLE_MT_LANG_MAP[languageCode]) {
+    throw new Error(`UNSUPPORTED_TRANSLATION_LANGUAGE:${languageCode}`);
+  }
+
+  const structuredSegments: string[] = [];
+  const pushSeg = (val: string | undefined): number => {
+    const idx = structuredSegments.length;
+    structuredSegments.push(val || '');
+    return idx;
+  };
+
+  const titleIdx = pushSeg(lesson.titleUz);
+  const summaryIdx = pushSeg(lesson.summaryUz);
+  const categoryIdx = pushSeg(lesson.categoryUz);
+  const grammarTitleIdx = pushSeg(lesson.grammarTitleUz);
+  const listeningIdx = pushSeg(lesson.listeningTranslationUz);
+
+  const exampleIndices = lesson.grammarExamples.map((ex) => ({
+    uzIdx: pushSeg(ex.uz),
+    noteIdx: ex.noteUz ? pushSeg(ex.noteUz) : -1,
+  }));
+
+  const vocabIndices = lesson.vocabulary.map((v) => ({
+    id: v.id,
+    meaningIdx: pushSeg(v.meaningUz),
+    exampleIdx: pushSeg(v.exampleUz),
+  }));
+
+  const dialogueIndices = lesson.dialogue.map((d) => pushSeg(d.textUz));
+
+  const grammarExplanation = await translateGrammarMarkdown(lesson.grammarExplanationUz, languageCode);
+  await sleep(120);
+  const translatedStructured = await translateSegments(structuredSegments, languageCode);
+
+  return {
+    title: translatedStructured[titleIdx]?.trim() || lesson.titleUz,
+    summary: translatedStructured[summaryIdx]?.trim() || lesson.summaryUz,
+    category: translatedStructured[categoryIdx]?.trim() || lesson.categoryUz,
+    grammarTitle: translatedStructured[grammarTitleIdx]?.trim() || lesson.grammarTitleUz,
+    grammarExplanation: grammarExplanation || lesson.grammarExplanationUz,
+    grammarExamples: lesson.grammarExamples.map((orig, i) => {
+      const idx = exampleIndices[i]!;
+      return {
+        uz: translatedStructured[idx.uzIdx]?.trim() || orig.uz,
+        noteUz:
+          idx.noteIdx >= 0
+            ? translatedStructured[idx.noteIdx]?.trim() || orig.noteUz
+            : orig.noteUz,
+      };
+    }),
+    vocabulary: lesson.vocabulary.map((orig, i) => {
+      const idx = vocabIndices[i]!;
+      return {
+        id: orig.id,
+        meaningUz: translatedStructured[idx.meaningIdx]?.trim() || orig.meaningUz,
+        exampleUz: translatedStructured[idx.exampleIdx]?.trim() || orig.exampleUz,
+      };
+    }),
+    dialogue: lesson.dialogue.map((orig, i) => {
+      const val = translatedStructured[dialogueIndices[i]!]?.trim();
+      return val || orig.textUz;
+    }),
+    listeningTranslation: translatedStructured[listeningIdx]?.trim() || lesson.listeningTranslationUz,
+  };
+}

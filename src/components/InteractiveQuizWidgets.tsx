@@ -1,5 +1,7 @@
 import { RotateCcw, Volume2 } from 'lucide-react';
 import { useState } from 'react';
+import { useLanguage } from '../lib/i18n';
+import { QUIZ_WIDGETS_I18N } from '../lib/app-ui-i18n';
 import type { MatchingPairFeedback } from '../types/academy';
 
 const TURKISH_CHARS = ['ç', 'ğ', 'ı', 'İ', 'ö', 'ş', 'ü'];
@@ -9,9 +11,11 @@ interface TurkishCharStripProps {
 }
 
 export function TurkishCharStrip({ onInsert }: TurkishCharStripProps) {
+  const { lang } = useLanguage();
+  const qw = QUIZ_WIDGETS_I18N[lang];
   return (
     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-      <span className="text-[11px] font-medium text-[#9A8D84] mr-1">Turkcha harflar:</span>
+      <span className="text-[11px] font-medium text-[#9A8D84] mr-1">{qw.turkishCharsLabel}</span>
       {TURKISH_CHARS.map((ch) => (
         <button
           key={ch}
@@ -47,6 +51,8 @@ export function SentenceBuilderWidget({
   correctAnswer,
   onSpeakCorrect,
 }: SentenceBuilderWidgetProps) {
+  const { lang } = useLanguage();
+  const qw = QUIZ_WIDGETS_I18N[lang];
   // Track exact indices of picked chips from shuffledWords (handles duplicate words cleanly)
   const [pickedIndices, setPickedIndices] = useState<number[]>(() => {
     if (!value.trim()) return [];
@@ -101,7 +107,7 @@ export function SentenceBuilderWidget({
       >
         {pickedIndices.length === 0 ? (
           <span className="text-xs text-[#9A8D84]">
-            Quyidagi soʻzlarni ketma-ketlikda bosing...
+            {qw.sentencePlaceholder}
           </span>
         ) : (
           pickedIndices.map((wordIdx, pos) => (
@@ -109,7 +115,7 @@ export function SentenceBuilderWidget({
               key={`${wordIdx}-${pos}`}
               type="button"
               onClick={() => handleRemove(pos)}
-              title="Olib tashlash"
+              title={qw.removeWordTitle}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#1A355C] transition-colors cursor-pointer"
             >
               <span className="text-[10px] text-white/70 tabular-nums">{pos + 1}</span>
@@ -149,7 +155,7 @@ export function SentenceBuilderWidget({
             className="inline-flex items-center gap-1 text-xs font-semibold text-[#7D7067] hover:text-[#B85C4F] shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Tozalash
+            {qw.clearBtn}
           </button>
         )}
       </div>
@@ -161,7 +167,7 @@ export function SentenceBuilderWidget({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#2C221E] bg-white border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] cursor-pointer"
         >
           <Volume2 className="w-3.5 h-3.5 text-[#B85C4F]" />
-          Toʻgʻri gapni tinglash
+          {qw.listenCorrectBtn}
         </button>
       )}
     </div>
@@ -199,6 +205,8 @@ export function MatchingWidget({
   pairFeedback,
   onSpeak,
 }: MatchingWidgetProps) {
+  const { lang } = useLanguage();
+  const qw = QUIZ_WIDGETS_I18N[lang];
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null);
 
   let pairs: Record<string, string> = {};
@@ -264,8 +272,8 @@ export function MatchingWidget({
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7D7067]">
         <span>
           {selectedLeft !== null
-            ? `${selectedLeft + 1}-band tanlandi — oʻng tomondan mos tarjimani bosing.`
-            : 'Avval chap tomondan turkcha elementni, keyin oʻngdan mos oʻzbekchasini tanlang.'}
+            ? qw.matchingSelectRight(selectedLeft + 1)
+            : qw.matchingHint}
         </span>
         {pairedCount > 0 && !pairFeedback && (
           <button
@@ -274,7 +282,7 @@ export function MatchingWidget({
             className="inline-flex items-center gap-1 font-semibold text-[#7D7067] hover:text-[#B85C4F] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Juftliklarni tozalash ({pairedCount}/{leftItems.length})
+            {qw.clearPairsBtn(pairedCount, leftItems.length)}
           </button>
         )}
       </div>
@@ -283,7 +291,7 @@ export function MatchingWidget({
         {/* Left Column (Turkish) */}
         <div className="space-y-2">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#9A8D84]">
-            Turkcha
+            {qw.turkishCol}
           </p>
           {leftItems.map((item, idx) => {
             const isSelected = selectedLeft === idx;
@@ -322,7 +330,7 @@ export function MatchingWidget({
                 {item.audioTextTr && onSpeak && (
                   <button
                     type="button"
-                    aria-label="Tinglash"
+                    aria-label={qw.listenLabel}
                     onClick={(e) => {
                       e.stopPropagation();
                       onSpeak(item.audioTextTr!);
@@ -344,7 +352,7 @@ export function MatchingWidget({
         {/* Right Column (Uzbek) */}
         <div className="space-y-2">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#9A8D84]">
-            Oʻzbekcha
+            {qw.translationCol}
           </p>
           {rightItems.map((rightText, rIdx) => {
             const assignedLeft = getRightAssignedLeftIdx(rightText);
@@ -390,7 +398,7 @@ export function MatchingWidget({
               key={i}
               className={pf.isCorrect ? 'text-emerald-700 font-medium' : 'text-[#944237] font-medium'}
             >
-              {i + 1}. {pf.left} → {pf.isCorrect ? `Toʻgʻri (${pf.correctRight})` : `Toʻgʻri javob: "${pf.correctRight}"`}
+              {i + 1}. {pf.left} → {pf.isCorrect ? `${qw.correctLabel} (${pf.correctRight})` : `${qw.correctAnswerLabel}: "${pf.correctRight}"`}
             </p>
           ))}
         </div>

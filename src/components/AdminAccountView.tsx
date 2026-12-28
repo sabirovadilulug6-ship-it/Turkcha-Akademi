@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiRequest } from '../lib/api';
+import { useLanguage } from '../lib/i18n';
+import { ADMIN_ACCOUNT_I18N } from '../lib/app-ui-i18n';
 import { CERT_DESIGN_SAMPLES } from '../lib/certificateSamples';
 import { STORYBOOK_SKY_BG } from '../lib/images';
 import { downloadCertificatePdf } from '../lib/pdfCertificate';
@@ -50,6 +52,8 @@ export function AdminAccountView({
   onLogout,
   onNotify,
 }: AdminAccountViewProps) {
+  const { lang, dateLocale } = useLanguage();
+  const ad = ADMIN_ACCOUNT_I18N[lang];
   const [section, setSection] = useState<SectionFilter>('all');
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [students, setStudents] = useState<AdminStudentRow[]>([]);
@@ -85,17 +89,17 @@ export function AdminAccountView({
       if (ovRes.status === 'fulfilled') {
         setOverview(ovRes.value);
       } else {
-        errors.push(ovRes.reason instanceof Error ? ovRes.reason.message : 'Statistika yuklanmadi.');
+        errors.push(ovRes.reason instanceof Error ? ovRes.reason.message : ad.statsLoadError);
       }
       if (stuRes.status === 'fulfilled') {
         setStudents(Array.isArray(stuRes.value?.students) ? stuRes.value.students : []);
       } else {
-        errors.push(stuRes.reason instanceof Error ? stuRes.reason.message : 'Oʻquvchilar yuklanmadi.');
+        errors.push(stuRes.reason instanceof Error ? stuRes.reason.message : ad.studentsLoadError);
       }
       if (certsRes.status === 'fulfilled') {
         setCertificates(Array.isArray(certsRes.value?.certificates) ? certsRes.value.certificates : []);
       } else {
-        errors.push(certsRes.reason instanceof Error ? certsRes.reason.message : 'Sertifikatlar yuklanmadi.');
+        errors.push(certsRes.reason instanceof Error ? certsRes.reason.message : ad.certsLoadError);
       }
       if (errors.length > 0) {
         setError(errors[0]);
@@ -103,7 +107,7 @@ export function AdminAccountView({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [ad.statsLoadError, ad.studentsLoadError, ad.certsLoadError]);
 
   useEffect(() => {
     if (user?.role === 'admin') {
@@ -199,7 +203,7 @@ export function AdminAccountView({
     try {
       await downloadCertificatePdf(cert);
     } catch {
-      onNotify('PDF sertifikatni yuklab olishda xatolik.');
+      onNotify(ad.pdfError);
     } finally {
       setDownloadingCertId(null);
     }
@@ -210,17 +214,17 @@ export function AdminAccountView({
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
         <div className="bg-white border border-[#E8DFD6] rounded-2xl p-10 clay-card">
           <h1 className="font-display text-2xl font-semibold text-[#2C221E] mb-3">
-            Administrator shaxsiy hisobi
+            {ad.gateTitle}
           </h1>
           <p className="text-sm text-[#6B5E56] mb-6">
-            Statistika, oʻquvchilar reytingi, sertifikatlar va sertifikat namunalarini koʻrish uchun administrator sifatida kiring.
+            {ad.gateDesc}
           </p>
           <button
             type="button"
             onClick={onOpenAdminAuth}
             className="px-6 py-2.5 text-sm font-semibold text-white bg-[#2C221E] rounded-full hover:bg-[#3D312B] transition-colors cursor-pointer"
           >
-            Administrator sifatida kirish
+            {ad.gateBtn}
           </button>
         </div>
       </div>
@@ -246,10 +250,10 @@ export function AdminAccountView({
           <div aria-hidden="true" className="absolute inset-0 story-banner-scrim" />
           <div className="relative z-10">
             <p className="text-xs font-semibold story-banner-kicker mb-1">
-              Administrator shaxsiy hisobi · Statistika va reyting
+              {ad.kicker}
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold story-banner-title">
-              Salom, {user.fullName}
+              {ad.greeting(user.fullName)}
             </h1>
           </div>
           <div className="relative z-10 flex flex-wrap items-center gap-2.5">
@@ -260,7 +264,7 @@ export function AdminAccountView({
                 className="banner-cta-light inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-full shadow-sm transition-colors cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4 theme-accent-icon" />
-                <span>Murojaatlar</span>
+                <span>{ad.messagesBtn}</span>
                 {founderUnreadCount > 0 && (
                   <span className="px-1.5 py-0.5 text-[10px] font-bold theme-accent-badge rounded-full tabular-nums">
                     {founderUnreadCount}
@@ -274,17 +278,17 @@ export function AdminAccountView({
               className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/35 backdrop-blur-xs rounded-full transition-colors cursor-pointer"
             >
               <LayoutDashboard className="w-4 h-4" />
-              Boshqaruv paneli
+              {ad.dashboardBtn}
             </button>
             <button
               type="button"
               onClick={() => void loadData()}
               disabled={loading}
-              aria-label="Maʼlumotlarni yangilash"
+              aria-label={ad.refreshAria}
               className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white/95 hover:text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-full transition-colors disabled:opacity-60 cursor-pointer"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              Yangilash
+              {ad.refreshBtn}
             </button>
             <button
               type="button"
@@ -292,7 +296,7 @@ export function AdminAccountView({
               className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-full transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
-              Chiqish
+              {ad.logoutBtn}
             </button>
           </div>
         </div>
@@ -302,11 +306,11 @@ export function AdminAccountView({
       <div className="flex flex-wrap items-center gap-1 p-1 bg-[#ECE4DC]/70 rounded-xl mb-8 max-w-full w-fit">
         {(
           [
-            { id: 'all', label: 'Barchasi', icon: BarChart3 },
-            { id: 'stats', label: 'Statistika', icon: BarChart3 },
-            { id: 'ranking', label: 'Oʻquvchilar reytingi', icon: Trophy },
-            { id: 'certificates', label: `Sertifikatlar (${certificates.length})`, icon: Award },
-            { id: 'sample', label: 'Sertifikat namunasi', icon: Eye },
+            { id: 'all', label: ad.tabAll, icon: BarChart3 },
+            { id: 'stats', label: ad.tabStats, icon: BarChart3 },
+            { id: 'ranking', label: ad.tabRanking, icon: Trophy },
+            { id: 'certificates', label: ad.tabCerts(certificates.length), icon: Award },
+            { id: 'sample', label: ad.tabSample, icon: Eye },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -340,39 +344,39 @@ export function AdminAccountView({
           <section className="space-y-6">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               <div className="bg-white border border-[#E8DFD6] rounded-2xl p-5 clay-card">
-                <p className="text-xs text-[#7D7067] mb-1">Jami oʻquvchilar</p>
+                <p className="text-xs text-[#7D7067] mb-1">{ad.kpiStudents}</p>
                 <p className="font-display text-3xl font-semibold text-[#2C221E] tabular-nums">
                   {overview?.totalStudents ?? 0}
                 </p>
                 <p className="text-xs text-[#7D7067] mt-1 tabular-nums">
-                  Umumiy XP: {totalStudentXp}
+                  {ad.kpiTotalXp(totalStudentXp)}
                 </p>
               </div>
               <div className="bg-white border border-[#E8DFD6] rounded-2xl p-5 clay-card">
-                <p className="text-xs text-[#7D7067] mb-1">Tugallangan darslar</p>
+                <p className="text-xs text-[#7D7067] mb-1">{ad.kpiCompletedLessons}</p>
                 <p className="font-display text-3xl font-semibold text-[#2C221E] tabular-nums">
                   {totalCompletedAcrossStudents}
                 </p>
                 <p className="text-xs text-[#7D7067] mt-1 tabular-nums">
-                  {overview?.totalLessons ?? 50} ta dars dasturda
+                  {ad.kpiLessonsInProgram(overview?.totalLessons ?? 50)}
                 </p>
               </div>
               <div className="bg-white border border-[#E8DFD6] rounded-2xl p-5 clay-card">
-                <p className="text-xs text-[#7D7067] mb-1">Oʻrtacha imtihon bali</p>
+                <p className="text-xs text-[#7D7067] mb-1">{ad.kpiAvgScore}</p>
                 <p className="font-display text-3xl font-semibold text-[#727760] tabular-nums">
                   {overview?.averageExamScore ?? 0}%
                 </p>
                 <p className="text-xs text-[#7D7067] mt-1 tabular-nums">
-                  {overview?.totalExamAttempts ?? 0} ta topshirilgan imtihon
+                  {ad.kpiExamAttempts(overview?.totalExamAttempts ?? 0)}
                 </p>
               </div>
               <div className="bg-white border border-[#E8DFD6] rounded-2xl p-5 clay-card">
-                <p className="text-xs text-[#7D7067] mb-1">Faol sertifikatlar</p>
+                <p className="text-xs text-[#7D7067] mb-1">{ad.kpiActiveCerts}</p>
                 <p className="font-display text-3xl font-semibold text-[#B85C4F] tabular-nums">
                   {overview?.activeCertificates ?? 0}
                 </p>
                 <p className="text-xs text-[#7D7067] mt-1 tabular-nums">
-                  Jami berilgan: {overview?.totalCertificates ?? 0}
+                  {ad.kpiTotalIssued(overview?.totalCertificates ?? 0)}
                 </p>
               </div>
             </div>
@@ -381,20 +385,20 @@ export function AdminAccountView({
               <div className="bg-white border border-[#E8DFD6] rounded-2xl p-6 sm:p-7 clay-card overflow-x-auto">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
                   <h2 className="font-display text-xl font-semibold text-[#2C221E]">
-                    Darajalar boʻyicha statistika
+                    {ad.levelStatsTitle}
                   </h2>
                   <p className="text-xs text-[#7D7067] tabular-nums">
-                    Audio materiallar: {overview.totalAudioTracks} · Darslar: {overview.totalLessons}
+                    {ad.levelStatsMeta(overview.totalAudioTracks, overview.totalLessons)}
                   </p>
                 </div>
                 <table className="w-full text-sm text-left min-w-[540px]">
                   <thead>
                     <tr className="border-b border-[#E8DFD6] text-xs text-[#7D7067]">
-                      <th className="py-2.5 pr-4 font-medium">Daraja</th>
-                      <th className="py-2.5 pr-4 font-medium">Faollik</th>
-                      <th className="py-2.5 pr-4 font-medium text-right">Tugallangan darslar</th>
-                      <th className="py-2.5 pr-4 font-medium text-right">Imtihondan oʻtganlar</th>
-                      <th className="py-2.5 font-medium text-right">Berilgan sertifikatlar</th>
+                      <th className="py-2.5 pr-4 font-medium">{ad.colLevel}</th>
+                      <th className="py-2.5 pr-4 font-medium">{ad.colActivity}</th>
+                      <th className="py-2.5 pr-4 font-medium text-right">{ad.colCompletedLessons}</th>
+                      <th className="py-2.5 pr-4 font-medium text-right">{ad.colExamPassed}</th>
+                      <th className="py-2.5 font-medium text-right">{ad.colCertsIssued}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F1EAE2] tabular-nums">
@@ -432,19 +436,19 @@ export function AdminAccountView({
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-xl font-semibold text-[#2C221E]">
-                  Oʻquvchilar reytingi
+                  {ad.rankingTitle}
                 </h2>
                 <p className="text-xs text-[#6B5E56] mt-0.5">
-                  Oʻquvchilar tajriba balli (XP), tugallangan darslar, imtihon natijasi va sertifikatlar soni boʻyicha saralanadi.
+                  {ad.rankingDesc}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1 p-1 bg-[#ECE4DC]/70 rounded-lg w-fit">
                 {(
                   [
-                    { id: 'xp', label: 'XP boʻyicha' },
-                    { id: 'lessons', label: 'Darslar' },
-                    { id: 'score', label: 'Imtihon bali' },
-                    { id: 'certs', label: 'Sertifikatlar' },
+                    { id: 'xp', label: ad.sortXp },
+                    { id: 'lessons', label: ad.sortLessons },
+                    { id: 'score', label: ad.sortScore },
+                    { id: 'certs', label: ad.sortCerts },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -470,7 +474,7 @@ export function AdminAccountView({
                   type="text"
                   value={rankSearch}
                   onChange={(e) => setRankSearch(e.target.value)}
-                  placeholder="Oʻquvchi ismi, email yoki darajasi boʻyicha qidirish..."
+                  placeholder={ad.rankSearchPlaceholder}
                   className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
                 />
               </div>
@@ -481,7 +485,7 @@ export function AdminAccountView({
                   onChange={(e) => setIncludeAdminsInRank(e.target.checked)}
                   className="rounded border-[#D9CFC5]"
                 />
-                Administrator hisoblarini ham koʻrsatish
+                {ad.includeAdmins}
               </label>
             </div>
 
@@ -489,12 +493,12 @@ export function AdminAccountView({
               <table className="w-full text-sm text-left min-w-[680px]">
                 <thead>
                   <tr className="border-b border-[#E8DFD6] text-xs text-[#7D7067]">
-                    <th className="py-2.5 pr-4 font-medium w-12">Oʻrin</th>
-                    <th className="py-2.5 pr-4 font-medium">Oʻquvchi</th>
-                    <th className="py-2.5 pr-4 font-medium">Daraja</th>
-                    <th className="py-2.5 pr-4 font-medium text-right">Darslar</th>
-                    <th className="py-2.5 pr-4 font-medium text-right">Eng yuqori ball</th>
-                    <th className="py-2.5 pr-4 font-medium text-right">Sertifikatlar</th>
+                    <th className="py-2.5 pr-4 font-medium w-12">{ad.colRank}</th>
+                    <th className="py-2.5 pr-4 font-medium">{ad.colStudent}</th>
+                    <th className="py-2.5 pr-4 font-medium">{ad.colLevel}</th>
+                    <th className="py-2.5 pr-4 font-medium text-right">{ad.colLessons}</th>
+                    <th className="py-2.5 pr-4 font-medium text-right">{ad.colBestScore}</th>
+                    <th className="py-2.5 pr-4 font-medium text-right">{ad.colCerts}</th>
                     <th className="py-2.5 font-medium text-right">XP</th>
                   </tr>
                 </thead>
@@ -502,9 +506,7 @@ export function AdminAccountView({
                   {rankedStudents.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-10 text-center text-xs text-[#7D7067]">
-                        {students.length === 0
-                          ? 'Hali roʻyxatdan oʻtgan oʻquvchilar mavjud emas.'
-                          : 'Qidiruv boʻyicha oʻquvchi topilmadi.'}
+                        {students.length === 0 ? ad.noStudentsYet : ad.noStudentsMatch}
                       </td>
                     </tr>
                   ) : (
@@ -565,10 +567,10 @@ export function AdminAccountView({
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
               <div>
                 <h2 className="font-display text-xl font-semibold text-[#2C221E]">
-                  Oʻquvchilar sertifikatlari
+                  {ad.certsTitle}
                 </h2>
                 <p className="text-xs text-[#6B5E56] mt-0.5 tabular-nums">
-                  Jami: {certSummary.total} · Faol: {certSummary.active} · Bekor qilingan: {certSummary.revoked} · Sertifikat olganlar: {certSummary.uniqueStudents}
+                  {ad.certsSummary(certSummary.total, certSummary.active, certSummary.revoked, certSummary.uniqueStudents)}
                 </p>
               </div>
               <button
@@ -576,7 +578,7 @@ export function AdminAccountView({
                 onClick={() => onNavigate('admin')}
                 className="text-xs font-semibold text-[#B85C4F] hover:underline self-start sm:self-auto cursor-pointer"
               >
-                Boshqaruv panelida tahrirlash
+                {ad.editInDashboard}
               </button>
             </div>
 
@@ -587,7 +589,7 @@ export function AdminAccountView({
                   type="text"
                   value={certSearch}
                   onChange={(e) => setCertSearch(e.target.value)}
-                  placeholder="Ism, email yoki sertifikat ID boʻyicha qidirish..."
+                  placeholder={ad.certSearchPlaceholder}
                   className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
                 />
               </div>
@@ -599,10 +601,10 @@ export function AdminAccountView({
                   }
                   className="w-full px-3 py-2 text-sm bg-white border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
                 >
-                  <option value="FILTER_ALL">Barcha darajalar</option>
+                  <option value="FILTER_ALL">{ad.allLevels}</option>
                   {(['A1', 'A2', 'B1', 'B2', 'C1', 'ALL'] as CertificateLevel[]).map((lv) => (
                     <option key={lv} value={lv}>
-                      {lv === 'ALL' ? 'A1–C1 Umumiy' : lv}
+                      {lv === 'ALL' ? ad.generalLevel : lv}
                     </option>
                   ))}
                 </select>
@@ -615,9 +617,9 @@ export function AdminAccountView({
                   }
                   className="w-full px-3 py-2 text-sm bg-white border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none"
                 >
-                  <option value="all">Barcha holatlar</option>
-                  <option value="active">Haqiqiy (faol)</option>
-                  <option value="revoked">Bekor qilingan</option>
+                  <option value="all">{ad.allStatuses}</option>
+                  <option value="active">{ad.statusActiveFull}</option>
+                  <option value="revoked">{ad.statusRevoked}</option>
                 </select>
               </div>
             </div>
@@ -627,21 +629,19 @@ export function AdminAccountView({
                 <thead>
                   <tr className="border-b border-[#E8DFD6] text-xs text-[#7D7067]">
                     <th className="py-2.5 pr-4 font-medium">ID</th>
-                    <th className="py-2.5 pr-4 font-medium">Oʻquvchi</th>
-                    <th className="py-2.5 pr-4 font-medium">Daraja</th>
-                    <th className="py-2.5 pr-4 font-medium text-right">Ball</th>
-                    <th className="py-2.5 pr-4 font-medium">Berilgan sana</th>
-                    <th className="py-2.5 pr-4 font-medium">Holat</th>
-                    <th className="py-2.5 font-medium text-right">Amallar</th>
+                    <th className="py-2.5 pr-4 font-medium">{ad.colStudent}</th>
+                    <th className="py-2.5 pr-4 font-medium">{ad.colLevel}</th>
+                    <th className="py-2.5 pr-4 font-medium text-right">{ad.colScore}</th>
+                    <th className="py-2.5 pr-4 font-medium">{ad.colIssuedDate}</th>
+                    <th className="py-2.5 pr-4 font-medium">{ad.colStatus}</th>
+                    <th className="py-2.5 font-medium text-right">{ad.colActions}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1EAE2] tabular-nums">
                   {filteredCertificates.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-10 text-center text-xs text-[#7D7067]">
-                        {certificates.length === 0
-                          ? 'Hali oʻquvchilarga sertifikat berilmagan.'
-                          : 'Qidiruv boʻyicha sertifikat topilmadi.'}
+                        {certificates.length === 0 ? ad.noCertsYet : ad.noCertsMatch}
                       </td>
                     </tr>
                   ) : (
@@ -663,7 +663,7 @@ export function AdminAccountView({
                           </td>
                           <td className="py-3 pr-4 text-right font-medium">{cert.score}%</td>
                           <td className="py-3 pr-4 text-xs text-[#6B5E56] whitespace-nowrap">
-                            {new Date(cert.issuedAt).toLocaleDateString('uz-UZ')}
+                            {new Date(cert.issuedAt).toLocaleDateString(dateLocale)}
                           </td>
                           <td className="py-3 pr-4 text-xs whitespace-nowrap">
                             <span
@@ -673,7 +673,7 @@ export function AdminAccountView({
                                   : 'font-semibold text-[#B85C4F]'
                               }
                             >
-                              {cert.status === 'active' ? 'Haqiqiy' : 'Bekor qilingan'}
+                              {cert.status === 'active' ? ad.statusActive : ad.statusRevoked}
                             </span>
                           </td>
                           <td className="py-3 whitespace-nowrap">
@@ -684,7 +684,7 @@ export function AdminAccountView({
                                 className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#2C221E] bg-[#F5EFE9] rounded-md hover:bg-[#EAE0D6] cursor-pointer"
                               >
                                 <Eye className="w-3.5 h-3.5" />
-                                Koʻrish
+                                {ad.viewBtn}
                               </button>
                               <button
                                 type="button"
@@ -713,10 +713,10 @@ export function AdminAccountView({
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-xl font-semibold text-[#2C221E]">
-                  Sertifikat koʻrinishidan namuna
+                  {ad.sampleTitle}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#6B5E56] mt-0.5">
-                  Oʻquvchilarga beriladigan toʻq qizil va oltin lentali rasmiy sertifikat namunasi. Quyidan istalgan darajani tanlab tekshirishingiz mumkin.
+                  {ad.sampleDesc}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -726,7 +726,7 @@ export function AdminAccountView({
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#2C221E] bg-[#F5EFE9] rounded-lg hover:bg-[#EAE0D6] cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  Katta koʻrinish
+                  {ad.fullPreviewBtn}
                 </button>
                 <button
                   type="button"
@@ -735,7 +735,7 @@ export function AdminAccountView({
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#4D4B3B] rounded-lg hover:bg-[#3B392C] disabled:opacity-60 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Namuna PDF yuklab olish
+                  {ad.downloadSamplePdf}
                 </button>
               </div>
             </div>
@@ -753,7 +753,7 @@ export function AdminAccountView({
                       : 'text-[#6B5E56] hover:text-[#2C221E]'
                   }`}
                 >
-                  {item.levelCode === 'ALL' ? 'A1–C1 Umumiy' : item.levelCode}
+                  {item.levelCode === 'ALL' ? ad.generalLevel : item.levelCode}
                 </button>
               ))}
             </div>
@@ -779,22 +779,22 @@ export function AdminAccountView({
                 </div>
                 <div className="pt-4 border-t border-[#F1EAE2] space-y-2 text-xs text-[#6B5E56] tabular-nums">
                   <div className="flex items-center justify-between gap-2">
-                    <span>Namuna ID</span>
+                    <span>{ad.sampleIdLabel}</span>
                     <span className="font-mono text-[#2C221E]">{activeSampleItem.sample.id}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span>Namuna natijasi</span>
+                    <span>{ad.sampleScoreLabel}</span>
                     <span className="font-semibold text-[#2C221E]">
                       {activeSampleItem.sample.score}%
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span>Jami dizaynlar</span>
-                    <span className="font-semibold text-[#2C221E]">6 ta (A1–C1 + Umumiy)</span>
+                    <span>{ad.totalDesignsLabel}</span>
+                    <span className="font-semibold text-[#2C221E]">{ad.totalDesignsValue}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span>Tekshirish usuli</span>
-                    <span className="font-semibold text-[#2C221E]">QR kod va raqamli imzo</span>
+                    <span>{ad.verifyMethodLabel}</span>
+                    <span className="font-semibold text-[#2C221E]">{ad.verifyMethodValue}</span>
                   </div>
                 </div>
               </div>
@@ -809,7 +809,7 @@ export function AdminAccountView({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C221E]/65 backdrop-blur-xs animate-fade-in"
           role="dialog"
           aria-modal="true"
-          aria-label="Sertifikat koʻrinishi"
+          aria-label={ad.modalAria}
         >
           <div className="w-full max-w-4xl bg-[#FBF8F5] rounded-2xl border border-[#E5D8CB] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             <div className="px-5 py-3.5 bg-white border-b border-[#ECE4DC] flex items-center justify-between gap-3">
@@ -829,12 +829,12 @@ export function AdminAccountView({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#4D4B3B] rounded-full hover:bg-[#3B392C] disabled:opacity-60 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  PDF yuklash
+                  {ad.downloadPdfBtn}
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewCert(null)}
-                  aria-label="Yopish"
+                  aria-label={ad.closeAria}
                   className="p-2 rounded-full text-[#6B5E56] hover:bg-[#ECE4DC]/70 cursor-pointer"
                 >
                   <X className="w-5 h-5" />

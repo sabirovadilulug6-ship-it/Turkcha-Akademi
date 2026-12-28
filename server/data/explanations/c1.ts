@@ -87,9 +87,12 @@ C1 darajaning eng yorqin belgisi — **oddiy/joʻn soʻzlardan qochib, kontekstg
 - Xuddi shunday: **özgün** (*original, takrorlanmas*) vs **garip/tuhaf** (*gʻalati*).
 
 ### Adabiy asarni tahlil qilish iboralari
-- *Eserde **birey ile toplum arasındaki gerilim** ustaca işlenmiştir.* (Asarda shaxs va jamiyat oʻrtasidagi ziddiyat mahorat bilan yoritilgan.)
-- *Yazarın **iç monolog** tekniği okura karakterin ruh dünyasını yakından tanıtır.*
-- *Final bölümü okurun **zihninde kalıcı sorular** bırakmaktadır.*
+- ***Eserde birey ile toplum arasındaki gerilim ustaca işlenmiştir.***
+  *Tarjimasi:* Asarda shaxs va jamiyat oʻrtasidagi ziddiyat mahorat bilan yoritilgan.
+- ***Yazarın iç monolog tekniği okura karakterin ruh dünyasını yakından tanıtır.***
+  *Tarjimasi:* Muallifning ichki monolog usuli oʻquvchiga qahramonning ruhiy dunyosini yaqindan tanishtiradi.
+- ***Final bölümü okurun zihninde kalıcı sorular bırakmaktadır.***
+  *Tarjimasi:* Yakuniy boʻlim oʻquvchi zehnida unutilmas, teran savollar qoldirmoqda.
 
 > Diqqat: **Uslubiy uygʻunlik (Register):** Ilmiy maqolada *"rüzgâr fısıldıyordu"* kabi badiiy metafora yozmang; badiiy hikoyada esa *"veriler ışığında özetlenmiştir"* kabi quruq byurokratik til ishlatmang. Ikkala dunyoni ajrata bilish C1 yetuklik belgisidir!`,
     examples: [
@@ -183,8 +186,9 @@ Akademik maqolada *"Ben düşünüyorum"* yoki *"Bence kesin böyle"* oʻrniga *
 - **Oddiy (B1):** *Bence bu konu önemli çünkü gelecekte çok sorun çıkacak.*
 - **Akademik (C1):** *Söz konusu meselenin uzun vadeli etkileri **göz önünde bulundurulduğunda**, konunun **bütüncül bir çerçevede** ele alınması **büyük önem taşımaktadır**.*
 
-### Namuna esse abzatsi (Qisqa model)
-> Son yıllarda yapay zekânın eğitimdeki rolü giderek daha fazla tartışılmaktadır. Bu bağlamda öne çıkan ilk husus, kişiselleştirilmiş öğrenme imkânıdır. Buna karşılık, bazı uzmanlar aşırı teknoloji bağımlılığının eleştirel düşünmeyi zayıflatabileceğini savunmaktadır. Kanaatimizce teknoloji, öğretmenin yerini alan bir araç değil, eğitim sürecini destekleyen bütüncül bir unsur olarak konumlandırılmalıdır.
+### Namuna esse abzatsi (Qisqa model — turkcha va tarjimasi)
+> **Türkçe:** Son yıllarda yapay zekânın eğitimdeki rolü giderek daha fazla tartışılmaktadır. Bu bağlamda öne çıkan ilk husus, kişiselleştirilmiş öğrenme imkânıdır. Buna karşılık, bazı uzmanlar aşırı teknoloji bağımlılığının eleştirel düşünmeyi zayıflatabileceğini savunmaktadır. Kanaatimizce teknoloji, öğretmenin yerini alan bir araç değil, eğitim sürecini destekleyen bütüncül bir unsur olarak konumlandırılmalıdır.
+> **Oʻzbekcha tarjimasi:** Soʻnggi yillarda sunʼiy intellektning taʼlimdagi oʻrni tobora koʻproq muhokama qilinmoqda. Shu nuqtai nazardan ajralib turadigan birinchi jihat — shaxsiylashtirilgan taʼlim imkoniyatidir. Bunga qarshi oʻlaroq, ayrim mutaxassislar texnologiyaga haddan tashqari bogʻliqlik tanqidiy fikrlashni zaiflashtirishi mumkinligini taʼkidlamoqda. Fikrimizcha, texnologiya oʻqituvchining oʻrnini bosuvchi vosita emas, balki taʼlim jarayonini qoʻllab-quvvatlovchi yaxlit unsur sifatida koʻrilishi kerak.
 
 > Diqqat: **Eleştirel** (*tanqidiy*) soʻzi faqat "yomonlash" emas! Akademik tilda **eleştirel düşünme** = *har bir dalilning kuchli va zaif tomonlarini xolis, isbotlangan holda tahlil qilish* demakdir.`,
     examples: [
@@ -286,7 +290,9 @@ Buyuk notiqlar asosiy gʻoyani xotiraga muhrlash uchun gap boshini **uch marta**
 
 ### Oddiy gap vs Notiqlik (Hitabet) uslubi
 - **Oddiy:** *Bu zor ama birlikte başarabiliriz.*
-- **Notiqlik:** *Bu yol **ne kadar zorlu olursa olsun**, **gerek** bilgimiz **gerekse** kararlılığımızla hedefimize ulaşacağız; çünkü bu **yalnızca** bir proje **değil, aynı zamanda** ortak geleceğimizdir!*
+  *Tarjimasi:* Bu qiyin, lekin birga uddalay olamiz.
+- **Notiqlik (C1):** *Bu yol **ne kadar zorlu olursa olsun**, **gerek** bilgimiz **gerekse** kararlılığımızla hedefimize ulaşacağız; çünkü bu **yalnızca** bir proje **değil, aynı zamanda** ortak geleceğimizdir!*
+  *Tarjimasi:* Bu yoʻl qanchalik mashaqqatli boʻlmasin, ham bilimimiz, ham qatʼiyatimiz bilan maqsadimizga erishamiz; chunki bu faqat bir loyiha emas, balki umumiy kelajagimizdir!
 
 > Diqqat: **Hitabet** — bu baland ovozda yoki tez gapirish emas! Vazmin temp, aniq mantiq va auditoriya bilan koʻz aloqasi eng yuqori ishontirish kuchini beradi.`,
     examples: [
@@ -372,10 +378,14 @@ Xalqaro kompaniyalar, boshqaruv kengashlari va strategik uchrashuvlarda faol qo�
 | **pazar payı** | bozor ulushi | *İki yılda **pazar payımızı** iki katına çıkardık.* |
 
 ### Liderlik va strategiya tili (C1 uslubiy qoliplar)
-- *Kriz dönemlerini bir tehdit değil, **dönüşüm ve öğrenme fırsatı** olarak görmek.*
-- *Yenilikçi düşünceyi **kurum kültürünün merkezine yerleştirmek**.*
-- *Çalışanların **yetkinliklerini geliştirmeye** uzun vadeli yatırım yapmak.*
-- *Kısa vadeli kâr yerine **uzun vadeli değer yaratmaya** odaklanmak.*
+- ***Kriz dönemlerini bir tehdit değil, dönüşüm ve öğrenme fırsatı olarak görmek.***
+  *Tarjimasi:* Inqiroz davrlarini tahdid emas, balki yangilanish va oʻrganish imkoniyati sifatida koʻrish.
+- ***Yenilikçi düşünceyi kurum kültürünün merkezine yerleştirmek.***
+  *Tarjimasi:* Innovatsion fikrlashni tashkilot madaniyatining markaziga joylashtirish.
+- ***Çalışanların yetkinliklerini geliştirmeye uzun vadeli yatırım yapmak.***
+  *Tarjimasi:* Xodimlarning salohiyatini oshirishga uzoq muddatli sarmoya kiritish.
+- ***Kısa vadeli kâr yerine uzun vadeli değer yaratmaya odaklanmak.***
+  *Tarjimasi:* Qisqa muddatli foyda oʻrniga uzoq muddatli qiymat yaratishga eʼtibor qaratish.
 
 ### Zamonaviy biznes atamalari juftligi
 - **girişimci** (tadbirkor / entrepreneur) vs **girişim / start-up** (yangi biznes loyiha)
@@ -385,9 +395,12 @@ Xalqaro kompaniyalar, boshqaruv kengashlari va strategik uchrashuvlarda faol qo�
 - **verimlilik** (samaradorlik / efficiency) vs **etkinlik** (natijadorlik / effectiveness)
 
 ### Strategik yigʻilishda foydali kirish va qaror qoliplari
-- *Bu çeyrekte **öncelikli hedeflerimizi** üç ana başlıkta topladık.* (Bu chorakdagi ustuvor maqsadlarimizni uch asosiy bandga jamladik.)
-- *Elde edilen rakamlar ışığında **kaynak dağılımını** yeniden gözden geçirmemiz gerekiyor.* (Olingan raqamlar asosida resurs taqsimotini qayta koʻrib chiqishimiz zarur.)
-- *Kararımızı **uygulanabilirlik** ve **maliyet-fayda dengesi** açısından değerlendirelim.*
+- ***Bu çeyrekte öncelikli hedeflerimizi üç ana başlıkta topladık.***
+  *Tarjimasi:* Bu chorakdagi ustuvor maqsadlarimizni uch asosiy bandga jamladik.
+- ***Elde edilen rakamlar ışığında kaynak dağılımını yeniden gözden geçirmemiz gerekiyor.***
+  *Tarjimasi:* Olingan raqamlar asosida resurs taqsimotini qayta koʻrib chiqishimiz zarur.
+- ***Kararımızı uygulanabilirlik ve maliyet-fayda dengesi açısından değerlendirelim.***
+  *Tarjimasi:* Qarorimizni amaliy qoʻllanilishi hamda xarajat–foyda muvozanati nuqtai nazaridan baholaylik.
 
 > Diqqat: **İşletme** (*korxona / menejment*), **şirket** (*kompaniya*), **kurum** (*tashkilot/muassasa*), **sektör** (*soha/tarmoq*) soʻzlari biznes matnlarda oʻz oʻrnida ishlatiladi. Shuningdek *"dönüşüm"* = transformatsiya (tub yangilanish), *"büyüme"* = oʻsish.`,
     examples: [
@@ -430,13 +443,18 @@ Allomalar, umumiy turk–oʻzbek merosi, adabiyot va falsafiy gʻoyalar haqida C
 - **kuşaktan kuşağa aktarmak** — avloddan avlodga yetkazmoq
 
 ### Tarixiy shaxslar misolida C1 tasvir uslubi
-- **Ali Qushchi:** Ulugʻbek rasadxonasidan Istanbulgacha ilm koʻprigini qurgan buyuk astronom (*Semerkant’tan İstanbul’a uzanan bir bilim köprüsü*).
-- **Alisher Navoiy / Yunus Emre:** Soʻzga ruh berib, insonparvarlik va goʻzal axloqni tarannum etgan mutafakkirlar.
-- **Me'mor Sinon:** Usmonli me'morchiligining choʻqqisini yaratgan buyuk muhandis va san'atkor.
+- **Ali Kuşçu:** *Uluğ Bey Rasathanesi’nden İstanbul’a uzanan bir bilim köprüsü kuran büyük astronom ve matematikçi.*
+  *Tarjimasi:* Ali Qushchi — Ulugʻbek rasadxonasidan Istanbulgacha ilm koʻprigini qurgan buyuk astronom va matematik.
+- **Ali Şîr Nevâî / Yunus Emre:** *Söze ruh katan, insan sevgisi ve güzel ahlakı çağlar ötesi bir dille dile getiren büyük düşünürler.*
+  *Tarjimasi:* Alisher Navoiy / Yunus Emre — Soʻzga ruh berib, insonparvarlik va goʻzal axloqni davrlardan ustun tilda tarannum etgan buyuk mutafakkirlar.
+- **Mimar Sinan:** *Osmanlı mimarisinin zirvesini inşa eden, taşlara estetik ve mühendislik dehası kazandıran eşsiz sanatkâr.*
+  *Tarjimasi:* Meʼmor Sinon — Usmonli meʼmorchiligining choʻqqisini yaratib, toshlarga estetik va muhandislik dahosini baxsh etgan betakror sanʼatkor.
 
 ### Oddiy gap vs Tarixiy-falsafiy C1 gap
 - **Oddiy:** *Mevlânâ çok eski zamanda yaşadı ama hâlâ seviliyor.*
+  *Tarjimasi:* Mavlono juda qadim zamonda yashagan, lekin hanuz seviladi.
 - **C1:** *Aradan yüzyıllar geçmesine rağmen Mevlânâ’nın hoşgörü ve insan sevgisi eksenindeki çağlar ötesi felsefesi, tarihsel bağlamından kopmadan güncelliğini korumaktadır.*
+  *Tarjimasi:* Oradan asrlar oʻtishiga qaramay, Mavlononing bagʻrikenglik va inson sevgisiga asoslangan boqiy falsafasi tarixiy kontekstidan uzilmasdan oʻz dolzarbligini saqlamoqda.
 
 > Diqqat: **bağlam** soʻzini oʻzbekchaga *"bogʻlanish"* deb emas, **"kontekst"** deb tarjima qiling. Bir asarni, fikrni yoki hodisani oʻz davri muhitida tahlil qilishda eng toʻgʻri akademik atamadir.`,
     examples: [

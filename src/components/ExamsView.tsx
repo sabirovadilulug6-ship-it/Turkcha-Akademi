@@ -15,6 +15,9 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { apiRequest } from '../lib/api';
 import { speakTurkishText, stopActiveAudio } from '../lib/audio';
+import { useLanguage } from '../lib/i18n';
+import { EXAMS_UI_I18N } from '../lib/app-ui-i18n';
+import { getLocalizedLessonTitle } from '../lib/lesson-catalog-i18n';
 import { HERO_IMAGE, LEVEL_IMAGES, STORYBOOK_SKY_BG } from '../lib/images';
 import { downloadCertificatePdf } from '../lib/pdfCertificate';
 import type {
@@ -58,6 +61,10 @@ function getSectionDisplay(sectionUz: string): string {
 }
 
 export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: ExamsViewProps) {
+  const { lang } = useLanguage();
+  const ex = EXAMS_UI_I18N[lang];
+  const getLocalizedSection = (s: string) => ex.sections[s] || s;
+  const getLocalizedSectionShort = (s: string) => ex.sectionShort[s] || s;
   const [catalog, setCatalog] = useState<ExamCatalogItem[]>([]);
   const [activeExam, setActiveExam] = useState<LevelExamPublic | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -76,9 +83,9 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
   useEffect(() => {
     apiRequest<{ exams: ExamCatalogItem[] }>('/api/exams')
       .then((res) => setCatalog(res.exams))
-      .catch(() => setError('Imtihonlar roʻyxatini yuklab boʻlmadi.'))
+      .catch(() => setError(ex.loadError))
       .finally(() => setLoading(false));
-  }, []);
+  }, [ex.loadError]);
 
   useEffect(() => {
     return () => {
@@ -125,7 +132,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
       setTimeLeftSec(res.exam.durationMinutes * 60);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Imtihonni boshlab boʻlmadi.');
+      setError(err instanceof Error ? err.message : ex.startError);
     }
   };
 
@@ -150,7 +157,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
       await speakTurkishText(textTr, 'dialogue', speed, 'female');
     } catch (err) {
       setAudioError(
-        err instanceof Error ? err.message : 'Audioni ijro etib boʻlmadi. Qaytadan urinib koʻring.'
+        err instanceof Error ? err.message : ex.audioError
       );
     } finally {
       setSpeakingKey((prev) => (prev === key ? null : prev));
@@ -174,7 +181,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
       onExamCompleted();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Imtihonni yuborishda xatolik.');
+      setError(err instanceof Error ? err.message : ex.submitError);
     } finally {
       setSubmitting(false);
     }
@@ -215,7 +222,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-16 text-center text-sm text-[#7D7067]">
-        Imtihonlar yuklanmoqda...
+        {ex.loading}
       </div>
     );
   }
@@ -251,10 +258,10 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7D7067] hover:text-[#2C221E] mb-1 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                Imtihonlardan chiqish
+                {ex.exitExam}
               </button>
               <h1 className="font-display text-xl sm:text-2xl font-semibold text-[#2C221E] truncate">
-                {activeExam.titleUz}
+                {ex.levelExamTitle[activeExam.levelCode] || activeExam.titleUz}
               </h1>
             </div>
             <div className="flex items-center gap-3 text-xs sm:text-sm tabular-nums shrink-0">
@@ -271,7 +278,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" />
-                {isTimeUp ? 'Vaqt tugadi' : formatTimer(timeLeftSec)}
+                {isTimeUp ? ex.timeUp : formatTimer(timeLeftSec)}
               </span>
             </div>
           </div>
@@ -296,7 +303,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                     : 'bg-white text-[#6B5E56] border-[#E8DFD6] hover:border-[#2C221E]'
                 }`}
               >
-                Barchasi ({answeredCount}/{activeExam.questionCount})
+                {ex.allLabel} ({answeredCount}/{activeExam.questionCount})
               </button>
               {sections.map((sec) => {
                 const secQuestions = activeExam.questions.filter(
@@ -317,7 +324,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                           : 'bg-white text-[#6B5E56] border-[#E8DFD6] hover:border-[#2C221E]'
                     }`}
                   >
-                    {sec.sectionUz} ({secDone}/{sec.count})
+                    {getLocalizedSectionShort(sec.sectionUz)} ({secDone}/{sec.count})
                   </button>
                 );
               })}
@@ -328,7 +335,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
         {/* Question Number Quick Navigator */}
         <div className="bg-white border border-[#E8DFD6] rounded-xl p-4 mb-6">
           <p className="text-xs font-medium text-[#7D7067] mb-2.5 tabular-nums">
-            Tezkor oʻtish ({activeExam.questionCount} savol · barcha {activeExam.topicCount || 10} ta mavzu):
+            {ex.quickNav(activeExam.questionCount, activeExam.topicCount || 10)}
           </p>
           <div className="flex flex-wrap gap-1">
             {activeExam.questions.map((q, idx) => {
@@ -338,7 +345,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                   key={q.id}
                   type="button"
                   onClick={() => jumpToQuestion(q.id, q.sectionUz)}
-                  title={`${idx + 1}-savol · ${q.sectionUz}${q.topicUz ? ` · ${q.topicUz}` : ''}`}
+                  title={ex.questionTooltip(idx + 1, getLocalizedSectionShort(q.sectionUz), q.topicUz)}
                   className={`w-7 h-7 rounded-md text-[11px] font-semibold tabular-nums border transition-colors cursor-pointer ${
                     isAnswered
                       ? 'bg-[#2C221E] text-white border-[#2C221E]'
@@ -396,7 +403,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                         {q.sectionUz === 'Dinleme' && <Headphones className="w-3.5 h-3.5" />}
                         {q.sectionUz === 'Okuma' && <BookOpen className="w-3.5 h-3.5" />}
                         {q.sectionUz === 'Yazma' && <PenLine className="w-3.5 h-3.5" />}
-                        {globalIdx + 1}-savol · {getSectionDisplay(q.sectionUz)}
+                        {ex.questionLabel(globalIdx + 1, getLocalizedSection(q.sectionUz))}
                       </p>
                       {q.topicUz && (
                         <span className="text-[11px] font-medium text-[#7D7067] bg-[#F4EEE7] border border-[#E8DFD6] rounded px-2 py-0.5">
@@ -412,7 +419,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                         }
                         className="text-xs font-medium text-[#2C221E] hover:underline cursor-pointer"
                       >
-                        {expandedPassages[q.id] ? 'Matnni yopish' : 'Matnni koʻrish'}
+                        {expandedPassages[q.id] ? ex.closePassage : ex.viewPassage}
                       </button>
                     )}
                   </div>
@@ -423,7 +430,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                       <div className="flex items-center gap-2.5 text-sm text-[#2C221E]">
                         <Volume2 className="w-4 h-4 text-[#B85C4F] shrink-0" />
                         <span className="font-medium">
-                          Audioni diqqat bilan tinglang va savolga javob bering
+                          {ex.listenCarefully}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -435,12 +442,12 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                           {speakingKey === normKey ? (
                             <>
                               <Square className="w-3.5 h-3.5" />
-                              Toʻxtatish
+                              {ex.stopBtn}
                             </>
                           ) : (
                             <>
                               <Volume2 className="w-3.5 h-3.5" />
-                              Tinglash
+                              {ex.listenBtn}
                             </>
                           )}
                         </button>
@@ -452,7 +459,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                           {speakingKey === slowKey ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           ) : null}
-                          Sekin (0.8x)
+                          {ex.slowBtn}
                         </button>
                       </div>
                     </div>
@@ -506,7 +513,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
         {confirmUnanswered && unansweredCount > 0 && (
           <div className="mt-6 p-4 rounded-xl border border-[#C99B2E]/50 bg-[#C99B2E]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-sm font-medium text-[#7A580A] tabular-nums">
-              Diqqat: {unansweredCount} ta savolga hali javob belgilanmagan. Baribir yakunlaysizmi?
+              {ex.unansweredWarning(unansweredCount)}
             </p>
             <div className="flex items-center gap-2 shrink-0">
               <button
@@ -514,7 +521,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                 onClick={jumpToFirstUnanswered}
                 className="px-3.5 py-2 text-xs font-semibold text-[#2C221E] bg-white border border-[#D9CFC5] rounded-lg hover:border-[#2C221E] cursor-pointer"
               >
-                Javobsiz savolga oʻtish
+                {ex.goToUnanswered}
               </button>
               <button
                 type="button"
@@ -522,7 +529,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                 disabled={submitting}
                 className="px-3.5 py-2 text-xs font-semibold text-white bg-[#B85C4F] rounded-lg hover:bg-[#944237] disabled:opacity-60 cursor-pointer"
               >
-                Ha, topshirish
+                {ex.yesSubmit}
               </button>
             </div>
           </div>
@@ -532,8 +539,8 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
         <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-[#E8DFD6] rounded-xl p-5 sm:p-6">
           <div className="text-sm text-[#6B5E56] tabular-nums">
             <p>
-              Javob berildi: <strong className="text-[#2C221E]">{answeredCount}</strong> /{' '}
-              {activeExam.questionCount} · Oʻtish bali: {activeExam.passScore}%
+              {ex.answeredCountLabel} <strong className="text-[#2C221E]">{answeredCount}</strong> /{' '}
+              {activeExam.questionCount} · {ex.passScoreLabel} {activeExam.passScore}%
             </p>
             {unansweredCount > 0 && !confirmUnanswered && (
               <button
@@ -541,7 +548,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                 onClick={jumpToFirstUnanswered}
                 className="text-xs font-medium text-[#727760] hover:underline mt-0.5 cursor-pointer"
               >
-                {unansweredCount} ta savol qoldi — birinchisiga oʻtish
+                {ex.remainingJump(unansweredCount)}
               </button>
             )}
           </div>
@@ -551,7 +558,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
             disabled={submitting}
             className="px-6 py-3 text-sm font-semibold text-white bg-[#B85C4F] rounded-lg hover:bg-[#944237] disabled:opacity-60 transition-colors cursor-pointer"
           >
-            {submitting ? 'Baholanmoqda...' : 'Imtihonni yakunlash va tekshirish'}
+            {submitting ? ex.submitting : ex.submitBtn}
           </button>
         </div>
       </div>
@@ -573,7 +580,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
             {cert.titleUz}
           </p>
           <p className="text-xs text-[#6B5E56] mt-0.5">
-            Natija: {cert.score}% · Raqamli imzo: {cert.signatureHash}
+            {ex.resultScorePrefix} {cert.score}% · ID: {cert.signatureHash}
           </p>
         </div>
         <button
@@ -582,7 +589,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] transition-colors shrink-0 cursor-pointer"
         >
           <Download className="w-4 h-4" />
-          PDF yuklab olish
+          {ex.downloadPdf}
         </button>
       </div>
     );
@@ -610,15 +617,13 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
             )}
           </div>
           <h1 className="font-display text-3xl font-semibold text-[#2C221E] mb-2">
-            {result.passed
-              ? 'Tabriklaymiz! Imtihondan oʻtdingiz'
-              : 'Bu safar ball yetarli boʻlmadi'}
+            {result.passed ? ex.resultPassedTitle : ex.resultFailedTitle}
           </h1>
           <p className="font-mono text-4xl font-semibold text-[#2C221E] tabular-nums my-3">
             {result.score}%
           </p>
           <p className="text-sm text-[#6B5E56] tabular-nums">
-            Toʻgʻri javoblar: {result.correctCount} / {result.totalCount} · Oʻtish bali:{' '}
+            {ex.correctCountLabel} {result.correctCount} / {result.totalCount} · {ex.passScoreLabel}{' '}
             {activeExam.passScore}%
           </p>
         </div>
@@ -627,7 +632,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
         {result.sectionScores && result.sectionScores.length > 0 && (
           <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 mb-6">
             <h2 className="font-display text-xl font-semibold text-[#2C221E] mb-4">
-              Boʻlimlar boʻyicha natija
+              {ex.sectionResultsTitle}
             </h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {result.sectionScores.map((sec) => (
@@ -636,7 +641,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                   className="p-3.5 rounded-lg border border-[#E8DFD6] bg-[#FBF8F5]"
                 >
                   <div className="flex items-center justify-between text-xs font-semibold text-[#2C221E] mb-1.5 tabular-nums">
-                    <span>{getSectionDisplay(sec.sectionUz)}</span>
+                    <span>{getLocalizedSection(sec.sectionUz)}</span>
                     <span
                       className={
                         sec.score >= activeExam.passScore
@@ -665,10 +670,10 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
         {result.topicScores && result.topicScores.length > 0 && (
           <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 mb-6">
             <h2 className="font-display text-xl font-semibold text-[#2C221E] mb-1">
-              Mavzular boʻyicha natija
+              {ex.topicResultsTitle}
             </h2>
             <p className="text-xs text-[#7D7067] mb-4">
-              Qaysi mavzularni yaxshi oʻzlashtirganingiz va qaysilarini takrorlash kerakligini koʻring.
+              {ex.topicResultsDesc}
             </p>
             <div className="grid sm:grid-cols-2 gap-3">
               {result.topicScores.map((ts) => (
@@ -677,7 +682,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                   className="p-3.5 rounded-lg border border-[#E8DFD6] bg-[#FBF8F5]"
                 >
                   <div className="flex items-start justify-between gap-2 text-xs font-semibold text-[#2C221E] mb-1.5">
-                    <span className="leading-snug">{ts.topicUz}</span>
+                    <span className="leading-snug">{getLocalizedLessonTitle(ts.lessonId, ts.topicUz, lang)}</span>
                     <span
                       className={`tabular-nums shrink-0 ${
                         ts.score >= activeExam.passScore
@@ -705,11 +710,11 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
         {(result.issuedCertificate || result.issuedMasterCertificate) && (
           <div className="space-y-4 mb-6">
             {result.issuedCertificate &&
-              renderCertCard(result.issuedCertificate, 'Daraja sertifikati berildi')}
+              renderCertCard(result.issuedCertificate, ex.levelCertIssued)}
             {result.issuedMasterCertificate &&
               renderCertCard(
                 result.issuedMasterCertificate,
-                '6-chi Umumiy A1–C1 sertifikati berildi!'
+                ex.masterCertIssued
               )}
           </div>
         )}
@@ -718,7 +723,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
           <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 mb-8 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-xl font-semibold text-[#2C221E]">
-                Savollar tahlili
+                {ex.reviewTitle}
               </h2>
               {wrongCount > 0 && (
                 <div className="flex gap-1.5">
@@ -731,7 +736,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                         : 'bg-white text-[#6B5E56] border-[#E8DFD6]'
                     }`}
                   >
-                    Barchasi ({activeExam.questions.length})
+                    {ex.allLabel} ({activeExam.questions.length})
                   </button>
                   <button
                     type="button"
@@ -742,7 +747,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                         : 'bg-white text-[#B85C4F] border-[#B85C4F]/30'
                     }`}
                   >
-                    Xatolar ({wrongCount})
+                    {ex.wrongOnly(wrongCount)}
                   </button>
                 </div>
               )}
@@ -765,14 +770,14 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                     )}
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="text-[11px] font-semibold text-[#9A8D84] tabular-nums">
-                        {idx + 1}-savol · {getSectionDisplay(q.sectionUz)}
+                        {ex.questionLabel(idx + 1, getLocalizedSection(q.sectionUz))}
                         {q.topicUz ? ` · ${q.topicUz}` : ''}
                       </p>
                       <p className="text-sm font-semibold text-[#2C221E]">{q.promptUz}</p>
 
                       {fb?.transcriptTr && (
                         <p className="text-xs text-[#6B5E56] italic bg-[#FBF8F5] border border-[#E8DFD6] rounded-lg px-3 py-2">
-                          Audio matni: “{fb.transcriptTr}”
+                          {ex.audioTranscript} “{fb.transcriptTr}”
                         </p>
                       )}
 
@@ -783,13 +788,13 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                           }`}
                         >
                           {unanswered
-                            ? 'Javob belgilanmagan.'
-                            : `Sizning javobingiz: "${q.options[fb.selectedIndex] ?? ''}"`}
+                            ? ex.unansweredLabel
+                            : `${ex.yourAnswer} "${q.options[fb.selectedIndex] ?? ''}"`}
                         </p>
                       )}
 
                       <p className="text-xs text-emerald-700 font-medium">
-                        Toʻgʻri javob:{' '}
+                        {ex.correctAnswer}{' '}
                         <span className="font-semibold">
                           {fb ? q.options[fb.correctIndex] : ''}
                         </span>
@@ -811,14 +816,14 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
             onClick={exitExam}
             className="px-5 py-2.5 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] cursor-pointer"
           >
-            Imtihonlar roʻyxatiga qaytish
+            {ex.backToExams}
           </button>
           <button
             type="button"
             onClick={() => startExam(activeExam.levelCode)}
             className="px-5 py-2.5 text-sm font-semibold text-[#B85C4F] border border-[#B85C4F]/40 rounded-lg hover:bg-[#B85C4F]/5 cursor-pointer"
           >
-            Qayta topshirish
+            {ex.retakeBtn}
           </button>
         </div>
       </div>
@@ -841,14 +846,13 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
             className="absolute inset-0 story-banner-scrim"
           />
           <div className="relative z-10 max-w-3xl">
-            <p className="text-xs font-semibold story-banner-kicker mb-2">Rasmiy baholash tizimi</p>
+            <p className="text-xs font-semibold story-banner-kicker mb-2">{ex.kicker}</p>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold story-banner-title mb-3 leading-tight">
-              5 ta final daraja imtihoni (A1–C1)
+              {ex.bannerTitle}
             </h1>
             <p className="text-sm sm:text-base story-banner-text leading-relaxed">
-              Har bir daraja imtihoni oʻtilgan <strong className="text-white">barcha 10 ta mavzuni</strong> teng qamrab oladi
-              (80 savol: Dinleme, Okuma, Grammatika, Lugʻat va Yazma). 70% va undan yuqori natija bilan
-              oʻtsangiz, boʻlim va mavzular tahlili hamda QR-kodli PDF sertifikat avtomatik beriladi.
+              {ex.bannerDescPrefix}<strong className="text-white">{ex.bannerDescStrong}</strong>
+              {ex.bannerDescSuffix}
             </p>
           </div>
         </div>
@@ -872,27 +876,25 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                 <div className="aspect-[3/2] bg-[#F4EEE7] overflow-hidden relative">
                   <img
                     src={LEVEL_IMAGES[exam.levelCode]}
-                    alt={`${exam.levelCode} — ${exam.titleUz}`}
+                    alt={`${exam.levelCode} — ${ex.levelExamTitle[exam.levelCode] || exam.titleUz}`}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
                   {lvlProg?.examPassed && (
                     <span className="absolute top-3 right-3 px-2.5 py-1 text-xs font-semibold text-white bg-[#727760]/95 backdrop-blur-sm rounded-md">
-                      Oʻtilgan
+                      {ex.passedBadge}
                     </span>
                   )}
                 </div>
                 <div className="p-6 pb-4">
                   <p className="text-xs text-[#7D7067] mb-2 tabular-nums">
-                    {exam.questionCount} savol ·{' '}
-                    {exam.topicCount ? `${exam.topicCount} mavzu · ` : ''}
-                    {exam.durationMinutes} daqiqa · Oʻtish: {exam.passScore}%
+                    {ex.cardMeta(exam.questionCount, exam.topicCount, exam.durationMinutes, exam.passScore)}
                   </p>
                   <h2 className="font-display text-xl font-semibold text-[#2C221E] mb-2">
-                    {exam.titleUz}
+                    {ex.levelExamTitle[exam.levelCode] || exam.titleUz}
                   </h2>
                   <p className="text-sm text-[#6B5E56] leading-relaxed mb-4">
-                    {exam.descriptionUz}
+                    {ex.levelExamDesc[exam.levelCode] || exam.descriptionUz}
                   </p>
 
                   {exam.sections && exam.sections.length > 0 && (
@@ -902,7 +904,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                           key={sec.sectionUz}
                           className="px-2 py-0.5 text-[11px] font-medium bg-[#F4EEE7] text-[#6B5E56] rounded border border-[#E8DFD6] tabular-nums"
                         >
-                          {sec.sectionUz}: {sec.count}
+                          {getLocalizedSectionShort(sec.sectionUz)}: {sec.count}
                         </span>
                       ))}
                     </div>
@@ -914,8 +916,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                         lvlProg.examPassed ? 'text-[#727760]' : 'text-[#B85C4F]'
                       }`}
                     >
-                      Eng yaxshi natijangiz: {lvlProg.bestExamScore}%{' '}
-                      {lvlProg.examPassed ? '(Oʻtilgan)' : '(Qayta topshiring)'}
+                      {ex.bestScore(lvlProg.bestExamScore, lvlProg.examPassed)}
                     </p>
                   )}
                 </div>
@@ -928,9 +929,9 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                 >
                   {user
                     ? lvlProg?.examPassed
-                      ? 'Qayta topshirish'
-                      : 'Imtihonni boshlash'
-                    : 'Kirib boshlash'}
+                      ? ex.retakeBtn
+                      : ex.startExamBtn
+                    : ex.signInToStartBtn}
                 </button>
               </div>
             </div>
@@ -943,29 +944,27 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
             <div className="aspect-[3/2] relative overflow-hidden hero-emblem-card p-3">
               <img
                 src={HERO_IMAGE}
-                alt="A1–C1 Umumiy Mukammallik Sertifikati"
+                alt={ex.masterTitle}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-contain object-center hero-emblem-img"
               />
               <span className="absolute top-3 left-3 px-2.5 py-1 text-xs font-semibold tracking-wide text-[#2C221E] bg-[#F1D8CE] rounded-md">
-                A1–C1
+                {ex.masterBadge}
               </span>
             </div>
             <div className="p-6 pb-4">
-              <p className="text-xs text-[#C47F6D] mb-2">6-chi yakuniy sertifikat</p>
+              <p className="text-xs text-[#C47F6D] mb-2">{ex.masterKicker}</p>
               <h2 className="font-display text-xl font-semibold mb-2">
-                A1–C1 Umumiy Mukammallik Sertifikati
+                {ex.masterTitle}
               </h2>
               <p className="text-sm text-[#EAE2D9] leading-relaxed">
-                A1, A2, B1, B2 va C1 final imtihonlarining barchasidan oʻtgach, sizga avtomatik
-                ravishda oliy toifali A1–C1 umumiy PDF sertifikati taqdim etiladi.
+                {ex.masterDesc}
               </p>
             </div>
           </div>
           <div className="px-6 pb-6">
             <p className="pt-4 border-t border-white/15 font-mono text-xs text-[#F1D8CE] tabular-nums">
-              Oʻtilgan darajalar:{' '}
-              {dashboard ? dashboard.levelProgress.filter((l) => l.examPassed).length : 0} / 5
+              {ex.passedLevelsProgress(dashboard ? dashboard.levelProgress.filter((l) => l.examPassed).length : 0)}
             </p>
           </div>
         </div>

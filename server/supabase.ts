@@ -169,9 +169,20 @@ function generateCertificateId(levelCode: CertificateLevel): string {
 }
 
 function getCertificateTitle(level: CertificateLevel): string {
-  if (level === 'ALL') return 'A1–C1 Toʻliq Turk Tili Mukammallik Sertifikati';
-  const info = LEVELS_META.find((l) => l.code === level);
-  return `${level} — ${info?.titleUz ?? level} Sertifikati`;
+  switch (level) {
+    case 'A1':
+      return 'Türkçe — A1 Başlangıç Düzeyi Sertifikası';
+    case 'A2':
+      return 'Türkçe — A2 Temel Düzey Sertifikası';
+    case 'B1':
+      return 'Türkçe — B1 Orta Düzey Sertifikası';
+    case 'B2':
+      return 'Türkçe — B2 Orta Üstü Düzey Sertifikası';
+    case 'C1':
+      return 'Türkçe — C1 Akademik Düzey Sertifikası';
+    default:
+      return 'Türkçe — A1–C1 Genel Mükemmellik Sertifikası';
+  }
 }
 
 function getLevelOrder(level: LevelCode): number {

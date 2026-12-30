@@ -1,0 +1,345 @@
+{
+  "lessonId": "c1-08",
+  "language": "en",
+  "sourceHash": "722652287d127fa0",
+  "provider": "static",
+  "title": "The Language of Economics, Entrepreneurship, and Leadership",
+  "summary": "Terminology of strategic planning, investment and market analysis.",
+  "category": "Business and economics",
+  "grammarTitle": "Business Metaphors and Professional Phrases",
+  "grammarExplanation": "### The Language of Business, Economics, Startups, and Leadership\nActive **Turkish business expressions** widely used in international companies, boardrooms, and strategic meetings:\n\n| Business expression | English meaning | Contextual Turkish example |\n|---|---|---|\n| **katma değer üretmek** | to create added value | *Yerli yazılım yüksek **katma değer üretmektedir**.* |\n| **yol haritası çizmek** | to chart a roadmap | *Yeni çeyrek için net bir **yol haritası çizdik**.* |\n| **rekabet avantajı** | competitive advantage | *Müşteri deneyimi kalıcı **rekabet avantajı** sağlar.* |\n| **sürdürülebilir büyüme** | sustainable growth | ***Sürdürülebilir büyüme** temel stratejimizdir.* |\n| **veriler ışığında** | in light of the data | *Pazar **verileri ışığında** yatırım kararı alındı.* |\n| **risk yönetimi** | risk management | *Etkili **risk yönetimi** krizleri önler.* |\n| **paydaş** | stakeholder | *Tüm **paydaşlarla** şeffaf iletişim kurmalıyız.* |\n| **ölçeklenebilir** | scalable | ***Ölçeklenebilir** bir iş modeli geliştirdik.* |\n| **geri dönüş (ROI / feedback)** | return / feedback | *Yatırımın **geri dönüşü** beklentiyi aştı.* |\n| **pazar payı** | market share | *İki yılda **pazar payımızı** iki katına çıkardık.* |\n\n### Leadership and Strategy Language (C1 Stylistic Patterns)\n- ***Kriz dönemlerini bir tehdit değil, dönüşüm ve öğrenme fırsatı olarak görmek.***\n  *Translation:* To view periods of crisis not as a threat, but as an opportunity for transformation and learning.\n- ***Yenilikçi düşünceyi kurum kültürünün merkezine yerleştirmek.***\n  *Translation:* To place innovative thinking at the center of corporate culture.\n- ***Çalışanların yetkinliklerini geliştirmeye uzun vadeli yatırım yapmak.***\n  *Translation:* To invest long-term in developing employees' competencies.\n- ***Kısa vadeli kâr yerine uzun vadeli değer yaratmaya odaklanmak.***\n  *Translation:* To focus on creating long-term value instead of short-term profit.\n\n### Modern Business Term Pairs\n- **girişimci** (entrepreneur) vs **girişim / start-up** (new venture / startup)\n- **yatırımcı** (investor) vs **fon sağlamak** (to secure funding)\n- **iş insanı** (businessperson — modern gender-neutral form!)\n- **öngörü** (foresight) vs **öngörülü** (far-sighted)\n- **verimlilik** (efficiency) vs **etkinlik** (effectiveness)\n\n### Useful Opening and Decision Frames for Strategy Meetings\n- ***Bu çeyrekte öncelikli hedeflerimizi üç ana başlıkta topladık.***\n  *Translation:* We have grouped our priority goals for this quarter under three main headings.\n- ***Elde edilen rakamlar ışığında kaynak dağılımını yeniden gözden geçirmemiz gerekiyor.***\n  *Translation:* In light of the figures obtained, we need to review resource allocation.\n- ***Kararımızı uygulanabilirlik ve maliyet-fayda dengesi açısından değerlendirelim.***\n  *Translation:* Let us evaluate our decision in terms of feasibility and cost-benefit balance.\n\n> Note: **İşletme** (*enterprise / management*), **şirket** (*company*), **kurum** (*institution / organization*), and **sektör** (*sector / industry*) are each used in specific contexts in business Turkish. Also remember *\"dönüşüm\"* = transformation and *\"büyüme\"* = growth.",
+  "grammarExamples": [
+    {
+      "uz": "A new roadmap has been charted in light of current market data.",
+      "noteUz": "veriler ışığında + yol haritası"
+    },
+    {
+      "uz": "Innovative startups provide high added value to the national economy.",
+      "noteUz": "katma değer = added value"
+    },
+    {
+      "uz": "Strong foresight guides leaders during periods of uncertainty.",
+      "noteUz": "öngörü = foresight"
+    },
+    {
+      "uz": "Lasting competitive advantage is achieved only through customer trust and quality.",
+      "noteUz": "rekabet avantajı = competitive advantage"
+    },
+    {
+      "uz": "A transparent process was conducted by gathering all stakeholders’ opinions.",
+      "noteUz": "paydaş = stakeholder"
+    },
+    {
+      "uz": "Thanks to our scalable business model, we rapidly expanded into new markets.",
+      "noteUz": "ölçeklenebilir = scalable"
+    },
+    {
+      "uz": "Effective risk management minimizes the impact of unexpected crises.",
+      "noteUz": "en aza indirmek = to minimize"
+    },
+    {
+      "uz": "Leaders should see crisis not as a threat, but as an opportunity for institutional transformation.",
+      "noteUz": "dönüşüm fırsatı"
+    },
+    {
+      "uz": "In the last two years, we managed to grow our market share by 18%.",
+      "noteUz": "pazar payı = market share"
+    },
+    {
+      "uz": "Instead of short-term gains, we focus on sustainable growth.",
+      "noteUz": "sürdürülebilir büyüme"
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-c108-1",
+      "meaningUz": "added value",
+      "exampleUz": "Creating added value."
+    },
+    {
+      "id": "v-c108-2",
+      "meaningUz": "road map",
+      "exampleUz": "A clear roadmap."
+    },
+    {
+      "id": "v-c108-3",
+      "meaningUz": "businessman",
+      "exampleUz": "Innovative entrepreneurs."
+    },
+    {
+      "id": "v-c108-4",
+      "meaningUz": "to foresee",
+      "exampleUz": "Strong foresight."
+    },
+    {
+      "id": "v-c108-x01",
+      "meaningUz": "Economy",
+      "exampleUz": "The global economy is changing."
+    },
+    {
+      "id": "v-c108-x02",
+      "meaningUz": "Capital / investment",
+      "exampleUz": "There has been a huge investment in technology."
+    },
+    {
+      "id": "v-c108-x03",
+      "meaningUz": "Investor",
+      "exampleUz": "Investors are looking for new startups."
+    },
+    {
+      "id": "v-c108-x04",
+      "meaningUz": "Startup / initiative",
+      "exampleUz": "The young startup grew quickly."
+    },
+    {
+      "id": "v-c108-x05",
+      "meaningUz": "Business model",
+      "exampleUz": "He built a sustainable business model."
+    },
+    {
+      "id": "v-c108-x06",
+      "meaningUz": "Market share",
+      "exampleUz": "It doubled its market share."
+    },
+    {
+      "id": "v-c108-x07",
+      "meaningUz": "Competition",
+      "exampleUz": "There is strong competition in the industry."
+    },
+    {
+      "id": "v-c108-x08",
+      "meaningUz": "Innovation",
+      "exampleUz": "Those who innovate will come forward."
+    },
+    {
+      "id": "v-c108-x09",
+      "meaningUz": "Efficiency",
+      "exampleUz": "Efficiency increases profits."
+    },
+    {
+      "id": "v-c108-x10",
+      "meaningUz": "Income",
+      "exampleUz": "Annual revenue increased by 30%."
+    },
+    {
+      "id": "v-c108-x11",
+      "meaningUz": "Cost",
+      "exampleUz": "We kept expenses in balance."
+    },
+    {
+      "id": "v-c108-x12",
+      "meaningUz": "Profit",
+      "exampleUz": "Net profit exceeded expectations."
+    },
+    {
+      "id": "v-c108-x13",
+      "meaningUz": "Damage",
+      "exampleUz": "Risk management prevents damage."
+    },
+    {
+      "id": "v-c108-x14",
+      "meaningUz": "Budget",
+      "exampleUz": "The annual budget was approved."
+    },
+    {
+      "id": "v-c108-x15",
+      "meaningUz": "Cash flow",
+      "exampleUz": "Healthy cash flow is very important."
+    },
+    {
+      "id": "v-c108-x16",
+      "meaningUz": "Capital",
+      "exampleUz": "Initial capital has been raised."
+    },
+    {
+      "id": "v-c108-x17",
+      "meaningUz": "Growth",
+      "exampleUz": "Sustainable growth is expected."
+    },
+    {
+      "id": "v-c108-x18",
+      "meaningUz": "Inflation",
+      "exampleUz": "Inflation affects purchasing power."
+    },
+    {
+      "id": "v-c108-x19",
+      "meaningUz": "Interest rate",
+      "exampleUz": "Interest rates have been updated."
+    },
+    {
+      "id": "v-c108-x20",
+      "meaningUz": "Exchange rate",
+      "exampleUz": "The exchange rate is being monitored."
+    },
+    {
+      "id": "v-c108-x21",
+      "meaningUz": "Export",
+      "exampleUz": "Exports set a record."
+    },
+    {
+      "id": "v-c108-x22",
+      "meaningUz": "Import",
+      "exampleUz": "Imports were balanced."
+    },
+    {
+      "id": "v-c108-x23",
+      "meaningUz": "Supply chain",
+      "exampleUz": "The supply chain has been strengthened."
+    },
+    {
+      "id": "v-c108-x24",
+      "meaningUz": "Customer satisfaction",
+      "exampleUz": "Customer satisfaction is a priority."
+    },
+    {
+      "id": "v-c108-x25",
+      "meaningUz": "Brand value",
+      "exampleUz": "The brand value increased rapidly."
+    },
+    {
+      "id": "v-c108-x26",
+      "meaningUz": "Strategic vision",
+      "exampleUz": "A leader must have a clear vision."
+    },
+    {
+      "id": "v-c108-x27",
+      "meaningUz": "Mission",
+      "exampleUz": "The organization's mission has been announced."
+    },
+    {
+      "id": "v-c108-x28",
+      "meaningUz": "Strategy",
+      "exampleUz": "A long-term strategy has been set."
+    },
+    {
+      "id": "v-c108-x29",
+      "meaningUz": "Leadership",
+      "exampleUz": "Leadership is about building trust."
+    },
+    {
+      "id": "v-c108-x30",
+      "meaningUz": "To inspire",
+      "exampleUz": "He inspires his team every day."
+    },
+    {
+      "id": "v-c108-x31",
+      "meaningUz": "Division of authority",
+      "exampleUz": "Proper distribution saves time."
+    },
+    {
+      "id": "v-c108-x32",
+      "meaningUz": "Accountability",
+      "exampleUz": "Transparency and accountability."
+    },
+    {
+      "id": "v-c108-x33",
+      "meaningUz": "Crisis management",
+      "exampleUz": "Crisis management skills are a must."
+    },
+    {
+      "id": "v-c108-x34",
+      "meaningUz": "Flexibility",
+      "exampleUz": "High adaptability to change."
+    },
+    {
+      "id": "v-c108-x35",
+      "meaningUz": "decision making",
+      "exampleUz": "Quick and accurate decision making."
+    },
+    {
+      "id": "v-c108-x36",
+      "meaningUz": "Mentoring/mentoring",
+      "exampleUz": "He is mentoring young people."
+    },
+    {
+      "id": "v-c108-x37",
+      "meaningUz": "Networking",
+      "exampleUz": "Effective networking provides opportunities."
+    },
+    {
+      "id": "v-c108-x38",
+      "meaningUz": "Joint investment",
+      "exampleUz": "A joint investment agreement has been signed."
+    },
+    {
+      "id": "v-c108-x39",
+      "meaningUz": "Sustainability",
+      "exampleUz": "Economic and environmental sustainability."
+    },
+    {
+      "id": "v-c108-x40",
+      "meaningUz": "Digital economy",
+      "exampleUz": "The digital economy is growing rapidly."
+    },
+    {
+      "id": "v-c108-x41",
+      "meaningUz": "E-commerce",
+      "exampleUz": "The volume of e-commerce has expanded."
+    },
+    {
+      "id": "v-c108-x42",
+      "meaningUz": "Marketing",
+      "exampleUz": "Digital marketing strategy."
+    },
+    {
+      "id": "v-c108-x43",
+      "meaningUz": "Target market",
+      "exampleUz": "The target market has been researched."
+    },
+    {
+      "id": "v-c108-x44",
+      "meaningUz": "Risk analysis",
+      "exampleUz": "A detailed risk analysis was conducted."
+    },
+    {
+      "id": "v-c108-x45",
+      "meaningUz": "Economical and efficient",
+      "exampleUz": "Cost-effective solutions were chosen."
+    },
+    {
+      "id": "v-c108-x46",
+      "meaningUz": "Resource allocation",
+      "exampleUz": "Resource allocation has been optimized."
+    },
+    {
+      "id": "v-c108-x47",
+      "meaningUz": "Expandable",
+      "exampleUz": "An expandable system has been built."
+    },
+    {
+      "id": "v-c108-x48",
+      "meaningUz": "Employment / jobs",
+      "exampleUz": "New jobs have been created."
+    },
+    {
+      "id": "v-c108-x49",
+      "meaningUz": "Productivity",
+      "exampleUz": "Team productivity increased."
+    },
+    {
+      "id": "v-c108-x50",
+      "meaningUz": "Quality management",
+      "exampleUz": "Quality management standard."
+    },
+    {
+      "id": "v-c108-x51",
+      "meaningUz": "An environment of trust",
+      "exampleUz": "There is an atmosphere of trust within the team."
+    },
+    {
+      "id": "v-c108-x52",
+      "meaningUz": "Future vision",
+      "exampleUz": "A strong future vision."
+    }
+  ],
+  "dialogue": [
+    "What is your startup's growth strategy for the next three years?",
+    "We are aiming for stable revenue in the domestic market in the first year, then planning regional expansion.",
+    "How would you describe your competitive advantage in one sentence?",
+    "We are reducing operational costs by twenty-five percent by analyzing customer data in real time.",
+    "How do you plan to maintain company culture as your team expands?",
+    "We never deviate from the principles of transparent communication, measurable goals, and continuous learning."
+  ],
+  "listeningTranslation": "Sustainable economic growth cannot be measured by short-term profits alone. A modern leadership vision requires combining innovative capacity with social responsibility and financial discipline. Businesses that succeed in uncertain market conditions are those that adapt quickly to change, make data-driven decisions, and invest in the potential of their employees. organizations. And times of crisis often open up new opportunities for brave and visionary teams.",
+  "updatedAt": "2026-12-30T11:39:42.689Z"
+}

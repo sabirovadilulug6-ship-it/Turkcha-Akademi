@@ -22,13 +22,9 @@ import {
   upsertStudentReview,
 } from './server/reviews.ts';
 import { getOrTranslateLesson, readStaticTemplate } from './server/lesson-i18n.ts';
-import {
-  askTurkishTutor,
-  evaluateTurkishRoleplayWithAi,
-  generateTurkishSpeechWav,
-  isGeminiConfigured,
-  transcribeTurkishAudio,
-} from './server/ai.ts';
+import { getOrTranslateLessonTasks, readStaticTaskTemplate } from './server/task-i18n.ts';
+import { SERVER_ERROR_I18N } from './server/data/checker-i18n.ts';
+import { generateTurkishSpeechWav } from './server/tts.ts';
 import {
   checkLessonReading,
   getPublicReadingByLessonId,
@@ -51,6 +47,7 @@ import {
   buildGrammarQuiz,
   checkGrammarQuiz,
 } from './server/data/grammar-quiz.ts';
+import { normalizeQuizLang, type QuizLang } from './server/data/quiz-i18n.ts';
 import {
   addAudioTrackAdmin,
   checkLessonExercises,
@@ -133,7 +130,7 @@ import {
   sbVerifyAccessToken,
   sbVerifyCertificateById,
 } from './server/supabase.ts';
-import type { LevelCode, TutorMessage, UserRole } from './src/types/academy.ts';
+import type { LevelCode, UserRole } from './src/types/academy.ts';
 
 interface AuthRequest extends Request {
   user?: { uid: string; role: UserRole; email: string };
@@ -298,7 +295,6 @@ async function createServer() {
     res.json({
       academyName: 'TÜRKÇE AKADEMİ',
       owner: 'Dilnoza Sabirova',
-      geminiConfigured: isGeminiConfigured(),
       supabaseConfigured: supabaseActive,
       supabaseSchemaReady: supabaseActive ? schemaStatus.ready : true,
       missingTables: supabaseActive ? schemaStatus.missingTables : [],
@@ -704,21 +700,44 @@ async function createServer() {
       const translated = await getOrTranslateLesson(lesson, parsed.data.language);
       res.json(translated);
     } catch (err) {
+      const errs = SERVER_ERROR_I18N[parsed.data.language] || SERVER_ERROR_I18N.uz;
       const msg = err instanceof Error ? err.message : '';
       if (msg === 'GEMINI_KEY_MISSING') {
-        res.status(503).json({
-          error: 'Darsni avtomatik tarjima qilish uchun server kaliti sozlanmagan.',
-        });
+        res.status(503).json({ error: errs.translateMissingKey });
         return;
       }
       if (/RESOURCE_EXHAUSTED|429/i.test(msg)) {
-        res.status(429).json({
-          error: 'Tarjima xizmati hozir band. Bir ozdan keyin qayta urinib koʻring.',
-        });
+        res.status(429).json({ error: errs.translateBusy });
         return;
       }
       console.error('[LESSON TRANSLATE] Error:', msg.slice(0, 300));
-      res.status(500).json({ error: 'Darsni tarjima qilishda xatolik yuz berdi.' });
+      res.status(500).json({ error: errs.translateFailed });
+    }
+  });
+
+  app.post('/api/lessons/:id/tasks/translate', async (req, res) => {
+    const parsed = TranslateLessonSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Notoʻgʻri til kodi.' });
+      return;
+    }
+    const lang = parsed.data.language;
+    try {
+      const translated = await getOrTranslateLessonTasks(req.params.id, lang);
+      res.json(translated);
+    } catch (err) {
+      const errs = SERVER_ERROR_I18N[lang] || SERVER_ERROR_I18N.uz;
+      const msg = err instanceof Error ? err.message : '';
+      if (msg === 'LESSON_NOT_FOUND') {
+        res.status(404).json({ error: 'Dars topilmadi.' });
+        return;
+      }
+      if (/RESOURCE_EXHAUSTED|429/i.test(msg)) {
+        res.status(429).json({ error: errs.translateBusy });
+        return;
+      }
+      console.error('[TASK TRANSLATE] Error:', msg.slice(0, 300));
+      res.status(500).json({ error: errs.taskTranslateFailed });
     }
   });
 
@@ -998,15 +1017,22 @@ async function createServer() {
   app.post('/api/lessons/:id/writing/check', (req, res) => {
     const schema = z.object({
       text: z.string().trim().min(1).max(4000),
+      lang: z.string().optional(),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Avval turkcha matn yozing.' });
       return;
     }
+    const lang = normalizeQuizLang(parsed.data.lang);
     try {
-      const result = checkLessonWriting(req.params.id, parsed.data.text);
-      res.json(result);
+      const result = checkLessonWriting(req.params.id, parsed.data.text, lang);
+      const taskTpl = lang !== 'uz' ? readStaticTaskTemplate(req.params.id, lang) : null;
+      res.json(
+        taskTpl?.writing?.modelAnswerUz
+          ? { ...result, modelAnswerUz: taskTpl.writing.modelAnswerUz }
+          : result,
+      );
     } catch (err) {
       if (err instanceof Error && err.message === 'LESSON_NOT_FOUND') {
         res.status(404).json({ error: 'Dars topilmadi.' });
@@ -1017,9 +1043,15 @@ async function createServer() {
   });
 
   app.get('/api/lessons/:id/writing/model', (req, res) => {
+    const lang = normalizeQuizLang(req.query.lang);
     try {
       const model = getWritingModelByLessonId(req.params.id);
-      res.json(model);
+      const taskTpl = lang !== 'uz' ? readStaticTaskTemplate(req.params.id, lang) : null;
+      res.json(
+        taskTpl?.writing?.modelAnswerUz
+          ? { ...model, modelAnswerUz: taskTpl.writing.modelAnswerUz }
+          : model,
+      );
     } catch (err) {
       if (err instanceof Error && err.message === 'LESSON_NOT_FOUND') {
         res.status(404).json({ error: 'Dars topilmadi.' });
@@ -1034,17 +1066,20 @@ async function createServer() {
     const schema = z.object({
       phraseIndex: z.number().int().min(0).max(20),
       transcript: z.string().trim().min(1).max(1000),
+      lang: z.string().optional(),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Avval gapni talaffuz qiling yoki yozing.' });
       return;
     }
+    const lang = normalizeQuizLang(parsed.data.lang);
     try {
       const result = checkLessonSpeaking(
         req.params.id,
         parsed.data.phraseIndex,
         parsed.data.transcript,
+        lang,
       );
       res.json(result);
     } catch (err) {
@@ -1076,12 +1111,14 @@ async function createServer() {
           }),
         phraseIndex: z.number().int().min(0).max(20).optional(),
         browserTranscript: z.string().max(1000).optional(),
+        lang: z.string().optional(),
       });
       const parsed = schema.safeParse(req.body);
       if (!parsed.success) {
         res.status(400).json({ error: 'Yozib olingan ovoz maʼlumotlari notoʻgʻri.' });
         return;
       }
+      const lang = normalizeQuizLang(parsed.data.lang);
 
       const speakingPack = getSpeakingByLessonId(req.params.id);
       if (!speakingPack) {
@@ -1098,54 +1135,32 @@ async function createServer() {
       }
 
       try {
-        const geminiText = await transcribeTurkishAudio({
-          audioBase64: parsed.data.audioBase64,
-          mimeType: parsed.data.mimeType,
-        });
-        const fallbackText = parsed.data.browserTranscript?.trim() || '';
-        const transcript = geminiText || fallbackText;
-        const source: 'gemini' | 'browser' | 'none' = geminiText
-          ? 'gemini'
-          : fallbackText
-            ? 'browser'
-            : 'none';
+        const transcript = parsed.data.browserTranscript?.trim() || '';
+        const source: 'browser' | 'none' = transcript ? 'browser' : 'none';
 
-        let checkResult;
-        let roleplayResult;
+        let checkResult: ReturnType<typeof checkLessonSpeaking> | undefined;
+        let roleplayResult: ReturnType<typeof checkLessonRoleplay> | undefined;
         if (typeof parsed.data.phraseIndex === 'number' && transcript) {
           checkResult = checkLessonSpeaking(
             req.params.id,
             parsed.data.phraseIndex,
             transcript,
+            lang,
           );
         } else if (transcript) {
-          const localEval = checkLessonRoleplay(req.params.id, transcript);
-          const aiEval = await evaluateTurkishRoleplayWithAi({
-            levelCode: req.params.id.slice(0, 2).toUpperCase(),
-            speaker: speakingPack.roleplaySpeaker,
-            promptTr: speakingPack.roleplayPromptTr,
-            promptUz: speakingPack.roleplayPromptUz,
-            answer: transcript,
-            sampleRepliesTr: speakingPack.suggestedReplies.map((r) => r.tr),
-          });
-          roleplayResult = aiEval
-            ? {
-                ...localEval,
-                score: aiEval.score,
-                levelLabelUz: aiEval.levelLabelUz,
-                feedbackUz: aiEval.feedbackUz,
-                tipsUz: aiEval.tipsUz.length > 0 ? aiEval.tipsUz : localEval.tipsUz,
-                bestSampleTr: aiEval.bestSampleTr,
-                bestSampleUz: aiEval.bestSampleUz,
-                source: 'gemini' as const,
-              }
-            : localEval;
+          roleplayResult = checkLessonRoleplay(req.params.id, transcript, lang);
+          const taskTpl = lang !== 'uz' ? readStaticTaskTemplate(req.params.id, lang) : null;
+          if (taskTpl?.speaking?.suggestedReplies && roleplayResult) {
+            const srIdx = speakingPack.suggestedReplies.findIndex((r) => r.tr === roleplayResult?.bestSampleTr);
+            if (srIdx >= 0 && taskTpl.speaking.suggestedReplies[srIdx]) {
+              roleplayResult = { ...roleplayResult, bestSampleUz: taskTpl.speaking.suggestedReplies[srIdx] };
+            }
+          }
         }
 
         res.json({
           transcript,
           source,
-          geminiUnavailable: !geminiText,
           checkResult,
           roleplayResult,
         });
@@ -1163,16 +1178,18 @@ async function createServer() {
     },
   );
 
-  // Mini-muloqot (roleplay) answer checker with AI enhancement and reliable local Turkish-aware fallback
+  // Mini-muloqot (roleplay) answer checker using local Turkish-aware evaluator
   app.post('/api/lessons/:id/speaking/roleplay/check', async (req, res) => {
     const schema = z.object({
       answer: z.string().trim().min(1).max(1000),
+      lang: z.string().optional(),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Avval savolga javobingizni ayting yoki yozing.' });
       return;
     }
+    const lang = normalizeQuizLang(parsed.data.lang);
 
     const speakingPack = getSpeakingByLessonId(req.params.id);
     if (!speakingPack) {
@@ -1181,28 +1198,15 @@ async function createServer() {
     }
 
     try {
-      const localEval = checkLessonRoleplay(req.params.id, parsed.data.answer);
-      const aiEval = await evaluateTurkishRoleplayWithAi({
-        levelCode: req.params.id.slice(0, 2).toUpperCase(),
-        speaker: speakingPack.roleplaySpeaker,
-        promptTr: speakingPack.roleplayPromptTr,
-        promptUz: speakingPack.roleplayPromptUz,
-        answer: parsed.data.answer,
-        sampleRepliesTr: speakingPack.suggestedReplies.map((r) => r.tr),
-      });
+      let result = checkLessonRoleplay(req.params.id, parsed.data.answer, lang);
 
-      const result = aiEval
-        ? {
-            ...localEval,
-            score: aiEval.score,
-            levelLabelUz: aiEval.levelLabelUz,
-            feedbackUz: aiEval.feedbackUz,
-            tipsUz: aiEval.tipsUz.length > 0 ? aiEval.tipsUz : localEval.tipsUz,
-            bestSampleTr: aiEval.bestSampleTr,
-            bestSampleUz: aiEval.bestSampleUz,
-            source: 'gemini' as const,
-          }
-        : localEval;
+      const taskTpl = lang !== 'uz' ? readStaticTaskTemplate(req.params.id, lang) : null;
+      if (taskTpl?.speaking?.suggestedReplies) {
+        const srIdx = speakingPack.suggestedReplies.findIndex((r) => r.tr === result.bestSampleTr);
+        if (srIdx >= 0 && taskTpl.speaking.suggestedReplies[srIdx]) {
+          result = { ...result, bestSampleUz: taskTpl.speaking.suggestedReplies[srIdx] };
+        }
+      }
 
       res.json(result);
     } catch (err) {
@@ -1214,10 +1218,75 @@ async function createServer() {
     }
   });
 
+  function overlayLessonTranslation<T extends Parameters<typeof buildGrammarQuiz>[0]>(
+    lesson: T,
+    tpl: {
+      title: string;
+      summary: string;
+      category: string;
+      grammarTitle: string;
+      grammarExplanation: string;
+      grammarExamples: Array<{ uz: string; noteUz?: string }>;
+      vocabulary: Array<{ id: string; meaningUz: string; exampleUz: string }>;
+      dialogue: string[];
+      listeningTranslation: string;
+    },
+  ): T {
+    const vocabMap = new Map(tpl.vocabulary.map((v) => [v.id, v]));
+    return {
+      ...lesson,
+      titleUz: tpl.title || lesson.titleUz,
+      summaryUz: tpl.summary || lesson.summaryUz,
+      categoryUz: tpl.category || lesson.categoryUz,
+      grammarTitleUz: tpl.grammarTitle || lesson.grammarTitleUz,
+      grammarExplanationUz: tpl.grammarExplanation || lesson.grammarExplanationUz,
+      grammarExamples: lesson.grammarExamples.map((ex, i) => {
+        const tr = tpl.grammarExamples[i];
+        return tr ? { ...ex, uz: tr.uz || ex.uz, noteUz: tr.noteUz ?? ex.noteUz } : ex;
+      }),
+      vocabulary: lesson.vocabulary.map((v) => {
+        const tr = vocabMap.get(v.id);
+        return tr
+          ? { ...v, meaningUz: tr.meaningUz || v.meaningUz, exampleUz: tr.exampleUz || v.exampleUz }
+          : v;
+      }),
+      dialogue: lesson.dialogue.map((d, i) => {
+        const trLine = tpl.dialogue[i];
+        return trLine ? { ...d, textUz: trLine } : d;
+      }),
+      listeningTranslationUz: tpl.listeningTranslation || lesson.listeningTranslationUz,
+    };
+  }
+
+  function applyStaticLessonTranslations<T extends Parameters<typeof buildGrammarQuiz>[0]>(
+    lesson: T,
+    lang: QuizLang,
+  ): T {
+    if (lang === 'uz') return lesson;
+    const tpl = readStaticTemplate(lesson.id, lang);
+    return tpl ? overlayLessonTranslation(lesson, tpl) : lesson;
+  }
+
+  async function applyLessonTranslationsWithFallback<
+    T extends Parameters<typeof buildGrammarQuiz>[0],
+  >(lesson: T, lang: QuizLang): Promise<T> {
+    if (lang === 'uz') return lesson;
+    const staticHit = readStaticTemplate(lesson.id, lang);
+    if (staticHit) return overlayLessonTranslation(lesson, staticHit);
+    try {
+      const translated = await getOrTranslateLesson(lesson as unknown as Parameters<typeof getOrTranslateLesson>[0], lang);
+      return overlayLessonTranslation(lesson, translated);
+    } catch (err) {
+      console.warn('[QUIZ TRANSLATE] Fallback to source lesson:', (err instanceof Error ? err.message : '').slice(0, 160));
+      return lesson;
+    }
+  }
+
   // Server-generated grammar exercises (24 per lesson) from each lesson's own grammar examples & dialogue
   app.get('/api/lessons/:id/grammar-quiz', async (req, res) => {
     const seedRaw = Number(req.query.seed ?? 0);
     const seed = Number.isFinite(seedRaw) ? Math.floor(Math.abs(seedRaw)) : 0;
+    const lang = normalizeQuizLang(req.query.lang);
     try {
       await ensureSeededIfSupabase();
       const useDb = useSupabase() && getSupabaseSchemaStatus().ready;
@@ -1228,7 +1297,8 @@ async function createServer() {
         res.status(404).json({ error: 'Dars topilmadi.' });
         return;
       }
-      res.json(buildGrammarQuiz(lesson, seed, 24));
+      const localized = await applyLessonTranslationsWithFallback(lesson, lang);
+      res.json(buildGrammarQuiz(localized, seed, 24, lang));
     } catch (err) {
       if (isSchemaMissingError(err)) {
         markSchemaMissing();
@@ -1237,7 +1307,8 @@ async function createServer() {
           res.status(404).json({ error: 'Dars topilmadi.' });
           return;
         }
-        res.json(buildGrammarQuiz(lesson, seed, 24));
+        const localized = await applyLessonTranslationsWithFallback(lesson, lang);
+        res.json(buildGrammarQuiz(localized, seed, 24, lang));
         return;
       }
       handleDbError(res, err, 'Grammatika mashqlarini yuklashda xatolik.');
@@ -1248,12 +1319,14 @@ async function createServer() {
     const schema = z.object({
       questionIds: z.array(z.string().min(1).max(200)).min(1).max(40),
       answers: z.record(z.string().min(1).max(200), z.string().max(2500)),
+      lang: z.string().optional(),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Javoblar formati notoʻgʻri.' });
       return;
     }
+    const lang = normalizeQuizLang(parsed.data.lang);
     try {
       await ensureSeededIfSupabase();
       const useDb = useSupabase() && getSupabaseSchemaStatus().ready;
@@ -1267,12 +1340,14 @@ async function createServer() {
       const authoritativeExercises = useDb
         ? await sbGetLessonExercisesWithAnswers(req.params.id)
         : lesson.exercises;
+      const localized = applyStaticLessonTranslations(lesson, lang);
       res.json(
         checkGrammarQuiz(
-          lesson,
+          localized,
           parsed.data.answers,
           parsed.data.questionIds,
           authoritativeExercises,
+          lang,
         ),
       );
     } catch (err) {
@@ -1284,12 +1359,14 @@ async function createServer() {
             res.status(404).json({ error: 'Dars topilmadi.' });
             return;
           }
+          const localized = applyStaticLessonTranslations(lesson, lang);
           res.json(
             checkGrammarQuiz(
-              lesson,
+              localized,
               parsed.data.answers,
               parsed.data.questionIds,
               lesson.exercises,
+              lang,
             ),
           );
         } catch (fallbackErr) {
@@ -1313,6 +1390,7 @@ async function createServer() {
   app.get('/api/lessons/:id/vocab-quiz', async (req, res) => {
     const seedRaw = Number(req.query.seed ?? 0);
     const seed = Number.isFinite(seedRaw) ? Math.floor(Math.abs(seedRaw)) : 0;
+    const lang = normalizeQuizLang(req.query.lang);
     try {
       await ensureSeededIfSupabase();
       const useDb = useSupabase() && getSupabaseSchemaStatus().ready;
@@ -1323,7 +1401,8 @@ async function createServer() {
         res.status(404).json({ error: 'Dars topilmadi.' });
         return;
       }
-      res.json(buildVocabQuiz(lesson.id, lesson.vocabulary, seed, 24));
+      const localized = await applyLessonTranslationsWithFallback(lesson, lang);
+      res.json(buildVocabQuiz(localized.id, localized.vocabulary, seed, 24, lang));
     } catch (err) {
       if (isSchemaMissingError(err)) {
         markSchemaMissing();
@@ -1332,7 +1411,8 @@ async function createServer() {
           res.status(404).json({ error: 'Dars topilmadi.' });
           return;
         }
-        res.json(buildVocabQuiz(lesson.id, lesson.vocabulary, seed, 24));
+        const localized = await applyLessonTranslationsWithFallback(lesson, lang);
+        res.json(buildVocabQuiz(localized.id, localized.vocabulary, seed, 24, lang));
         return;
       }
       handleDbError(res, err, 'Lugʻat mashqlarini yuklashda xatolik.');
@@ -1343,12 +1423,14 @@ async function createServer() {
     const schema = z.object({
       questionIds: z.array(z.string().min(1).max(200)).min(1).max(40),
       answers: z.record(z.string().min(1).max(200), z.string().max(2500)),
+      lang: z.string().optional(),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Javoblar formati notoʻgʻri.' });
       return;
     }
+    const lang = normalizeQuizLang(parsed.data.lang);
     try {
       await ensureSeededIfSupabase();
       const useDb = useSupabase() && getSupabaseSchemaStatus().ready;
@@ -1359,7 +1441,8 @@ async function createServer() {
         res.status(404).json({ error: 'Dars topilmadi.' });
         return;
       }
-      res.json(checkVocabQuiz(lesson.vocabulary, parsed.data.answers, parsed.data.questionIds));
+      const localized = applyStaticLessonTranslations(lesson, lang);
+      res.json(checkVocabQuiz(localized.vocabulary, parsed.data.answers, parsed.data.questionIds, lang));
     } catch (err) {
       if (isSchemaMissingError(err)) {
         markSchemaMissing();
@@ -1369,7 +1452,8 @@ async function createServer() {
             res.status(404).json({ error: 'Dars topilmadi.' });
             return;
           }
-          res.json(checkVocabQuiz(lesson.vocabulary, parsed.data.answers, parsed.data.questionIds));
+          const localized = applyStaticLessonTranslations(lesson, lang);
+          res.json(checkVocabQuiz(localized.vocabulary, parsed.data.answers, parsed.data.questionIds, lang));
         } catch (fallbackErr) {
           if (fallbackErr instanceof Error && fallbackErr.message === 'INVALID_QUESTION_ID') {
             res.status(400).json({ error: 'Savol identifikatori notoʻgʻri.' });
@@ -1519,104 +1603,10 @@ async function createServer() {
     }
   });
 
-  // ---------- AI Turkish Teacher ----------
-  app.post('/api/ai/tutor', requireAuth, async (req: AuthRequest, res) => {
-    const schema = z.object({
-      message: z.string().trim().min(1).max(1500),
-      level: LevelEnum.optional(),
-      lessonId: z.string().max(40).optional(),
-      language: z.enum(['uz', 'ru', 'en', 'tg', 'kaa', 'kk', 'az', 'tr']).optional(),
-      history: z
-        .array(
-          z.object({
-            role: z.enum(['user', 'assistant']),
-            content: z.string().max(4000),
-            timestamp: z.string().max(60),
-          })
-        )
-        .max(12)
-        .optional(),
-    });
-    const parsed = schema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: 'Savolingizni kiriting.' });
-      return;
-    }
-
-    try {
-      const user = useSupabase()
-        ? await sbGetUserById(req.user!.uid)
-        : getUserById(req.user!.uid);
-      if (!user) {
-        res.status(404).json({ error: 'Foydalanuvchi topilmadi.' });
-        return;
-      }
-      const [dashboard, activeLesson, curriculumOutline] = useSupabase()
-        ? await Promise.all([
-            sbGetStudentDashboard(user.id),
-            parsed.data.lessonId ? sbGetLessonById(parsed.data.lessonId) : Promise.resolve(null),
-            sbGetCurriculumOutlineForAI(),
-          ])
-        : [
-            getStudentDashboard(user.id),
-            parsed.data.lessonId ? getLessonById(parsed.data.lessonId) : null,
-            getCurriculumOutlineForAI(),
-          ];
-
-      const reply = await askTurkishTutor({
-        studentName: user.fullName,
-        level: parsed.data.level || user.currentLevel,
-        completedCount: dashboard.completedLessonIds.length,
-        activeLesson,
-        history: (parsed.data.history || []) as TutorMessage[],
-        message: parsed.data.message,
-        curriculumOutline,
-        language: parsed.data.language,
-      });
-      const unlockedAchievements = useSupabase()
-        ? await sbRecordAiInteraction(user.id)
-        : recordAiInteraction(user.id);
-      res.json({ reply, unlockedAchievements });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg === 'GEMINI_KEY_MISSING') {
-        res.status(503).json({
-          code: 'AI_KEY_MISSING',
-          error: 'AI oʻqituvchi uchun serverda GEMINI_API_KEY sozlanmagan. Settings → Secrets boʻlimida kalitni tekshiring.',
-        });
-        return;
-      }
-      if (/free tier is not available|billing|project-unavailable/i.test(msg)) {
-        res.status(402).json({
-          code: 'AI_BILLING_REQUIRED',
-          error:
-            'Ushbu loyiha uchun Gemini API bepul rejimi yopiq (billing talab etiladi). AI Ustoz ishlashi uchun Settings → Secrets boʻlimida toʻlov (billing) yoqilgan API kalitni tanlang yoki Google AI Studio Billing sahifasida tarifni faollashtiring.',
-        });
-        return;
-      }
-      if (msg.includes('403') || msg.includes('PERMISSION_DENIED') || msg.includes('API_KEY_INVALID')) {
-        res.status(502).json({
-          code: 'AI_AUTH_ERROR',
-          error: 'AI API kaliti notoʻgʻri yoki ruxsat etilmagan. Settings → Secrets boʻlimini tekshiring.',
-        });
-        return;
-      }
-      if (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) {
-        res.status(429).json({
-          code: 'AI_RATE_LIMIT',
-          error: 'AI soʻrovlar limiti tugadi. Birozdan keyin qayta urinib koʻring.',
-        });
-        return;
-      }
-      res.status(500).json({ error: 'AI oʻqituvchi javob bera olmadi. Qayta urinib koʻring.' });
-    }
-  });
-
   // ---------- Audio / Turkish TTS ----------
   app.post('/api/audio/tts', optionalAuth, async (req, res) => {
     const schema = z.object({
       text: z.string().trim().min(1).max(2000),
-      voice: z.enum(['Kore', 'Puck', 'Charon', 'Fenrir', 'Zephyr']).optional(),
       mode: z.enum(['word', 'sentence', 'dialogue']).optional(),
       gender: z.enum(['male', 'female']).optional(),
     });
@@ -1628,41 +1618,11 @@ async function createServer() {
     try {
       const audio = await generateTurkishSpeechWav({
         text: parsed.data.text,
-        voice: parsed.data.voice || (parsed.data.gender === 'male' ? 'Puck' : 'Kore'),
         mode: parsed.data.mode || 'sentence',
         gender: parsed.data.gender || 'female',
       });
       res.json(audio);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (msg === 'GEMINI_KEY_MISSING') {
-        res.status(503).json({
-          code: 'TTS_KEY_MISSING',
-          error: 'Turkcha ovoz xizmati uchun serverda GEMINI_API_KEY sozlanmagan. Settings → Secrets boʻlimini tekshiring.',
-        });
-        return;
-      }
-      if (msg === 'TTS_BILLING_REQUIRED') {
-        res.status(402).json({
-          code: 'TTS_BILLING_REQUIRED',
-          error: 'Ushbu loyiha uchun Gemini API bepul rejimi yopiq (billing talab etiladi). Server audiosi ishlashi uchun Google AI Studio Billing boʻlimida toʻlov rejasini yoqing.',
-        });
-        return;
-      }
-      if (msg === 'TTS_RATE_LIMIT') {
-        res.status(429).json({
-          code: 'TTS_RATE_LIMIT',
-          error: 'Ovozli oʻqish soʻrovlar limiti vaqtincha tugadi. Birozdan keyin qayta urinib koʻring.',
-        });
-        return;
-      }
-      if (msg === 'TTS_AUTH_ERROR') {
-        res.status(502).json({
-          code: 'TTS_AUTH_ERROR',
-          error: 'AI audio kaliti notoʻgʻri yoki ruxsat etilmagan. Settings → Secrets boʻlimini tekshiring.',
-        });
-        return;
-      }
+    } catch {
       res.status(502).json({
         code: 'TTS_UNAVAILABLE',
         error: 'Haqiqiy turkcha audio yaratish hozircha mavjud emas. Birozdan keyin qayta urinib koʻring.',

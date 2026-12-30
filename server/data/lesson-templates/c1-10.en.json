@@ -1,0 +1,346 @@
+{
+  "lessonId": "c1-10",
+  "language": "en",
+  "sourceHash": "ff478dadbae3f71e",
+  "provider": "static",
+  "title": "Mastery Level: Free Expression and Synthesis A1–C1",
+  "summary": "The end of the journey of all 50 lessons: a perfect combination of academic, everyday, literary, and professional Turkish.",
+  "category": "Final skill",
+  "grammarTitle": "Style Flexibility (Register Control)",
+  "grammarExplanation": "### Style Flexibility (Register Control) — Complete A1–C1 Synthesis\nA true C1 speaker can express **the same idea** flawlessly in **3 different registers** depending on the situation, audience, and purpose:\n\n| Idea | **Everyday / Friendly** | **Professional / Business** | **Formal / Academic / Diplomatic** |\n|---|---|---|---|\n| **Rescheduling a meeting** | *\"Yarın buluşsak olur mu? Bugün pek vaktim yok.\"* | *\"Müsaitliğiniz varsa toplantıyı yarına erteleyebilir miyiz?\"* | *\"Program yoğunluğu nedeniyle görüşmenin yarına ertelenmesi hususunu bilgilerinize arz ederim.\"* |\n| **Expressing disagreement** | *\"Bence bu pek iyi fikir değil.\"* | *\"Bu yaklaşımın bazı riskleri olduğunu düşünüyorum.\"* | *\"Söz konusu öneri, mevcut koşullar altında sürdürülebilir görülmemektedir.\"* |\n| **Asking for help** | *\"Şuna bir bakabilir misin?\"* | *\"Bu belgeyi kısaca inceleyebilir misiniz?\"* | *\"Ekte sunulan belgenin tarafınızca değerlendirilmesini rica ederim.\"* |\n| **Apologizing for an error** | *\"Kusura bakma, geç kaldım.\"* | *\"Gecikme için özür dilerim, trafik yoğundu.\"* | *\"Yaşanan aksaklık nedeniyle tarafınızdan özür dilenir.\"* |\n\n### Complete 50-Lesson Journey Map (A1 → C1)\n| Level | Lessons | Core skills mastered |\n|---|---|---|\n| **A1** | 1–10 | Alphabet (c/ç/ş/ğ/ı/İ/ö/ü), 2/4-way vowel harmony, Fıstıkçı Şahap, possessives, cases, present (-yor), numbers/time/calendar |\n| **A2** | 11–20 | Definite (-dı) & reported (-mış) past, future (-(y)acak), aorist (-r/-ar/-ir), comparison (daha/en), imperative/optative, ability (-(y)abil / -(y)ama) |\n| **B1** | 21–30 | Obligation (-malı/zorunda), conditional (-sa), converbs (-arak, -ınca, -madan, -ıp, -ken), participles (-an, -dığım), connectors, -ardı |\n| **B2** | 31–40 | Voices (passive, causative, reciprocal, reflexive), reported speech, -masına rağmen, -mıştır/-maktadır, unreal conditional (-saydı), formal correspondence, sayesinde/yüzünden |\n| **C1** | 41–50 | Idioms & proverbs, literary style, academic connectors, essays, diplomacy, oratory, false friends, business, historical-philosophical discourse, register control |\n\n### 5 Golden Reminders for Turkish Mastery\n1. **Vowel harmony** — always check the **last vowel** (*kalemler, kitaplar, doktorum, öğretmenim*).\n2. **Fıstıkçı Şahap** — after *f, s, t, k, ç, ş, h, p*, **d → t** (*sınıfta, gittim, yaptıktan*).\n3. **Subject vs Object participle** — *gelen kişi* (came by themselves) vs *okuduğum kitap* (the book I read).\n4. **False friends** — *yavaş = slow*, *bekâr = single*, *düşünmek = to think*, *tuhaf = strange*.\n5. **Register choice** — warm and simple with friends; *Sayın / arz ederim / -mıştır* in official documents.\n\n### Weekly Practice Plan to Reach C1+\n- Read **2 Turkish articles or essays per week** and write down 10 new expressions.\n- Listen to **1 podcast / TEDx / documentary per week** (do *shadowing* practice while listening).\n- Practice rewriting one simple idea in everyday → professional → academic register!\n\n> Note: **Yetkinlik** (proficiency) and **akıcılık** (fluency) are reinforced through steady practice. Completing 50 lessons gives you a strong academic foundation (**donanım**). Now take the final exam to earn your official certificate!",
+  "grammarExamples": [
+    {
+      "uz": "Now Turkish is not just a language I learned, but a world in which I think.",
+      "noteUz": "yalnızca ... değil, ... (C1 final synthesis)"
+    },
+    {
+      "uz": "Depending on the situation, I can consciously choose everyday, professional, or academic style.",
+      "noteUz": "Register control"
+    },
+    {
+      "uz": "Shall we meet tomorrow? — Could we postpone the meeting to tomorrow? — I request its postponement.",
+      "noteUz": "Comparison of three registers"
+    },
+    {
+      "uz": "Completing fifty lessons builds strong language skills and academic readiness.",
+      "noteUz": "donanım = preparation / capability"
+    },
+    {
+      "uz": "Those who combine theoretical knowledge with daily speaking practice make the fastest progress.",
+      "noteUz": "Participle + C1 academic verb (ilerleme kaydetmek)"
+    },
+    {
+      "uz": "Truly knowing a language means grasping its culture, humor, and subtleties as well.",
+      "noteUz": "kavramak = to grasp deeply"
+    },
+    {
+      "uz": "The proposed suggestion does not appear sustainable under current conditions.",
+      "noteUz": "Diplomatic / formal refusal"
+    },
+    {
+      "uz": "Reading an article every week and using new idioms in sentences builds retention.",
+      "noteUz": "kalıcılık = long-term retention"
+    },
+    {
+      "uz": "Every day I read, listen, and speak brings me a little closer to my goal.",
+      "noteUz": "Object participle + causative (yaklaştır-)"
+    },
+    {
+      "uz": "We warmly congratulate you on your determination and discipline, and wish you success!",
+      "noteUz": "Final congratulations (C1 completion)"
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-c110-1",
+      "meaningUz": "maturity / qualification",
+      "exampleUz": "High level language proficiency."
+    },
+    {
+      "id": "v-c110-2",
+      "meaningUz": "fluency",
+      "exampleUz": "He achieved fluency in speech."
+    },
+    {
+      "id": "v-c110-3",
+      "meaningUz": "capacity / readiness",
+      "exampleUz": "Strong academic potential."
+    },
+    {
+      "id": "v-c110-4",
+      "meaningUz": "congratulations",
+      "exampleUz": "Congratulations on your determination!"
+    },
+    {
+      "id": "v-c110-x01",
+      "meaningUz": "Skill",
+      "exampleUz": "Mastery comes with patient repetition."
+    },
+    {
+      "id": "v-c110-x02",
+      "meaningUz": "Free expression",
+      "exampleUz": "Free expression at level C1 is basic."
+    },
+    {
+      "id": "v-c110-x03",
+      "meaningUz": "Language sense/intuition",
+      "exampleUz": "Developed a strong sense of language."
+    },
+    {
+      "id": "v-c110-x04",
+      "meaningUz": "Rich vocabulary",
+      "exampleUz": "A rich vocabulary gives confidence."
+    },
+    {
+      "id": "v-c110-x05",
+      "meaningUz": "Natural tone",
+      "exampleUz": "The speech maintained a natural tone."
+    },
+    {
+      "id": "v-c110-x06",
+      "meaningUz": "Continuous",
+      "exampleUz": "He spoke for ten minutes straight."
+    },
+    {
+      "id": "v-c110-x07",
+      "meaningUz": "Deep",
+      "exampleUz": "He interpreted the topics in depth."
+    },
+    {
+      "id": "v-c110-x08",
+      "meaningUz": "Versatile",
+      "exampleUz": "Demonstrated a multifaceted approach."
+    },
+    {
+      "id": "v-c110-x09",
+      "meaningUz": "Consistency",
+      "exampleUz": "Written and verbal consistency."
+    },
+    {
+      "id": "v-c110-x10",
+      "meaningUz": "Delicate / elegant",
+      "exampleUz": "He wrote with a delicate style."
+    },
+    {
+      "id": "v-c110-x11",
+      "meaningUz": "Skillfully",
+      "exampleUz": "He skillfully placed the phrases."
+    },
+    {
+      "id": "v-c110-x12",
+      "meaningUz": "Maturity",
+      "exampleUz": "The maturity of thought was evident."
+    },
+    {
+      "id": "v-c110-x13",
+      "meaningUz": "Effective/creative",
+      "exampleUz": "Effective learning process."
+    },
+    {
+      "id": "v-c110-x14",
+      "meaningUz": "Continuous development",
+      "exampleUz": "Language learning is a continuous process."
+    },
+    {
+      "id": "v-c110-x15",
+      "meaningUz": "Lifelong learning",
+      "exampleUz": "The principle of lifelong learning."
+    },
+    {
+      "id": "v-c110-x16",
+      "meaningUz": "To rise above oneself",
+      "exampleUz": "He overcame himself on every level."
+    },
+    {
+      "id": "v-c110-x17",
+      "meaningUz": "Standard",
+      "exampleUz": "The power of expression and the balance of norms."
+    },
+    {
+      "id": "v-c110-x18",
+      "meaningUz": "Analytical reasoning",
+      "exampleUz": "He has strong analytical skills."
+    },
+    {
+      "id": "v-c110-x19",
+      "meaningUz": "Ranked / prestigious",
+      "exampleUz": "Sorted word selection."
+    },
+    {
+      "id": "v-c110-x20",
+      "meaningUz": "Elegance",
+      "exampleUz": "The elegance of his language is noticeable."
+    },
+    {
+      "id": "v-c110-x21",
+      "meaningUz": "Clarity",
+      "exampleUz": "Clarity of thought is essential."
+    },
+    {
+      "id": "v-c110-x22",
+      "meaningUz": "Flexibility",
+      "exampleUz": "Ability to adapt to any environment."
+    },
+    {
+      "id": "v-c110-x23",
+      "meaningUz": "Freedom of expression",
+      "exampleUz": "Rich achieved freedom of expression."
+    },
+    {
+      "id": "v-c110-x24",
+      "meaningUz": "Comprehensive summary",
+      "exampleUz": "The range A1–C1 is a broad conclusion."
+    },
+    {
+      "id": "v-c110-x25",
+      "meaningUz": "Turning point",
+      "exampleUz": "This graduation is an important turning point."
+    },
+    {
+      "id": "v-c110-x26",
+      "meaningUz": "Success story",
+      "exampleUz": "You have written a wonderful success story."
+    },
+    {
+      "id": "v-c110-x27",
+      "meaningUz": "To be proud of",
+      "exampleUz": "Be proud of your work!"
+    },
+    {
+      "id": "v-c110-x28",
+      "meaningUz": "Determination",
+      "exampleUz": "Your determination paid off."
+    },
+    {
+      "id": "v-c110-x29",
+      "meaningUz": "Enthusiastic",
+      "exampleUz": "A diligent student achieves his goal."
+    },
+    {
+      "id": "v-c110-x30",
+      "meaningUz": "Motivational",
+      "exampleUz": "Always stay motivated."
+    },
+    {
+      "id": "v-c110-x31",
+      "meaningUz": "Source of inspiration",
+      "exampleUz": "Be an inspiration to other students."
+    },
+    {
+      "id": "v-c110-x32",
+      "meaningUz": "Cultural bridge",
+      "exampleUz": "A cultural bridge between two countries."
+    },
+    {
+      "id": "v-c110-x33",
+      "meaningUz": "Professional",
+      "exampleUz": "Turkish language in the professional field."
+    },
+    {
+      "id": "v-c110-x34",
+      "meaningUz": "Academic qualification",
+      "exampleUz": "You have achieved academic qualifications."
+    },
+    {
+      "id": "v-c110-x35",
+      "meaningUz": "High level",
+      "exampleUz": "You have reached a high level."
+    },
+    {
+      "id": "v-c110-x36",
+      "meaningUz": "Free communication",
+      "exampleUz": "Free communication on every topic."
+    },
+    {
+      "id": "v-c110-x37",
+      "meaningUz": "Creative statement",
+      "exampleUz": "Creative storytelling skills."
+    },
+    {
+      "id": "v-c110-x38",
+      "meaningUz": "Accuracy level",
+      "exampleUz": "High level of accuracy."
+    },
+    {
+      "id": "v-c110-x39",
+      "meaningUz": "Adequacy/competence",
+      "exampleUz": "International language competence."
+    },
+    {
+      "id": "v-c110-x40",
+      "meaningUz": "Exam success",
+      "exampleUz": "Congratulations on your exam success."
+    },
+    {
+      "id": "v-c110-x41",
+      "meaningUz": "Document",
+      "exampleUz": "Confirm your knowledge with a certificate."
+    },
+    {
+      "id": "v-c110-x42",
+      "meaningUz": "Graduate",
+      "exampleUz": "A distinguished graduate of the Academy."
+    },
+    {
+      "id": "v-c110-x43",
+      "meaningUz": "Journey / road",
+      "exampleUz": "The path of learning never ends."
+    },
+    {
+      "id": "v-c110-x44",
+      "meaningUz": "Horizon/worldview",
+      "exampleUz": "A new language opens up new horizons."
+    },
+    {
+      "id": "v-c110-x45",
+      "meaningUz": "Broadness of outlook",
+      "exampleUz": "You have a broad outlook."
+    },
+    {
+      "id": "v-c110-x46",
+      "meaningUz": "To unite",
+      "exampleUz": "We have synthesized all the knowledge."
+    },
+    {
+      "id": "v-c110-x47",
+      "meaningUz": "To absorb",
+      "exampleUz": "He completely absorbed the language."
+    },
+    {
+      "id": "v-c110-x48",
+      "meaningUz": "Unique experience",
+      "exampleUz": "A unique learning experience."
+    },
+    {
+      "id": "v-c110-x49",
+      "meaningUz": "Labor",
+      "exampleUz": "Every effort will bear fruit."
+    },
+    {
+      "id": "v-c110-x50",
+      "meaningUz": "Sincerely,",
+      "exampleUz": "We respectfully congratulate you on your success."
+    },
+    {
+      "id": "v-c110-x51",
+      "meaningUz": "Looking ahead",
+      "exampleUz": "With bold steps forward."
+    },
+    {
+      "id": "v-c110-x52",
+      "meaningUz": "Good luck",
+      "exampleUz": "We wish you good luck in the future!"
+    }
+  ],
+  "dialogue": [
+    "Congratulations! You have completed fifty lessons from level A1 to C1 proficiency.",
+    "Thank you, teacher. At first, even greetings seemed difficult, but now I can argue freely.",
+    "What habit of yours has helped you achieve this the most?",
+    "Listening regularly every day, repeating words in context, and not being afraid to make mistakes.",
+    "Great! How do you plan to continue your language journey from now on?",
+    "I read Turkish novels, attend academic conferences, and write my own articles.",
+    "Remember: learning a language is not a final destination, but a lifelong journey of discovery!"
+  ],
+  "listeningTranslation": "In this long and disciplined journey from A1 to C1, you have not only learned grammar rules and thousands of words; you have also learned how to think in Turkish, understand different points of view, and express yourself confidently. The level of proficiency is not about being completely error-free, but about being able to communicate naturally and effectively in any environment, grasping the subtleties of meaning. New We wish you great success in your goals and a future rich in Turkish.",
+  "updatedAt": "2026-12-30T11:39:42.691Z"
+}

@@ -1,5 +1,5 @@
 import type { Lesson } from '../src/types/academy.ts';
-import type { TranslatedLessonPayload } from './ai.ts';
+import type { TranslatedLessonPayload } from './lesson-i18n.ts';
 
 const GOOGLE_MT_LANG_MAP: Record<string, string> = {
   ru: 'ru',
@@ -12,7 +12,10 @@ const GOOGLE_MT_LANG_MAP: Record<string, string> = {
 };
 
 const TURKISH_COL_HEADER_RE =
-  /^(turkcha|türkçe|turk|turk\s+nomi|turk\s+alifbosi|katta|kichik|büyük|küçük|harf|belgi|misol|namuna|so[ʻ'’`]?z|so[ʻ'’`]?zlar|gap|jumla|qo[ʻ'’`]?shimcha|affiks|ibora|birikma|talaffuz|o[ʻ'’`]?qilishi|o[ʻ'’`]?qish|savol|javob|dialog|shakl|ildiz|birlik|ko[ʻ'’`]?plik|turlanish|örnek|kalıp|kelime|ses|fonetik|ipa)$/i;
+  /^(turkcha|türkçe|turk|turk\s+nomi|turk\s+alifbosi|katta|kichik|büyük|küçük|harf|belgi|misol|misollar|namuna|so[ʻ'’`]?z|so[ʻ'’`]?zlar|gap|jumla|qo[ʻ'’`]?shimcha|affiks|ibora|iborasi|birikma|talaffuz|talaffuzi|o[ʻ'’`]?qilishi|o[ʻ'’`]?qish|savol|savoli|javob|javobi|dialog|shakl|ildiz|birlik|ko[ʻ'’`]?plik|turlanish|istisno|noto[ʻ'’`]?g[ʻ'’`]?ri|qolip|kundalik|professional|rasmiy|akademik|örnek|kalıp|kelime|ses|fonetik|ipa)$/i;
+
+const TURKISH_COL_PHRASE_RE =
+  /(turkcha|türkçe|so[ʻ'’`]?z\s*\(turk|katta\s*\/\s*kichik|biznes\s+iborasi|kontekstual\s+misol|hr\s+savoli|to[ʻ'’`]?g[ʻ'’`]?ri\s+ko[ʻ'’`]?plik|istisno\s+so[ʻ'’`]?z|kundalik\s*\/\s*do[ʻ'’`]?stona|professional\s*\/\s*ish|rasmiy\s*\/\s*akademik|subyekt\s*\(|obyekt\s*\(|ben\s*\(|sen\s*\(|o\s*\(|biz\s*\(|siz\s*\(|onlar\s*\()/i;
 
 const STANDALONE_TERMS: Record<string, Record<string, string>> = {
   unli: { ru: 'Гласная', en: 'Vowel', tg: 'Садонок', kaa: 'Dawıslı', kk: 'Дауысты', az: 'Sait', tr: 'Ünlü' },
@@ -102,20 +105,32 @@ function postProcessForLanguage(text: string, languageCode: string): string {
  */
 function protectInlineTokens(text: string): { masked: string; tokens: string[] } {
   const tokens: string[] = [];
-  const masked = text.replace(/(`[^`\n]+`|\[[^\][\n]{1,40}\])/g, (match) => {
-    const idx = tokens.length;
-    tokens.push(match);
-    return `⟪${idx}⟫`;
-  });
+  const masked = text.replace(
+    /(`[^`\n]+`|\[[^\][\n]{1,40}\]|\*\*(?:a,\s*ı,\s*o,\s*u|e,\s*i,\s*ö,\s*ü)\*\*|-\([a-z]\)[a-z]+|-(?:lar|ler|da|de|ta|te|dan|den|tan|ten|dır|dir|dur|dür|tır|tir|tur|tür|mış|miş|muş|müş|yor|ıyor|iyor|uyor|üyor|sız|siz|suz|süz|lı|li|lu|lü)\b|\*[^*\n]{1,60}(?:[ğışçöüĞİŞÇÖÜ]|→|↔)[^*\n]{0,60}\*)/gi,
+    (match) => {
+      // Avoid masking plain Uzbek italic text that only has oʻ/gʻ and no real Turkish diacritics
+      if (match.startsWith('*') && match.endsWith('*') && !match.startsWith('**')) {
+        const cleaned = match.replace(/[og][ʻ'’`]/gi, '');
+        if (!/[ğışçöüĞİŞÇÖÜ→↔]/.test(cleaned)) return match;
+      }
+      const idx = tokens.length;
+      tokens.push(match);
+      return `⟪${idx}⟫`;
+    },
+  );
   return { masked, tokens };
 }
 
 function restoreInlineTokens(text: string, tokens: string[]): string {
-  if (tokens.length === 0) return text;
-  return text.replace(/⟪\s*(\d+)\s*⟫/g, (whole, numStr) => {
-    const idx = Number(numStr);
-    return Number.isInteger(idx) && tokens[idx] !== undefined ? tokens[idx]! : whole;
-  });
+  let out = text;
+  if (tokens.length > 0) {
+    out = out.replace(/⟪\s*(\d+)\s*⟫/g, (whole, numStr) => {
+      const idx = Number(numStr);
+      return Number.isInteger(idx) && tokens[idx] !== undefined ? tokens[idx]! : '';
+    });
+  }
+  // Never leak stray token markers into rendered lesson text if MT altered brackets
+  return out.replace(/[⟪⟫]/g, '').replace(/\s{2,}/g, ' ').trim();
 }
 
 function decodeHtmlEntities(text: string): string {
@@ -184,7 +199,11 @@ async function fetchGtxGet(text: string, tl: string): Promise<string> {
 }
 
 async function fetchMyMemorySingle(text: string, tl: string): Promise<string> {
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=uz|${encodeURIComponent(tl)}`;
+  const contact = (process.env.MYMEMORY_CONTACT_EMAIL || 'support@turkceakademi.app').trim();
+  const url =
+    `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}` +
+    `&langpair=uz|${encodeURIComponent(tl)}` +
+    (contact ? `&de=${encodeURIComponent(contact)}` : '');
   const res = await fetch(url, {
     headers: {
       'User-Agent':
@@ -193,6 +212,9 @@ async function fetchMyMemorySingle(text: string, tl: string): Promise<string> {
     },
     signal: AbortSignal.timeout(12000),
   });
+  if (res.status === 429) {
+    throw new Error('MYMEMORY_HTTP_429');
+  }
   if (!res.ok) {
     throw new Error(`MYMEMORY_HTTP_${res.status}`);
   }
@@ -374,7 +396,7 @@ function shouldSkipTranslation(text: string): boolean {
  * Translates an array of Uzbek segments into targetLang while guaranteeing
  * 1:1 index alignment (falls back to splitting chunks if line count shifts).
  */
-async function translateSegments(segments: string[], targetLang: string): Promise<string[]> {
+export async function translateSegments(segments: string[], targetLang: string): Promise<string[]> {
   if (segments.length === 0) return [];
   const results = segments.slice();
 
@@ -542,8 +564,12 @@ async function translateGrammarMarkdown(
 
       // Determine which columns hold Turkish examples/pronunciations vs Uzbek meanings
       const keepVerbatimCol = headerCells.map((h) => {
-        const clean = h.replace(/\*+/g, '').trim().split(/[\s/(]/)[0] || '';
-        return TURKISH_COL_HEADER_RE.test(clean) && !/tarjima|ma[ʻ'’`]?no|izoh|qoida|vazifa|natija|tushuntir/i.test(h);
+        const plain = h.replace(/\*+/g, '').trim();
+        if (/tarjima|ma[ʻ'’`]?no|izoh|qoida|vazifa|natija|tushuntir|o[ʻ'’`]?zbekchada/i.test(plain)) {
+          return false;
+        }
+        const firstToken = plain.split(/[\s/(]/)[0] || '';
+        return TURKISH_COL_HEADER_RE.test(firstToken) || TURKISH_COL_PHRASE_RE.test(plain);
       });
 
       const outHeader = headerCells.slice();
@@ -715,6 +741,47 @@ async function translateGrammarMarkdown(
           : `${openWrap}${outLabel}${closeWrap}:`;
         return `${capturedPrefix}${labelPart}${outRest ? ` ${outRest}` : ''}`;
       });
+      i++;
+      continue;
+    }
+
+    // Special case: minimal pair line `- *kır* (dala) ↔ *kir* (kir)` — keep Turkish words verbatim
+    const pairMatch = body.match(/^(\*[^*\n]+\*)\s*\(([^)]+)\)\s*↔\s*(\*[^*\n]+\*)\s*\(([^)]+)\)(.*)$/);
+    if (pairMatch) {
+      const w1 = pairMatch[1]!;
+      const w2 = pairMatch[3]!;
+      let g1 = pairMatch[2]!;
+      let g2 = pairMatch[4]!;
+      let tail = pairMatch[5] || '';
+      enqueue(g1, (v) => { g1 = v; });
+      enqueue(g2, (v) => { g2 = v; });
+      if (tail.trim()) {
+        enqueue(tail.trim(), (v) => { tail = ` ${v}`; });
+      }
+      const capturedPrefix = prefix;
+      lineBuilders.push(() => `${capturedPrefix}${w1} (${g1}) ↔ ${w2} (${g2})${tail}`);
+      i++;
+      continue;
+    }
+
+    // Special case: wrong vs right comparison `**Notoʻgʻri:** *Istanbul'a* → **Toʻgʻri:** **İstanbul’a** (note)`
+    const cmpMatch = body.match(/^\*\*(Noto[ʻ'’`]?g[ʻ'’`]?ri):\*\*\s*(\*[^*\n]+\*)\s*→\s*\*\*(To[ʻ'’`]?g[ʻ'’`]?ri):\*\*\s*(\*\*[^*\n]+\*\*)(?:\s*\(([^)]+)\))?(.*)$/i);
+    if (cmpMatch) {
+      let lblWrong = cmpMatch[1]!;
+      const wrongTr = cmpMatch[2]!;
+      let lblRight = cmpMatch[3]!;
+      const rightTr = cmpMatch[4]!;
+      let note = cmpMatch[5] || '';
+      const restTail = cmpMatch[6] || '';
+      enqueue(lblWrong, (v) => { lblWrong = v.replace(/:+$/, '').trim(); });
+      enqueue(lblRight, (v) => { lblRight = v.replace(/:+$/, '').trim(); });
+      if (note.trim()) {
+        enqueue(note, (v) => { note = v; });
+      }
+      const capturedPrefix = prefix;
+      lineBuilders.push(() =>
+        `${capturedPrefix}**${lblWrong}:** ${wrongTr} → **${lblRight}:** ${rightTr}${note ? ` (${note})` : ''}${restTail}`,
+      );
       i++;
       continue;
     }

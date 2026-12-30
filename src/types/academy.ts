@@ -271,13 +271,12 @@ export interface RoleplayCheckResult {
   matchedKeywords: string[];
   bestSampleTr: string;
   bestSampleUz: string;
-  source: 'gemini' | 'local';
+  source: 'local';
 }
 
 export interface SpeakingAudioAnalyzeResponse {
   transcript: string;
-  source: 'gemini' | 'browser' | 'none';
-  geminiUnavailable?: boolean;
+  source: 'browser' | 'none';
   checkResult?: SpeakingCheckResult;
   roleplayResult?: RoleplayCheckResult;
 }
@@ -478,12 +477,6 @@ export interface DashboardData {
   nextLesson: LessonSummary | null;
   totalLessons: number;
   overallPercent: number;
-}
-
-export interface TutorMessage {
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: string;
 }
 
 export interface AdminOverview {

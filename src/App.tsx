@@ -2,7 +2,6 @@ import { MessageCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AdminAccountView } from './components/AdminAccountView';
 import { AdminDashboard } from './components/AdminDashboard';
-import { AITutorView } from './components/AITutorView';
 import { AuthModal, type AuthMode } from './components/AuthModal';
 import { CurriculumView } from './components/CurriculumView';
 import { DashboardView } from './components/DashboardView';
@@ -20,7 +19,6 @@ import type {
   AudioTrack,
   DashboardData,
   FounderChatStatus,
-  Lesson,
   LessonSummary,
   LevelCode,
   LevelInfo,
@@ -64,7 +62,6 @@ function AppContent({ toast, notify }: { toast: string | null; notify: (msg: str
   const [audioTracks, setAudioTracks] = useState<AudioTrack[]>([]);
   const [selectedLevel, setSelectedLevel] = useState<LevelCode | 'ALL'>('ALL');
   const [activeLessonId, setActiveLessonId] = useState<string>('a1-01');
-  const [tutorLesson, setTutorLesson] = useState<Lesson | null>(null);
   const [verifyParam, setVerifyParam] = useState<string>('');
 
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -283,24 +280,10 @@ function AppContent({ toast, notify }: { toast: string | null; notify: (msg: str
               onBack={() => handleNavigate('curriculum')}
               onOpenLesson={handleOpenLesson}
               onRequireAuth={() => handleOpenAuth('login')}
-              onOpenTutorWithLesson={(lesson) => {
-                setTutorLesson(lesson);
-                handleNavigate('ai-tutor');
-              }}
               onProgressUpdated={async (msg) => {
                 await Promise.all([loadDashboard(), loadCurriculum()]);
                 if (msg) notify(msg);
               }}
-            />
-          )}
-
-          {view === 'ai-tutor' && (
-            <AITutorView
-              user={user}
-              contextLesson={tutorLesson}
-              onClearContextLesson={() => setTutorLesson(null)}
-              onRequireAuth={() => handleOpenAuth('login')}
-              onNotify={notify}
             />
           )}
 

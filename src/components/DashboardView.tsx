@@ -1,6 +1,6 @@
 import { ArrowRight, Award, CheckCircle2, Download, Eye, LogOut, MessageSquare, Trophy } from 'lucide-react';
 import { useState } from 'react';
-import { FEATURED_CERT_SAMPLE } from '../lib/certificateSamples';
+import { FEATURED_CERT_SAMPLE, getTurkishCertificateTitle } from '../lib/certificateSamples';
 import { useLanguage } from '../lib/i18n';
 import { getLocalizedLessonTitle } from '../lib/lesson-catalog-i18n';
 import { STORYBOOK_SKY_BG } from '../lib/images';
@@ -242,7 +242,7 @@ export function DashboardView({
                       <p className="font-mono text-xs text-[#727760] tabular-nums">
                         {cert.id} · {cert.status === 'active' ? t.dashboard.activeStatus : t.dashboard.revokedStatus}
                       </p>
-                      <h3 className="text-sm font-semibold text-[#2C221E] mt-0.5">{cert.titleUz}</h3>
+                      <h3 className="text-sm font-semibold text-[#2C221E] mt-0.5">{getTurkishCertificateTitle(cert.levelCode)}</h3>
                       <p className="text-xs text-[#7D7067] mt-0.5 tabular-nums">
                         {t.dashboard.scoreLabel} {cert.score}% · {new Date(cert.issuedAt).toLocaleDateString(dateLocale)}
                       </p>
@@ -306,16 +306,6 @@ export function DashboardView({
               {t.dashboard.quickActions}
             </h3>
             <div className="space-y-2.5">
-              <button
-                onClick={() => onNavigate('ai-tutor')}
-                className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-[#2C221E] bg-[#FBF8F5] rounded-lg hover:bg-[#F4EEE7] transition-colors cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5">
-                  <MessageSquare className="w-4 h-4 text-[#B85C4F]" />
-                  {t.dashboard.practiceTutor}
-                </span>
-                <ArrowRight className="w-4 h-4 text-[#9A8D84]" />
-              </button>
               <button
                 onClick={() => onNavigate('exams')}
                 className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-[#2C221E] bg-[#FBF8F5] rounded-lg hover:bg-[#F4EEE7] transition-colors cursor-pointer"

@@ -1,0 +1,351 @@
+{
+  "lessonId": "a1-02",
+  "language": "az",
+  "sourceHash": "91f1603f1b89e805",
+  "provider": "static",
+  "title": "Sait harmoniyası və cəm şəkilçisi",
+  "summary": "Türk dilinin əsasını böyük saitlərin ahəngi və isimlərin cəmləşmə qaydaları təşkil edir.",
+  "category": "Qrammatika",
+  "grammarTitle": "2-li sait harmoniyası (-lar / -ler)",
+  "grammarExplanation": "### Böyük sait harmoniyası (Böyük sait harmoniyası - 2 harmoniya)\nTürk dili **aqqlütinativ** bir dildir və bütün şəkilçilərin forması sözün **son saitindən** asılı olaraq seçilir. İlk və ən vacib qayda — **ikiqat (böyük) sait harmoniyası**-dır.\n\nBu qayda 8 sait hərfi **2 qrupa** bölür:\n\n| Sözün **son** saiti | Qrup adı | Cəm | Yönlük | Yerlik | Çıxışlıq |\n|---|---|---|---|---|---|\n| **a, ı, o, u** | **Qalın (kalın)** | **-lar** | **-(y)a** | **-da / -ta** | **-dan / -tan** |\n| **e, i, ö, ü** | **İncə (ince)** | **-ler** | **-(y)e** | **-de / -te** | **-den / -ten** |\n\n### Özbək dili ilə ətraflı müqayisə\nÖzbək dilində cəm üçün bir universal şəkilçi **-lar** var: *kitob**lar***, *uy**lar***, *koʻz**lar***, *maktab**lar***.\nTürk dilində sözün son saiti incədirsə, **şəkilçisi heç vaxt -lar** olmur, **-ler** olur:\n- *book* (son sait **a** qalındır) → *book**lar*** (kitablar)\n- *pen* (son sait **e** — nazik) → *pen**ler*** (karandaşlar)\n- *kapı* (son sait **ı** — qalın) → *kapı**lar*** (qapılar)\n- *kedi* (son sait **i** — nazik) → *kedi**ler*** (pişiklər)\n- *yol* (son sait **o** — qalın) → *yol**lar*** (yollar)\n- *göz* (son sait **ö** — nazik) → *göz**ler*** (gözlər)\n- *okul* (son sait **u** qalındır) → *okul**lar*** (schools)\n- *gün* (son sait **ü** — nazik) → *gün**ler*** (günlər)\n\n### Çoxhecalı sözlərdə hansı sait səsi qəbul edilir?\nXüsusilə xarici ölkələrdən götürülmüş sözlərdə qalın və incə saitlər qarışdırıla bilər. Belə hallarda, **ilk saitə** yox, yalnız **son saitə** baxın:\n- *bilgisay**a**r* → son sait **a** → *bilgisayar**lar*** (kompüterlər)\n- *television**o**n* → son sait **o** → *television**lar*** (televisions)\n- *kütüphane**e*** → son sait **e** → *kütüphane**ler*** (kitabxanalar)\n- *university**e*** → son sait **e** → *university**ler*** (universities)\n- *öğretm**e**n* → son sait **e** → *öğretmen**ler*** (müəllimlər)\n- *el**ma*** → son sait **a** → *elma**lar*** (alma)\n\n### Vacib istisna sözləri (qalın saitlə bitsələr belə, yenə də **-ler** alınır!)\nBəzi ərəb/Avropa alınma sözlərində son **l, r, p, f, t** samitləri yumşaq tələffüz olunur, buna görə də əlavə **nazik (-ler, -e, -de, -den)** olur:\n\n| İstisna söz | Düzgün cəm | Səhv ❌ | Mənası |\n|---|---|---|---|\n| **saat** | **saatler** | *saatlar* | saatlar |\n| **harf** | **harfler** | *harflar* | hərflər |\n| **kalp** | **kalpler** | *kalplar* | ürəklər |\n| **hayal** | **hayaller** | *hayallar* | xəyallar / arzular |\n| **misal** | **misaller** | *misallar* | misallar |\n| **rol** | **roller** | *rollar* | rollar |\n| **alkol** | **alkoller** | *alkollar* | spirtlər |\n| **gol** | **goller** | *gollar* | qollar |\n| **petrol** | **petroller** | *petrollar* | neft növləri |\n| **sembol** | **semboller** | *sembollar* | simvollar |\n| **seyahat** | **seyahatler** | *seyahatlar* | səyahətlər |\n\n### Say və miqdar sözlərindən sonra cəm halı istifadə olunmur!\nTürk dilinin çox sərt qaydası: **saydan** (*bir, iki, beş, yüz*) və ya **kəmiyyət sözündən** (*birçok, birki, çok, az, kaç, her*) sonra isim **həmişə təkdə** yazılır:\n- **üç kitab** ✅ (*üç kitab* ❌) — üç kitab\n- **beş tələbə** ✅ (*beş tələbə* ❌) — beş tələbə\n- **çox şəhər** ✅ (*çox şəhər* ❌) — çox şəhər\n- **bir neçə gün** ✅ (*bir neçə gün* ❌) — bir neçə gün\n- **neçə qələm?** ✅ (*neçə qələm?* ❌) - neçə qələm?\n- **İstisnalar (tarixi/ədəbi adlar):** *Üç Muşketyor* (Üç Muşketyor), *Yeddi Cırtdan* (Yeddi Cırtdan), *Qırx Oğru* (Qırx Oğru).\n\n### \"This / That / That\" — işarə əvəzliklərində cəm halında\n- **Bu kitab / Bunlar** (Bu kitab / Bunlar — son)\n- **Şu masa / Şunlar** (O masa / Analar - orta məsafə)\n- **O ev / Onlar** (O ev / Onlar uzaqdadır)\n*(Qeyd: \"Bunlar kitablardır**\" düzgündür, amma **\"Bunlar kitablardır\"** deyil — düzgündür: **\"Bunlar kitablardır\"**!)*\n\n> Diqqət: 2 ümumi səhv:\n> 1) *Elma* sözü **e** ilə başladığı üçün *elmalar* deyilir ❌ → son sait **a**, deməli **elmalar** ✅.\n> 2) *Beş kitab oxudum* ❌ → bir rəqəm var, deməli **Beş kitab oxudum** ✅.\n\n> Praktik məşq (özünüzü yoxlayın):\n> - *masa* → **masalar** (son sait *a*)\n> - *stul* → **stullar** (son sait *e*)\n> - *otobüs* → **otobüsler** (son sait *ü*)\n> - *saat* → **saatler** (istisna!)",
+  "grammarExamples": [
+    {
+      "uz": "Masanın üstündə üç kitab və beş dəftər var.",
+      "noteUz": "-lar/-ler ədədindən sonra əlavə olunmur."
+    },
+    {
+      "uz": "Kitablar çantada, qələmlər isə masanın üstündədir.",
+      "noteUz": "a → -lar (kitablar); e → -ler (karandaşlar)"
+    },
+    {
+      "uz": "Bu küçə köhnə evlər və hündür binalarla əhatə olunmuşdur.",
+      "noteUz": "ev + ler (e thin); building + s (qalın)"
+    },
+    {
+      "uz": "Saatlar keçir, amma hələ də xəbər yoxdur.",
+      "noteUz": "Vacib istisna: saat \"a\" ilə bitsə belə, yenə də -ler olacaq"
+    },
+    {
+      "uz": "Türkiyədə bir çox tarixi şəhərlər və muzeylər var.",
+      "noteUz": "\"çox\" sözündən sonra tək isim gəlir"
+    },
+    {
+      "uz": "Uşaqların böyük xəyalları və təmiz qəlbləri var.",
+      "noteUz": "İstisnalar: yuxu → xəyallar, ürək → ürəklər"
+    },
+    {
+      "uz": "Kitabxanalarda minlərlə kompüter və masa var.",
+      "noteUz": "kitabxana → -ler (e); kompüter → -lar (son sait a)"
+    },
+    {
+      "uz": "Pişiklər və itlər həyətdə birlikdə oynayırlar.",
+      "noteUz": "kedi + ler (i); it + ler (e)"
+    },
+    {
+      "uz": "Bu əlifbada neçə hərf var? — İyirmi doqquz hərf.",
+      "noteUz": "sual sözü olan \"kaç\"dan sonrakı tək forma"
+    },
+    {
+      "uz": "Matçda çox gözəl qollar vuruldu.",
+      "noteUz": "İstisna sözü: qol → qollar (\"qol\" deyil)"
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-a102-1",
+      "meaningUz": "kitab",
+      "exampleUz": "Kitablar masanın üstündədir."
+    },
+    {
+      "id": "v-a102-2",
+      "meaningUz": "qələm / karandaş",
+      "exampleUz": "Qələmlər çantadadır."
+    },
+    {
+      "id": "v-a102-3",
+      "meaningUz": "tələbə",
+      "exampleUz": "Şagirdlər sinifdədirlər."
+    },
+    {
+      "id": "v-a102-4",
+      "meaningUz": "masa",
+      "exampleUz": "Masalar təmizdir."
+    },
+    {
+      "id": "v-a102-5",
+      "meaningUz": "çanta",
+      "exampleUz": "Bu çanta böyükdür."
+    },
+    {
+      "id": "v-a102-x01",
+      "meaningUz": "Dəftər",
+      "exampleUz": "Dəftərlər masanın üstündədir."
+    },
+    {
+      "id": "v-a102-x02",
+      "meaningUz": "Silgi",
+      "exampleUz": "Silgini götürə bilərəmmi?"
+    },
+    {
+      "id": "v-a102-x03",
+      "meaningUz": "Qara lövhə",
+      "exampleUz": "Müəllim lövhədə yazır."
+    },
+    {
+      "id": "v-a102-x04",
+      "meaningUz": "Sinif/auditoriya",
+      "exampleUz": "Bu gün sinif otaqları təmizdir."
+    },
+    {
+      "id": "v-a102-x05",
+      "meaningUz": "Məktəb",
+      "exampleUz": "Məktəblər sentyabr ayında açılır."
+    },
+    {
+      "id": "v-a102-x06",
+      "meaningUz": "Universitet",
+      "exampleUz": "Mən universitet tələbəsiyəm."
+    },
+    {
+      "id": "v-a102-x07",
+      "meaningUz": "Stul",
+      "exampleUz": "Sinifdə iyirmi stul var."
+    },
+    {
+      "id": "v-a102-x08",
+      "meaningUz": "Qapı",
+      "exampleUz": "Qapını bağlayacaqsan?"
+    },
+    {
+      "id": "v-a102-x09",
+      "meaningUz": "Pəncərə",
+      "exampleUz": "Pəncərələr açıqdır."
+    },
+    {
+      "id": "v-a102-x10",
+      "meaningUz": "Divar",
+      "exampleUz": "Divarda xəritə var."
+    },
+    {
+      "id": "v-a102-x11",
+      "meaningUz": "Xəritə",
+      "exampleUz": "Bu, Türkiyənin xəritəsidir."
+    },
+    {
+      "id": "v-a102-x12",
+      "meaningUz": "Lüğət",
+      "exampleUz": "Lüğətlər çantadadır."
+    },
+    {
+      "id": "v-a102-x13",
+      "meaningUz": "Qovluq/fayl",
+      "exampleUz": "Cildlər rəfdədir."
+    },
+    {
+      "id": "v-a102-x14",
+      "meaningUz": "Kompüter",
+      "exampleUz": "Kompüterlər yenidir."
+    },
+    {
+      "id": "v-a102-x15",
+      "meaningUz": "Telefon",
+      "exampleUz": "Telefonları səssiz rejimdə saxlayın."
+    },
+    {
+      "id": "v-a102-x16",
+      "meaningUz": "Eynəklər",
+      "exampleUz": "Eynəyimi tapa bilmirəm."
+    },
+    {
+      "id": "v-a102-x17",
+      "meaningUz": "Açar",
+      "exampleUz": "Açarlar cibimdədir."
+    },
+    {
+      "id": "v-a102-x18",
+      "meaningUz": "Çiçək",
+      "exampleUz": "Bağda çiçəklər açdı."
+    },
+    {
+      "id": "v-a102-x19",
+      "meaningUz": "Ağac",
+      "exampleUz": "Ağaclar yaşıl rəngə boyandı."
+    },
+    {
+      "id": "v-a102-x20",
+      "meaningUz": "Ev",
+      "exampleUz": "Evlər çox genişdir."
+    },
+    {
+      "id": "v-a102-x21",
+      "meaningUz": "Avtomobil",
+      "exampleUz": "Maşınlar sürətlə gedir."
+    },
+    {
+      "id": "v-a102-x22",
+      "meaningUz": "Avtobus",
+      "exampleUz": "Avtobuslar vaxtında çatır."
+    },
+    {
+      "id": "v-a102-x23",
+      "meaningUz": "Şəhər",
+      "exampleUz": "Bu şəhərlər tarixi abidələrdir."
+    },
+    {
+      "id": "v-a102-x24",
+      "meaningUz": "Kənd",
+      "exampleUz": "Kəndlər çox sakitdir."
+    },
+    {
+      "id": "v-a102-x25",
+      "meaningUz": "Ölkə",
+      "exampleUz": "Müxtəlif ölkələrdən tələbələr var."
+    },
+    {
+      "id": "v-a102-x26",
+      "meaningUz": "İnsan",
+      "exampleUz": "İnsanlar parkda gəzirlər."
+    },
+    {
+      "id": "v-a102-x27",
+      "meaningUz": "Uşaq",
+      "exampleUz": "Uşaqlar bağçada oynayırlar."
+    },
+    {
+      "id": "v-a102-x28",
+      "meaningUz": "Qadın",
+      "exampleUz": "Qadınlar söhbət edirlər."
+    },
+    {
+      "id": "v-a102-x29",
+      "meaningUz": "Kişi / şəxs",
+      "exampleUz": "Bu şəxs müəllimdir."
+    },
+    {
+      "id": "v-a102-x30",
+      "meaningUz": "Pişik",
+      "exampleUz": "İstanbulda çoxlu pişik var."
+    },
+    {
+      "id": "v-a102-x31",
+      "meaningUz": "İt",
+      "exampleUz": "İtlər sadiq heyvanlardır."
+    },
+    {
+      "id": "v-a102-x32",
+      "meaningUz": "Quş",
+      "exampleUz": "Göydə quşlar uçur."
+    },
+    {
+      "id": "v-a102-x33",
+      "meaningUz": "Alma",
+      "exampleUz": "Almalar təzə və şirindir."
+    },
+    {
+      "id": "v-a102-x34",
+      "meaningUz": "Çörək",
+      "exampleUz": "Zəhmət olmasa, iki çörək."
+    },
+    {
+      "id": "v-a102-x35",
+      "meaningUz": "Su",
+      "exampleUz": "Bir stəkan su verə bilərəmmi?"
+    },
+    {
+      "id": "v-a102-x36",
+      "meaningUz": "Çay",
+      "exampleUz": "Çaylar hazırdır."
+    },
+    {
+      "id": "v-a102-x37",
+      "meaningUz": "Qəhvə",
+      "exampleUz": "Qəhvələr çox dadlıdır."
+    },
+    {
+      "id": "v-a102-x38",
+      "meaningUz": "Şüşə",
+      "exampleUz": "Eynəklər mətbəxdədir."
+    },
+    {
+      "id": "v-a102-x39",
+      "meaningUz": "Boşqab",
+      "exampleUz": "Boşqablarınızı masanın üstünə qoyun."
+    },
+    {
+      "id": "v-a102-x40",
+      "meaningUz": "Qaşıq",
+      "exampleUz": "Şorba üçün bir qaşıq lazımdır."
+    },
+    {
+      "id": "v-a102-x41",
+      "meaningUz": "Çəngəl",
+      "exampleUz": "Çəngəllər təmizdir."
+    },
+    {
+      "id": "v-a102-x42",
+      "meaningUz": "Bıçaq",
+      "exampleUz": "Bıçaq itidir."
+    },
+    {
+      "id": "v-a102-x43",
+      "meaningUz": "Geyim",
+      "exampleUz": "Paltarlar şkafdadır."
+    },
+    {
+      "id": "v-a102-x44",
+      "meaningUz": "Ayaqqabılar",
+      "exampleUz": "Ayaqqabılarım rahatdır."
+    },
+    {
+      "id": "v-a102-x45",
+      "meaningUz": "Baş geyimləri",
+      "exampleUz": "Günəşdə şapka geyin."
+    },
+    {
+      "id": "v-a102-x46",
+      "meaningUz": "Şəkil",
+      "exampleUz": "Şəkillər əla çıxdı."
+    },
+    {
+      "id": "v-a102-x47",
+      "meaningUz": "Sual",
+      "exampleUz": "Suallar asan idi."
+    },
+    {
+      "id": "v-a102-x48",
+      "meaningUz": "Nümunə",
+      "exampleUz": "Bu nümunələr çox başa düşüləndir."
+    },
+    {
+      "id": "v-a102-x49",
+      "meaningUz": "Cəm",
+      "exampleUz": "Cəm şəkilçisi -lar və ya -ler-dir."
+    },
+    {
+      "id": "v-a102-x50",
+      "meaningUz": "Birlik",
+      "exampleUz": "Bu söz təkdir."
+    },
+    {
+      "id": "v-a102-x51",
+      "meaningUz": "Qalın sait",
+      "exampleUz": "A, ı, o, u qalın saitlərdir."
+    },
+    {
+      "id": "v-a102-x52",
+      "meaningUz": "İncə sait",
+      "exampleUz": "E, i, ö, ü incə saitlərdir."
+    }
+  ],
+  "dialogue": [
+    "Uşaqlar, çantanızda nə var?",
+    "Müəllim, çantamda iki dəftər və üç qələm var.",
+    "Çantamda kitablar, pozanlar və lüğət var.",
+    "Çox yaxşı! Sinifdə neçə şagird var?",
+    "Sinifdə on iki şagird var. Partalar və stullar təmizdir.",
+    "Diqqət edin: biz «iki defterler» deyil, «iki defter» deyirik!",
+    "Başa düşürəm! Əgər bu rəqəmdirsə, cəm şəkilçisi əlavə olunmur. Təşəkkür edirəm!"
+  ],
+  "listeningTranslation": "Bu bizim sinif otağımızdır. Sinif otağı böyük və işıqlıdır. İçəridə yeni masalar, rahat stullar və böyük pəncərələr var. Divarda xəritələr və rəngarəng şəkillər asılıb. Masamda dörd kitab, bir dəftər və qırmızı qələm var. Bağda isə gözəl çiçəklər, hündür ağaclar və şirin pişiklər var. Şagirdlər məktəbdə hər gün yeni sözlər öyrənirlər.",
+  "updatedAt": "2026-12-29T14:25:58.834Z"
+}

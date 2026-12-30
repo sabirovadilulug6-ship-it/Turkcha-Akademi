@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { apiRequest } from '../lib/api';
 import { useLanguage } from '../lib/i18n';
 import { STORYBOOK_BOSPHORUS_BG } from '../lib/images';
+import { getTurkishCertificateTitle } from '../lib/certificateSamples';
 import { generateCertificateQrDataUrl } from '../lib/pdfCertificate';
 import type { CertificateVerificationRecord } from '../types/academy';
 
@@ -143,7 +144,7 @@ export function VerifyCertView({ initialCertId = '' }: VerifyCertViewProps) {
 
                 <div>
                   <p className="text-xs text-[#7D7067]">{t.verify.certLabel}</p>
-                  <p className="text-sm font-semibold text-[#2C221E]">{result.certificate.titleUz}</p>
+                  <p className="text-sm font-semibold text-[#2C221E]">{getTurkishCertificateTitle(result.certificate.levelCode)}</p>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2 text-xs">

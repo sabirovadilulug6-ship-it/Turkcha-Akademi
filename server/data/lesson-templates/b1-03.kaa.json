@@ -1,0 +1,345 @@
+{
+  "lessonId": "b1-03",
+  "language": "kaa",
+  "sourceHash": "static-b103-kk",
+  "provider": "static",
+  "title": "Kósemsheler: -arak, -ınca, -madan",
+  "summary": "Eki is-qimıldı bir jatıq sóylemge biriktiru tásilderi.",
+  "category": "Kósemsheler",
+  "grammarTitle": "Qimıl tásili men uaqıt baylanıstırushıları",
+  "grammarExplanation": "### Kósemsheler (Zarf-Fiiller) — oydı jatıq ári tabiǵi baylanıstıru\nA1–A2 deńgeyinde biz eki bólek qısqa sóylem quraytın edik (*\"Müzik dinledi. Ders çalıştı.\"*). B1 deńgeyinde **kósemsheler** arqılı olardı bir ádemi, jatıq sóylemge biriktiremiz: *\"Müzik dinle**yerek** ders çalıştı.\"*\n\n### Eń mańızdı 5 kósemshe kestesi\n\n| Qosımsha | Qızmeti / Maǵınası | Dauıstı úylesimi | Mısal | Audarması |\n|---|---|---|---|---|\n| **-(y)arak / -(y)erek** | **Tásil / qural / birge** | 2-lik | *Gülümse**yerek** içeri girdi.* | Kúlimdep ishke kirdi. |\n| **-(y)ınca / -(y)ince / -(y)unca / -(y)ünce** | **Birden jalǵasu** | 4-tik | *Eve var**ınca** beni ara.* | Úyge jetken soń maǵan xabarlas. |\n| **-madan / -meden** | **Istemey turıp / burın** | 2-lik | *Düşün**meden** karar verme.* | Oylanbay sheshim qabıldama. |\n| **-(y)ıp / -(y)ip / -(y)up / -(y)üp** | **Bir shaqtaǵı retti is** | 4-tik | *Kapıyı aç**ıp** içeri girdi.* | Esikti ashıp ishke kirdi. |\n| **-a ... -a / -e ... -e** | **Qaytalanǵan tásil** | 2-lik | *Koş**a** koş**a** geldi.* | Júgire-júgire keldi. |\n\n### Názik ayırmashılıqtar — qaysısın qashan tańdaymız?\n1. **-(y)arak jáne -(y)ıp ayırmashılıǵı:**\n   - **-(y)arak** — negizgi istiń **qalay / qanday jolmen** orındalǵanın bildiredi (*Kitap **okuyarak** Türkçe öğrendim.* — kitap oqu arqılı úyrendim).\n   - **-(y)ıp** — bir is **ayaqtalıp, artınan ekinshisi** bastalǵanın bildiredi (*Markete **gidip** ekmek aldım.* — dúkenge barıp, nan aldım).\n   - *(Mańızdı: **-(y)ıp** qoldanǵanda birinshi etistikke shaq/jaq jalǵanbaydı! *Gidipim aldım* ❌ → **Gidip aldım** ✅.)*\n2. **-(y)ınca («...ǵan soń / ...ısımen»):**\n   - *Haberi duy**unca** çok sevindik.* (Xabardı esti salısımen qattı quandıq.)\n   - *Hava kararı**nca** eve döndük.* (Qarańǵı túsken soń úyge qayttıq — eki **bólek bastauısh** ta boluı múmkin!)\n3. **-madan / -meden-niń 2 maǵınası:**\n   - Isti jasamay: *Kahvaltı yap**madan** çıktım.* (Tańǵı as ishpey shıqtım.)\n   - «Burın» (*-madan önce*): *Uyu**madan** (önce) dişlerimi fırçalarım.* (Uyıqtamas burın tisimdi tazalaymın.)\n4. **«-a ... -a» qosarlanǵan kósemshesi:**\n   - *Ağla**ya** ağla**ya** anlattı.* (Jılay-jılay aytıp berdi.)\n   - *Güle güle!* («Kúlip-oynap, aman-esen barıńız!») — dál osı grammatikalıq qalıp!\n\n### Jalǵaushı «y» jáne dauıssız dıbıstıń uyańdanuı\nDauıstı dıbıspen ayaqtalǵan etistikterde **«y»** qosıladı: *oku**y**arak*, *izle**y**ince*, *hazırla**y**ıp*, *bekle**y**e bekle**y**e*.\n**gitmek / etmek** etistikteri munda da uyańdaydı: *gi**d**ip*, *gi**d**erek*, *gi**d**ince*, *yardım e**d**erek*.\n\n> Nazar audarıńız: **-(y)ıp** formasınıń **bolımsız** maǵınası úshin *-mayıp/-meyip* ornına kóbine **-madan/-meden** qoldanıladı: *\"Kahvaltı yapmayıp gittim\"* ❌ (tabiǵi emes) → **\"Kahvaltı yapmadan gittim.\"** ✅.",
+  "grammarExamples": [
+    {
+      "uz": "Kún sayın kitap oqıp jáne tıńdap, sózdik qorımdı molayttım.",
+      "noteUz": "Tásil/qural: oku + y + arak, dinle + y + erek"
+    },
+    {
+      "uz": "Xabardı esti salısımen birden áuejayǵa júgirdi.",
+      "noteUz": "Birden jalǵasu: duy + unca (4-tik dauıstı)"
+    },
+    {
+      "uz": "Mátindi muqiyat oqımay, suraqtarǵa jauap berme.",
+      "noteUz": "Istemey turıp: oku + madan"
+    },
+    {
+      "uz": "Shabadanın dayındap, esikten sırtqa shıqtı.",
+      "noteUz": "Retti qimıl: hazırla + y + ıp"
+    },
+    {
+      "uz": "Bala anasına qarap, quanıshpen kúlimdedi.",
+      "noteUz": "Bir mezgildegi kúy: bak + arak"
+    },
+    {
+      "uz": "Úyge barıp, biraz demalamın, sosın saǵan xabarlasamın.",
+      "noteUz": "git- → gid- uyańdanuı + -ip"
+    },
+    {
+      "uz": "Jańbır toqtaǵan soń, bárimiz sırtqa seruenge shıqtıq.",
+      "noteUz": "Eki bólek bastauısh: «yağmur» jáne «biz» (-unca)"
+    },
+    {
+      "uz": "Studentter emtixan zalına sóylese-sóylese kirdi.",
+      "noteUz": "Qaytalanǵan tásil: konuşa konuşa"
+    },
+    {
+      "uz": "Múldem toqtamay, úsh saǵat boyı tanıstırılım ústinde jumıs istedik.",
+      "noteUz": "hiç + -madan = múldem ...may"
+    },
+    {
+      "uz": "Avtobustan túsip, ońǵa burıla salısımen kitapxananı kóresiz.",
+      "noteUz": "Eki kósemshe bir sóylemde: -ip + -ünce"
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-b103-1",
+      "meaningUz": "kúlimdeu",
+      "exampleUz": "Kúlimdep jauap berdi."
+    },
+    {
+      "id": "v-b103-2",
+      "meaningUz": "jetu / baru",
+      "exampleUz": "Áuejayǵa jettik."
+    },
+    {
+      "id": "v-b103-3",
+      "meaningUz": "oylanu",
+      "exampleUz": "Oylanbay sheshim qabıldama."
+    },
+    {
+      "id": "v-b103-4",
+      "meaningUz": "birden / dereu",
+      "exampleUz": "Xabardı alǵan boyda dereu keldi."
+    },
+    {
+      "id": "v-b103-x01",
+      "meaningUz": "Júgirip",
+      "exampleUz": "Júgirip ishke kirdi."
+    },
+    {
+      "id": "v-b103-x02",
+      "meaningUz": "Jayau júrip",
+      "exampleUz": "Mektepke jayau baramın."
+    },
+    {
+      "id": "v-b103-x03",
+      "meaningUz": "Jılap",
+      "exampleUz": "Bala jılap janımızǵa keldi."
+    },
+    {
+      "id": "v-b103-x04",
+      "meaningUz": "Ayqaylap",
+      "exampleUz": "Ayqaylap sóyleme."
+    },
+    {
+      "id": "v-b103-x05",
+      "meaningUz": "Sıbırlap",
+      "exampleUz": "Qulaǵıma sıbırlap ayttı."
+    },
+    {
+      "id": "v-b103-x06",
+      "meaningUz": "Jatıp / sozılıp",
+      "exampleUz": "Divanda jatıp kitap oqıdı."
+    },
+    {
+      "id": "v-b103-x07",
+      "meaningUz": "Oqıp",
+      "exampleUz": "Kóp oqıp dúnietanımın keńeytti."
+    },
+    {
+      "id": "v-b103-x08",
+      "meaningUz": "Tıńdap",
+      "exampleUz": "Podkast tıńdap úyrenip júrmin."
+    },
+    {
+      "id": "v-b103-x09",
+      "meaningUz": "Jazıp",
+      "exampleUz": "Sózderdi jazıp jattaymın."
+    },
+    {
+      "id": "v-b103-x10",
+      "meaningUz": "Qaytalap",
+      "exampleUz": "Dauıstap qaytalap oqı."
+    },
+    {
+      "id": "v-b103-x11",
+      "meaningUz": "Zerttep",
+      "exampleUz": "Taqırıptı zerttep dayındadı."
+    },
+    {
+      "id": "v-b103-x12",
+      "meaningUz": "Asıǵıp",
+      "exampleUz": "Asıǵıp úyden shıqtı."
+    },
+    {
+      "id": "v-b103-x13",
+      "meaningUz": "Muqiyat / zeyinmen",
+      "exampleUz": "Sózderdi muqiyat taldadı."
+    },
+    {
+      "id": "v-b103-x14",
+      "meaningUz": "Sabırmen",
+      "exampleUz": "Kezegin sabırmen kútti."
+    },
+    {
+      "id": "v-b103-x15",
+      "meaningUz": "Qalamay / bilmey",
+      "exampleUz": "Bilmey renjitip aldım, keshirińiz."
+    },
+    {
+      "id": "v-b103-x16",
+      "meaningUz": "Qaramay",
+      "exampleUz": "Sózdikke qaramay audardı."
+    },
+    {
+      "id": "v-b103-x17",
+      "meaningUz": "Suramay",
+      "exampleUz": "Suramay alma, ótinemin."
+    },
+    {
+      "id": "v-b103-x18",
+      "meaningUz": "Kútpey",
+      "exampleUz": "Kútpey jolǵa shıqtıq."
+    },
+    {
+      "id": "v-b103-x19",
+      "meaningUz": "Toqtamay",
+      "exampleUz": "Toqtamay úsh saǵat jumıs istedi."
+    },
+    {
+      "id": "v-b103-x20",
+      "meaningUz": "Sharshamay",
+      "exampleUz": "Sharshamay jattıǵıp júr."
+    },
+    {
+      "id": "v-b103-x21",
+      "meaningUz": "Bayqamay",
+      "exampleUz": "Bayqamay eki saǵat ótti."
+    },
+    {
+      "id": "v-b103-x22",
+      "meaningUz": "Oyanǵan soń",
+      "exampleUz": "Oyanǵan soń betimdi juamın."
+    },
+    {
+      "id": "v-b103-x23",
+      "meaningUz": "Kelgen soń",
+      "exampleUz": "Úyge kelgen soń maǵan xabarlas."
+    },
+    {
+      "id": "v-b103-x24",
+      "meaningUz": "Kórgen soń",
+      "exampleUz": "Seni kórgen soń qattı quandım."
+    },
+    {
+      "id": "v-b103-x25",
+      "meaningUz": "Estigen soń",
+      "exampleUz": "Xabardı estigen soń tań qaldım."
+    },
+    {
+      "id": "v-b103-x26",
+      "meaningUz": "Ayaqtalǵan soń",
+      "exampleUz": "Sabaq ayaqtalǵan soń kitapxanaǵa óttik."
+    },
+    {
+      "id": "v-b103-x27",
+      "meaningUz": "Bastalǵan soń",
+      "exampleUz": "Jańbır bastalǵan soń úyge qayttıq."
+    },
+    {
+      "id": "v-b103-x28",
+      "meaningUz": "Túsingen soń",
+      "exampleUz": "Erejeni túsingen soń ońay boldı."
+    },
+    {
+      "id": "v-b103-x29",
+      "meaningUz": "Alıstau",
+      "exampleUz": "Qaladan alıstaǵan soń jeńildep qaldım."
+    },
+    {
+      "id": "v-b103-x30",
+      "meaningUz": "Jaqındau",
+      "exampleUz": "Emtixan jaqındaǵan soń qobaljıdım."
+    },
+    {
+      "id": "v-b103-x31",
+      "meaningUz": "Kire salısımen",
+      "exampleUz": "Úyge kire salısımen shay demdedi."
+    },
+    {
+      "id": "v-b103-x32",
+      "meaningUz": "Tura salısımen",
+      "exampleUz": "Tura salısımen su ishemin."
+    },
+    {
+      "id": "v-b103-x33",
+      "meaningUz": "Oralǵan sayın",
+      "exampleUz": "Qaraǵan sayın ádemi bolıp keledi."
+    },
+    {
+      "id": "v-b103-x34",
+      "meaningUz": "Barǵan sayın",
+      "exampleUz": "Túrik tilim barǵan sayın jaqsaruda."
+    },
+    {
+      "id": "v-b103-x35",
+      "meaningUz": "Istegen sayın",
+      "exampleUz": "Jattıqqan sayın tezirek sheshesiń."
+    },
+    {
+      "id": "v-b103-x36",
+      "meaningUz": "Turaqtı / úzdiksiz",
+      "exampleUz": "Turaqtı jattıǵu mindetti."
+    },
+    {
+      "id": "v-b103-x37",
+      "meaningUz": "Kenetten",
+      "exampleUz": "Kenetten jarıq óshti."
+    },
+    {
+      "id": "v-b103-x38",
+      "meaningUz": "Bir sátte",
+      "exampleUz": "Bir sátte tınıshtıq ornadı."
+    },
+    {
+      "id": "v-b103-x39",
+      "meaningUz": "Aqırın / jaylap",
+      "exampleUz": "Esikti aqırın japtı."
+    },
+    {
+      "id": "v-b103-x40",
+      "meaningUz": "Únsiz",
+      "exampleUz": "Únsiz ornınan turdı."
+    },
+    {
+      "id": "v-b103-x41",
+      "meaningUz": "Batıldıqpen",
+      "exampleUz": "Batıldıqpen sóyledi."
+    },
+    {
+      "id": "v-b103-x42",
+      "meaningUz": "Shın júrekten",
+      "exampleUz": "Shın júrekten raqmet."
+    },
+    {
+      "id": "v-b103-x43",
+      "meaningUz": "Qızıǵushılıqpen",
+      "exampleUz": "Nátijeni qızıǵushılıqpen kútip júrmin."
+    },
+    {
+      "id": "v-b103-x44",
+      "meaningUz": "Úmitpen",
+      "exampleUz": "Bolashaqqa úmitpen qaraymın."
+    },
+    {
+      "id": "v-b103-x45",
+      "meaningUz": "Kúlip",
+      "exampleUz": "Kúlip amandastı."
+    },
+    {
+      "id": "v-b103-x46",
+      "meaningUz": "Qol bulǵap qoshtasu",
+      "exampleUz": "Qol bulǵap ketti."
+    },
+    {
+      "id": "v-b103-x47",
+      "meaningUz": "Tınıs alu",
+      "exampleUz": "Tereń tınıs alıp bastadı."
+    },
+    {
+      "id": "v-b103-x48",
+      "meaningUz": "Kóz júgirtu",
+      "exampleUz": "Mátinge kóz júgirtip oqıdım."
+    },
+    {
+      "id": "v-b103-x49",
+      "meaningUz": "Sonımen qatar",
+      "exampleUz": "Jumıs istep, sonımen qatar oqıp júr."
+    },
+    {
+      "id": "v-b103-x50",
+      "meaningUz": "Onıń ústine",
+      "exampleUz": "Arzan, onıń ústine óte sapalı."
+    },
+    {
+      "id": "v-b103-x51",
+      "meaningUz": "Eriksiz",
+      "exampleUz": "Eriksiz kúlip jiberdim."
+    },
+    {
+      "id": "v-b103-x52",
+      "meaningUz": "Olay bolsa",
+      "exampleUz": "Olay bolsa, qazir bastayıq."
+    }
+  ],
+  "dialogue": [
+    "Túrik tilinde osınshama jatıq sóyleuge qalay qol jetkizdiń?",
+    "Kún sayın qaldırmay podkast tıńdap, dauıstap oqıp jattıqtım.",
+    "Jańa sóz kórgende birden sózdikke qaraysıń ba?",
+    "Joq, aldımen sóylemdi tolıq oqıp, maǵınasın boljauǵa tırısamın.",
+    "Óte aqıldı ádis eken! Al men jattap alıp, tez umıtıp qalatınmın.",
+    "Túsinbey jattau berik bolmaydı. Óz sóylemderińdi qurıp úyrenseń, umıtpaysıń."
+  ],
+  "listeningTranslation": "Ótken ayda jańa jobanı tapsıruımız kerek edi. Komanda bolıp tańerteń erte jinalıp, mindetterdi bólip aldıq. Eshkim shaǵımdanbay, óz jauapkershiligin orındadı. Túske jaqın derekterdi tekserip jatqanda shaǵın qateni bayqap, uaqıt joǵaltpay túzettik. Keshke esepti basshıǵa tanıstırǵanda óte jaqsı pikir aldıq. Birlesip jumıs istep, eń qiın isterdi de ońay sheshuge boladı.",
+  "updatedAt": "2026-12-29T14:45:00.000Z"
+}

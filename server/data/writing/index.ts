@@ -3,6 +3,8 @@ import type {
   WritingModelAnswer,
   WritingPack,
 } from '../../../src/types/academy.ts';
+import { WRITING_FEEDBACK_I18N } from '../checker-i18n.ts';
+import type { QuizLang } from '../quiz-i18n.ts';
 import { WRITING_A1 } from './a1.ts';
 import { WRITING_A2 } from './a2.ts';
 import { WRITING_B1 } from './b1.ts';
@@ -59,7 +61,12 @@ function normalizeTurkish(text: string): string {
 /**
  * Free, Turkish-aware server-side writing evaluation.
  */
-export function checkLessonWriting(lessonId: string, rawText: string): WritingCheckResult {
+export function checkLessonWriting(
+  lessonId: string,
+  rawText: string,
+  lang: QuizLang = 'uz',
+): WritingCheckResult {
+  const wf = WRITING_FEEDBACK_I18N[lang] || WRITING_FEEDBACK_I18N.uz;
   const pack = ALL_WRITING_PACKS[lessonId];
   if (!pack) {
     throw new Error('LESSON_NOT_FOUND');
@@ -113,30 +120,39 @@ export function checkLessonWriting(lessonId: string, rawText: string): WritingCh
 
   const score = Math.min(100, lengthScore + phraseScore + structureScore);
 
+  const wordUnitMap: Record<QuizLang, string> = {
+    uz: 'soʻz',
+    ru: 'слов',
+    en: 'words',
+    tg: 'калима',
+    kaa: 'sóz',
+    kk: 'сөз',
+    az: 'söz',
+    tr: 'kelime',
+  };
+  const localizedRecommended =
+    lang === 'uz'
+      ? pack.recommendedWords
+      : pack.recommendedWords.replace(/so[ʻ'’]z/gi, wordUnitMap[lang]);
+
   const tipsUz: string[] = [];
   if (wordCount < pack.minWords) {
-    tipsUz.push(
-      `Matnni yana ${pack.minWords - wordCount} ta soʻzga kengaytiring (tavsiya etilgan hajm: ${pack.recommendedWords}).`
-    );
+    tipsUz.push(wf.expandWords(pack.minWords - wordCount, localizedRecommended));
   }
   if (missingPhrases.length > 0) {
-    tipsUz.push(
-      `Quyidagi tavsiya etilgan iboralarni ham qoʻshishga harakat qiling: ${missingPhrases.join(', ')}.`
-    );
+    tipsUz.push(wf.addPhrases(missingPhrases.join(', ')));
   }
   if (!hasCapitalization) {
-    tipsUz.push('Birinchi gapni katta harf bilan boshlang.');
+    tipsUz.push(wf.startCapital);
   }
   if (!hasPunctuation) {
-    tipsUz.push('Matn oxiriga nuqta (.), undov (!) yoki soʻroq (?) belgisini qoʻying.');
+    tipsUz.push(wf.endPunctuation);
   }
   if (sentenceCount < 2 && wordCount >= 8) {
-    tipsUz.push('Fikrlaringizni kamida 2–3 ta alohida gapga boʻlib yozing.');
+    tipsUz.push(wf.splitSentences);
   }
   if (tipsUz.length === 0) {
-    tipsUz.push(
-      'Ajoyib ish! Hajm, kalit iboralar va tinish belgilari aʼlo darajada. Endi namuna javob bilan solishtirib koʻring.'
-    );
+    tipsUz.push(wf.greatWork);
   }
 
   return {

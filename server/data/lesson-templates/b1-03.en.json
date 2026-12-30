@@ -1,0 +1,345 @@
+{
+  "lessonId": "b1-03",
+  "language": "en",
+  "sourceHash": "7619b2a6f51dc72d",
+  "provider": "static",
+  "title": "Adverbial Verb Forms (Converbs): -arak, -ınca, -madan",
+  "summary": "Ways to combine two actions into one fluent sentence.",
+  "category": "Friends",
+  "grammarTitle": "Manner and Time Converbs (Zarf-Fiiller)",
+  "grammarExplanation": "### Adverbial Verb Forms (Zarf-Fiiller) — Connecting Ideas Smoothly\nAt A1–A2, we built two separate short sentences (*\"Müzik dinledi. Ders çalıştı.\"*). At B1, we use **converbs (gerunds)** to combine them into one smooth, natural Turkish sentence: *\"Müzik dinle**yerek** ders çalıştı.\"*\n\n### Table of the 5 Most Important Converbs\n| Suffix | Function / Meaning | Vowel harmony | Turkish example | Translation |\n|---|---|---|---|---|\n| **-(y)arak / -(y)erek** | **Manner / means / simultaneously** | 2-way | *Gülümse**yerek** içeri girdi.* | She entered smiling. |\n| **-(y)ınca / -(y)ince / -(y)unca / -(y)ünce** | **Immediate sequence** | 4-way | *Eve var**ınca** beni ara.* | Call me as soon as you get home. |\n| **-madan / -meden** | **Without doing / before** | 2-way | *Düşün**meden** karar verme.* | Don't decide without thinking. |\n| **-(y)ıp / -(y)ip / -(y)up / -(y)üp** | **Sequential actions (same tense)** | 4-way | *Kapıyı aç**ıp** içeri girdi.* | He opened the door and went inside. |\n| **-a ... -a / -e ... -e** | **Repeated manner** | 2-way | *Koş**a** koş**a** geldi.* | She came running. |\n\n### Subtle Differences — When to Choose Which?\n1. **-(y)arak vs -(y)ıp:**\n   - **-(y)arak** — shows **how / by what means** the main action happens (*Kitap **okuyarak** Türkçe öğrendim.* — I learned Turkish by reading books).\n   - **-(y)ıp** — shows **one action finishes, then the next begins** (*Markete **gidip** ekmek aldım.* — I went to the store and bought bread).\n   - *(Important: with **-(y)ıp**, never add tense/person to the first verb! *Gidipim aldım* ❌ → **Gidip aldım** ✅.)*\n2. **-(y)ınca (\"when / as soon as\"):**\n   - *Haberi duy**unca** çok sevindik.* (As soon as we heard the news, we were very happy.)\n   - *Hava kararı**nca** eve döndük.* (When it got dark, we returned home — the two clauses can have **different subjects**!)\n3. **2 meanings of -madan / -meden:**\n   - Without doing: *Kahvaltı yap**madan** çıktım.* (I left without having breakfast.)\n   - \"Before\" (*-madan önce*): *Uyu**madan** (önce) dişlerimi fırçalarım.* (I brush my teeth before sleeping.)\n4. **\"-a ... -a\" reduplicated converb:**\n   - *Ağla**ya** ağla**ya** anlattı.* (She told the story while crying.)\n   - *Güle güle!* (\"Go smiling / farewell!\") — this exact grammatical pattern!\n\n### Buffer \"y\" and Consonant Softening\nAfter vowel-ending stems, insert **\"y\"**: *oku**y**arak*, *izle**y**ince*, *hazırla**y**ıp*, *bekle**y**e bekle**y**e*.\n**gitmek / etmek** soften here too: *gi**d**ip*, *gi**d**erek*, *gi**d**ince*, *yardım e**d**erek*.\n\n> Note: For the **negative** meaning of **-(y)ıp**, Turkish uses **-madan/-meden** instead of *-mayıp/-meyip*: *\"Kahvaltı yapmayıp gittim\"* ❌ (unnatural) → **\"Kahvaltı yapmadan gittim.\"** ✅.",
+  "grammarExamples": [
+    {
+      "uz": "I expanded my vocabulary by reading and listening every day.",
+      "noteUz": "Manner/means: oku + y + arak, dinle + y + erek"
+    },
+    {
+      "uz": "As soon as he heard the news, he ran straight to the airport.",
+      "noteUz": "Immediate sequence: duy + unca (4-way harmony)"
+    },
+    {
+      "uz": "Do not answer the questions without reading the text carefully.",
+      "noteUz": "Without doing: oku + madan"
+    },
+    {
+      "uz": "She packed her suitcase and went out the door.",
+      "noteUz": "Sequential action: hazırla + y + ıp"
+    },
+    {
+      "uz": "The child looked at her mother and smiled joyfully.",
+      "noteUz": "Simultaneous state: bak + arak"
+    },
+    {
+      "uz": "I will go home and rest a little, then call you.",
+      "noteUz": "git- → gid- softening + -ip"
+    },
+    {
+      "uz": "When the rain stopped, we all went out for a walk.",
+      "noteUz": "Two different subjects: \"yağmur\" and \"biz\" (-unca)"
+    },
+    {
+      "uz": "The students entered the exam hall chatting together.",
+      "noteUz": "Repeated manner: konuşa konuşa"
+    },
+    {
+      "uz": "We worked on the presentation for three hours without stopping.",
+      "noteUz": "hiç + -madan = without ... at all"
+    },
+    {
+      "uz": "Get off the bus and turn right, and you will see the library.",
+      "noteUz": "Two converbs in one sentence: -ip + -ünce"
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-b103-1",
+      "meaningUz": "to smile",
+      "exampleUz": "He replied with a smile."
+    },
+    {
+      "id": "v-b103-2",
+      "meaningUz": "to reach",
+      "exampleUz": "We arrived at the airport."
+    },
+    {
+      "id": "v-b103-3",
+      "meaningUz": "to think",
+      "exampleUz": "Don't make decisions without thinking."
+    },
+    {
+      "id": "v-b103-4",
+      "meaningUz": "immediately",
+      "exampleUz": "He came immediately after receiving the message."
+    },
+    {
+      "id": "v-b103-x01",
+      "meaningUz": "Running / having run",
+      "exampleUz": "He ran inside."
+    },
+    {
+      "id": "v-b103-x02",
+      "meaningUz": "Walking",
+      "exampleUz": "I walk to school."
+    },
+    {
+      "id": "v-b103-x03",
+      "meaningUz": "Crying",
+      "exampleUz": "The child came to us crying."
+    },
+    {
+      "id": "v-b103-x04",
+      "meaningUz": "Shouting",
+      "exampleUz": "Don't shout."
+    },
+    {
+      "id": "v-b103-x05",
+      "meaningUz": "Whispering",
+      "exampleUz": "He whispered in my ear."
+    },
+    {
+      "id": "v-b103-x06",
+      "meaningUz": "Lying down / lying down",
+      "exampleUz": "He was lying on the sofa reading a book."
+    },
+    {
+      "id": "v-b103-x07",
+      "meaningUz": "Read",
+      "exampleUz": "He broadened his horizons by reading a lot."
+    },
+    {
+      "id": "v-b103-x08",
+      "meaningUz": "Listening",
+      "exampleUz": "I'm learning by listening to podcasts."
+    },
+    {
+      "id": "v-b103-x09",
+      "meaningUz": "Write",
+      "exampleUz": "I can write down and remember words."
+    },
+    {
+      "id": "v-b103-x10",
+      "meaningUz": "Repeatedly",
+      "exampleUz": "Read it aloud and repeat it."
+    },
+    {
+      "id": "v-b103-x11",
+      "meaningUz": "By researching",
+      "exampleUz": "He studied the topic and prepared it."
+    },
+    {
+      "id": "v-b103-x12",
+      "meaningUz": "In a hurry",
+      "exampleUz": "He left the house in a hurry."
+    },
+    {
+      "id": "v-b103-x13",
+      "meaningUz": "Carefully",
+      "exampleUz": "He analyzed the words carefully."
+    },
+    {
+      "id": "v-b103-x14",
+      "meaningUz": "With patience",
+      "exampleUz": "He waited patiently for his turn."
+    },
+    {
+      "id": "v-b103-x15",
+      "meaningUz": "Unwillingly / unknowingly",
+      "exampleUz": "I unintentionally offended you, sorry."
+    },
+    {
+      "id": "v-b103-x16",
+      "meaningUz": "Without looking",
+      "exampleUz": "He translated without looking at the dictionary."
+    },
+    {
+      "id": "v-b103-x17",
+      "meaningUz": "Without asking",
+      "exampleUz": "Please don't take without asking."
+    },
+    {
+      "id": "v-b103-x18",
+      "meaningUz": "Without waiting",
+      "exampleUz": "We set off without waiting."
+    },
+    {
+      "id": "v-b103-x19",
+      "meaningUz": "Without stopping",
+      "exampleUz": "He worked for three hours without stopping."
+    },
+    {
+      "id": "v-b103-x20",
+      "meaningUz": "Without getting tired",
+      "exampleUz": "He is practicing tirelessly."
+    },
+    {
+      "id": "v-b103-x21",
+      "meaningUz": "Without noticing",
+      "exampleUz": "Two hours passed without me noticing."
+    },
+    {
+      "id": "v-b103-x22",
+      "meaningUz": "Upon waking up",
+      "exampleUz": "I wash my face when I wake up."
+    },
+    {
+      "id": "v-b103-x23",
+      "meaningUz": "Upon arrival",
+      "exampleUz": "Call me when you get home."
+    },
+    {
+      "id": "v-b103-x24",
+      "meaningUz": "After seeing",
+      "exampleUz": "I was very happy to see you."
+    },
+    {
+      "id": "v-b103-x25",
+      "meaningUz": "After hearing",
+      "exampleUz": "I was surprised when I heard the news."
+    },
+    {
+      "id": "v-b103-x26",
+      "meaningUz": "When finished",
+      "exampleUz": "After class, we went to the library."
+    },
+    {
+      "id": "v-b103-x27",
+      "meaningUz": "After the start",
+      "exampleUz": "We returned home when it started to rain."
+    },
+    {
+      "id": "v-b103-x28",
+      "meaningUz": "After understanding",
+      "exampleUz": "It became easier once I understood the rule."
+    },
+    {
+      "id": "v-b103-x29",
+      "meaningUz": "To move away",
+      "exampleUz": "I was relieved to be away from the city."
+    },
+    {
+      "id": "v-b103-x30",
+      "meaningUz": "To approach",
+      "exampleUz": "I was excited as the exam approached."
+    },
+    {
+      "id": "v-b103-x31",
+      "meaningUz": "Incoming/Outgoing",
+      "exampleUz": "As soon as I entered the house, I made tea."
+    },
+    {
+      "id": "v-b103-x32",
+      "meaningUz": "Permanently",
+      "exampleUz": "I drink water constantly."
+    },
+    {
+      "id": "v-b103-x33",
+      "meaningUz": "As you return",
+      "exampleUz": "It's getting more beautiful the more you look at it."
+    },
+    {
+      "id": "v-b103-x34",
+      "meaningUz": "More and more",
+      "exampleUz": "My Turkish is getting better and better."
+    },
+    {
+      "id": "v-b103-x35",
+      "meaningUz": "As long as it works",
+      "exampleUz": "The more you practice, the faster you will get it."
+    },
+    {
+      "id": "v-b103-x36",
+      "meaningUz": "Constantly / non-stop",
+      "exampleUz": "Regular exercise is a must."
+    },
+    {
+      "id": "v-b103-x37",
+      "meaningUz": "Suddenly",
+      "exampleUz": "Suddenly the light went out."
+    },
+    {
+      "id": "v-b103-x38",
+      "meaningUz": "In a moment",
+      "exampleUz": "There was a moment of silence."
+    },
+    {
+      "id": "v-b103-x39",
+      "meaningUz": "Slowly",
+      "exampleUz": "He closed the door slowly."
+    },
+    {
+      "id": "v-b103-x40",
+      "meaningUz": "Silent / silent",
+      "exampleUz": "Jim stood up."
+    },
+    {
+      "id": "v-b103-x41",
+      "meaningUz": "With courage",
+      "exampleUz": "He spoke with courage."
+    },
+    {
+      "id": "v-b103-x42",
+      "meaningUz": "Sincerely,",
+      "exampleUz": "Thank you very much."
+    },
+    {
+      "id": "v-b103-x43",
+      "meaningUz": "With interest",
+      "exampleUz": "I am eagerly awaiting the result."
+    },
+    {
+      "id": "v-b103-x44",
+      "meaningUz": "With hope",
+      "exampleUz": "I look to the future with hope."
+    },
+    {
+      "id": "v-b103-x45",
+      "meaningUz": "Laughing",
+      "exampleUz": "He smiled and greeted."
+    },
+    {
+      "id": "v-b103-x46",
+      "meaningUz": "To wave goodbye",
+      "exampleUz": "The hand waved."
+    },
+    {
+      "id": "v-b103-x47",
+      "meaningUz": "Breathe",
+      "exampleUz": "He started taking a deep breath."
+    },
+    {
+      "id": "v-b103-x48",
+      "meaningUz": "To glance",
+      "exampleUz": "I skimmed the text."
+    },
+    {
+      "id": "v-b103-x49",
+      "meaningUz": "At the same time",
+      "exampleUz": "He works and studies at the same time."
+    },
+    {
+      "id": "v-b103-x50",
+      "meaningUz": "Moreover",
+      "exampleUz": "Cheap, and very good quality."
+    },
+    {
+      "id": "v-b103-x51",
+      "meaningUz": "Involuntary",
+      "exampleUz": "I laughed involuntarily."
+    },
+    {
+      "id": "v-b103-x52",
+      "meaningUz": "If so",
+      "exampleUz": "So, let's start now."
+    }
+  ],
+  "dialogue": [
+    "How did you manage to speak Turkish so fluently?",
+    "I practiced listening to podcasts and reading aloud every day without fail.",
+    "So, when you see a new word, do you immediately look it up in the dictionary?",
+    "No, I first read the entire sentence and try to guess its meaning.",
+    "It's a very clever method! I would memorize it and quickly forget it.",
+    "Memorization without understanding is not sustainable. If you learn to structure your own sentences, you won't forget."
+  ],
+  "listeningTranslation": "Last month, we had to submit a new project. As a team, we met early in the morning and divided the tasks. No one fulfilled their responsibilities without complaining. When we were checking the data around noon, we noticed a small error and corrected it without wasting time. When we presented the report to the manager in the evening, we received very good feedback. By working together, we were able to solve even the most difficult tasks with ease. You Get",
+  "updatedAt": "2026-12-30T11:39:42.688Z"
+}

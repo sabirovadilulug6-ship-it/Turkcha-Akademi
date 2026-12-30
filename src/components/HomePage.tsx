@@ -8,7 +8,6 @@ import {
   Languages,
   Loader2,
   MessageCircle,
-  MessageSquare,
   Pause,
   Phone,
   Play,
@@ -64,7 +63,7 @@ export function HomePage({
     { title: t.home.tool1Title, subtitle: t.home.tool1Sub, icon: BookOpen, target: 'curriculum' as AppView, surface: 'bg-[#F3DDD4]', iconColor: 'text-[#2C221E]' },
     { title: t.home.tool2Title, subtitle: t.home.tool2Sub, icon: Languages, target: 'curriculum' as AppView, surface: 'bg-[#DFE0D5]', iconColor: 'text-[#2C221E]' },
     { title: t.home.tool3Title, subtitle: t.home.tool3Sub, icon: Headphones, target: 'curriculum' as AppView, surface: 'bg-[#ECE4DC]', iconColor: 'text-[#2C221E]' },
-    { title: t.home.tool4Title, subtitle: t.home.tool4Sub, icon: MessageSquare, target: 'ai-tutor' as AppView, surface: 'bg-[#F3DDD4]', iconColor: 'text-[#C47F6D]' },
+    { title: t.home.tool4Title, subtitle: t.home.tool4Sub, icon: Award, target: 'exams' as AppView, surface: 'bg-[#F3DDD4]', iconColor: 'text-[#C47F6D]' },
   ];
 
   const stopGreeting = () => {
@@ -708,13 +707,6 @@ export function HomePage({
                 className="hover:text-white transition-colors cursor-pointer"
               >
                 {t.nav.curriculum}
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('ai-tutor')}
-                className="hover:text-white transition-colors cursor-pointer"
-              >
-                {t.nav.aiTutor}
               </button>
               <button
                 type="button"

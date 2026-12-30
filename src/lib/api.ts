@@ -11,9 +11,11 @@ export function getAuthToken(): string | null {
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -46,7 +48,8 @@ export async function apiRequest<T>(
         : typeof data?.message === 'string'
           ? data.message
           : 'Server bilan bogʻlanishda xatolik yuz berdi.',
-      res.status
+      res.status,
+      typeof data?.code === 'string' ? data.code : undefined
     );
   }
   return data as T;

@@ -18,7 +18,9 @@ import { speakTurkishText, stopActiveAudio } from '../lib/audio';
 import { useLanguage } from '../lib/i18n';
 import { EXAMS_UI_I18N } from '../lib/app-ui-i18n';
 import { getLocalizedLessonTitle } from '../lib/lesson-catalog-i18n';
+import { localizeExamFeedback, localizeExamQuestion } from '../lib/exam-i18n';
 import { HERO_IMAGE, LEVEL_IMAGES, STORYBOOK_SKY_BG } from '../lib/images';
+import { getTurkishCertificateTitle } from '../lib/certificateSamples';
 import { downloadCertificatePdf } from '../lib/pdfCertificate';
 import type {
   CertificateRecord,
@@ -46,18 +48,6 @@ interface ExamCatalogItem {
   questionCount: number;
   topicCount?: number;
   sections?: ExamSectionSummary[];
-}
-
-const SECTION_LABEL_UZ: Record<string, string> = {
-  Dinleme: 'Dinleme (Tinglash)',
-  Okuma: 'Okuma (Oʻqish)',
-  Grammatika: 'Grammatika',
-  'Lugʻat': 'Lugʻat va iboralar',
-  Yazma: 'Yazma va muloqot',
-};
-
-function getSectionDisplay(sectionUz: string): string {
-  return SECTION_LABEL_UZ[sectionUz] || sectionUz;
 }
 
 export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: ExamsViewProps) {
@@ -340,12 +330,13 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
           <div className="flex flex-wrap gap-1">
             {activeExam.questions.map((q, idx) => {
               const isAnswered = answers[q.id] !== undefined;
+              const lqNav = localizeExamQuestion(q, lang);
               return (
                 <button
                   key={q.id}
                   type="button"
                   onClick={() => jumpToQuestion(q.id, q.sectionUz)}
-                  title={ex.questionTooltip(idx + 1, getLocalizedSectionShort(q.sectionUz), q.topicUz)}
+                  title={ex.questionTooltip(idx + 1, getLocalizedSectionShort(q.sectionUz), lqNav.topicUz)}
                   className={`w-7 h-7 rounded-md text-[11px] font-semibold tabular-nums border transition-colors cursor-pointer ${
                     isAnswered
                       ? 'bg-[#2C221E] text-white border-[#2C221E]'
@@ -369,14 +360,15 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
         <div className="space-y-5">
           {visibleQuestions.map((q) => {
             const globalIdx = activeExam.questions.findIndex((item) => item.id === q.id);
+            const lq = localizeExamQuestion(q, lang);
             const passageKey = q.passageTitleUz || '';
             const isFirstOfPassage =
-              Boolean(passageKey && q.contextTr) && !shownPassages.has(passageKey);
+              Boolean(passageKey && lq.contextTr) && !shownPassages.has(passageKey);
             if (isFirstOfPassage) {
               shownPassages.add(passageKey);
             }
             const showPassageText =
-              Boolean(q.contextTr) &&
+              Boolean(lq.contextTr) &&
               (!passageKey || isFirstOfPassage || Boolean(expandedPassages[q.id]));
 
             const slowKey = `${q.id}-slow`;
@@ -384,14 +376,14 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
 
             return (
               <div key={q.id} id={`exam-q-${q.id}`} className="space-y-4">
-                {isFirstOfPassage && q.contextTr && (
+                {isFirstOfPassage && lq.contextTr && (
                   <div className="reading-passage-card rounded-2xl p-5 sm:p-6">
                     <div className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold reading-passage-title mb-2.5">
                       <BookOpen className="w-4 h-4 text-[#C47F6D] shrink-0" />
-                      <span>{passageKey}</span>
+                      <span>{lq.passageTitleUz || passageKey}</span>
                     </div>
                     <p className="text-[15px] sm:text-base reading-passage-body leading-[1.8] font-serif">
-                      {q.contextTr}
+                      {lq.contextTr}
                     </p>
                   </div>
                 )}
@@ -405,13 +397,13 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                         {q.sectionUz === 'Yazma' && <PenLine className="w-3.5 h-3.5" />}
                         {ex.questionLabel(globalIdx + 1, getLocalizedSection(q.sectionUz))}
                       </p>
-                      {q.topicUz && (
+                      {lq.topicUz && (
                         <span className="text-[11px] font-medium text-[#7D7067] bg-[#F4EEE7] border border-[#E8DFD6] rounded px-2 py-0.5">
-                          {q.topicUz}
+                          {lq.topicUz}
                         </span>
                       )}
                     </div>
-                    {passageKey && !isFirstOfPassage && q.contextTr && (
+                    {passageKey && !isFirstOfPassage && lq.contextTr && (
                       <button
                         type="button"
                         onClick={() =>
@@ -465,17 +457,17 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                     </div>
                   )}
 
-                  <p className="text-base font-semibold text-[#2C221E] mb-3">{q.promptUz}</p>
+                  <p className="text-base font-semibold text-[#2C221E] mb-3">{lq.promptUz}</p>
 
                   {/* Non-grouped context (e.g., word order tiles hint, dialogue offer, or re-opened passage) */}
-                  {showPassageText && !isFirstOfPassage && q.contextTr && (
+                  {showPassageText && !isFirstOfPassage && lq.contextTr && (
                     <p className="text-sm sm:text-[15px] reading-passage-card reading-passage-body rounded-xl p-4 mb-4 leading-[1.75] font-serif">
-                      {q.contextTr}
+                      {lq.contextTr}
                     </p>
                   )}
 
                   <div className="grid sm:grid-cols-2 gap-2.5">
-                    {q.options.map((opt, optIdx) => {
+                    {lq.options.map((opt, optIdx) => {
                       const selected = answers[q.id] === optIdx;
                       return (
                         <button
@@ -577,7 +569,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
             {label} · {cert.id}
           </p>
           <p className="font-display text-lg font-semibold text-[#2C221E] mt-0.5">
-            {cert.titleUz}
+            {getTurkishCertificateTitle(cert.levelCode)}
           </p>
           <p className="text-xs text-[#6B5E56] mt-0.5">
             {ex.resultScorePrefix} {cert.score}% · ID: {cert.signatureHash}
@@ -755,6 +747,10 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
 
             {reviewItems.map(({ q, idx, fb }) => {
               const unanswered = !fb || fb.selectedIndex < 0;
+              const lq = localizeExamQuestion(q, lang);
+              const localizedExplanation = fb
+                ? localizeExamFeedback(q, fb, lang, lq)
+                : '';
               return (
                 <div
                   key={q.id}
@@ -771,9 +767,9 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="text-[11px] font-semibold text-[#9A8D84] tabular-nums">
                         {ex.questionLabel(idx + 1, getLocalizedSection(q.sectionUz))}
-                        {q.topicUz ? ` · ${q.topicUz}` : ''}
+                        {lq.topicUz ? ` · ${lq.topicUz}` : ''}
                       </p>
-                      <p className="text-sm font-semibold text-[#2C221E]">{q.promptUz}</p>
+                      <p className="text-sm font-semibold text-[#2C221E]">{lq.promptUz}</p>
 
                       {fb?.transcriptTr && (
                         <p className="text-xs text-[#6B5E56] italic bg-[#FBF8F5] border border-[#E8DFD6] rounded-lg px-3 py-2">
@@ -789,18 +785,18 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                         >
                           {unanswered
                             ? ex.unansweredLabel
-                            : `${ex.yourAnswer} "${q.options[fb.selectedIndex] ?? ''}"`}
+                            : `${ex.yourAnswer} "${lq.options[fb.selectedIndex] ?? ''}"`}
                         </p>
                       )}
 
                       <p className="text-xs text-emerald-700 font-medium">
                         {ex.correctAnswer}{' '}
                         <span className="font-semibold">
-                          {fb ? q.options[fb.correctIndex] : ''}
+                          {fb ? lq.options[fb.correctIndex] : ''}
                         </span>
                       </p>
-                      {fb?.explanationUz && (
-                        <p className="text-xs text-[#7D7067]">{fb.explanationUz}</p>
+                      {localizedExplanation && (
+                        <p className="text-xs text-[#7D7067]">{localizedExplanation}</p>
                       )}
                     </div>
                   </div>

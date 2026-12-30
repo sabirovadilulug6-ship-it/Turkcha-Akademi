@@ -1,0 +1,94 @@
+{
+  "lessonId": "a1-03",
+  "language": "kaa",
+  "sourceHash": "3d83167393cda578",
+  "provider": "google-mt",
+  "updatedAt": "2026-12-29T14:09:39.375Z",
+  "reading": {
+    "titleUz": "Meniń kórshim Muratbek",
+    "translationUz": "Meniń kórshim Murodbek qırıq bes jasta. Ol sáuletshi emes, tájiribeli dáriger. Onıń áyeli Zaxro orta mektepte matematika muǵalimi. Olar óte meyirimdi jáne kómekshil adamdar. Olardıń eki balası bar: úlken qızı universitet studenti, al kishi ulı orta mektepte oqidı. Biz bir ǵimaratta turamız, biraq ártúrli qabattarda. Keshke keyde baqshada kezdesip, qısqa áńgimelesemiz. Áńgimeleseyik.",
+    "keyWords": [
+      "kórshi",
+      "tájiribeli",
+      "kóp páterli ǵimarat"
+    ],
+    "questions": [
+      {
+        "promptUz": "Murodbek neshe jasta jáne ol nemen aynalısadı?",
+        "options": [
+          "40 jasta, sáuletshi",
+          "45 jasta, tájiribeli dáriger",
+          "50 jasta, muǵalim",
+          "35 jasta, injener"
+        ]
+      },
+      {
+        "promptUz": "Zaxra xanım liceyde qanday pánnen sabaq beredi?",
+        "options": [
+          "Tarix",
+          "Túrik tili",
+          "Matematika",
+          "Biologiya"
+        ]
+      },
+      {
+        "promptUz": "Úlken qızı men kishi ulı qayda oqidı?",
+        "options": [
+          "Ekeui de mektepte.",
+          "Qızı universitette, ulı mektepte oqidı",
+          "Qızı dáriger, ulı student",
+          "Ekeui de universitette oqidı."
+        ]
+      },
+      {
+        "promptUz": "Mátinniń sońında kórshiler keshke kezdesip, áńgimelesedi dep qay jerde aytılǵan?",
+        "options": [
+          "As úyde",
+          "Kafede",
+          "Baqshada",
+          "Dúkende"
+        ]
+      }
+    ]
+  },
+  "writing": {
+    "titleUz": "Dosıńız nemese kórshińiz turalı jazıńız.",
+    "scenarioUz": "Jaqın dostarıńızdıń nemese kórshilerińizdiń biriniń atın, kásibin jáne qanday adam ekenin 3-5 qarapayım túrik sóylemimen jazıńız.",
+    "keyPhrases": [
+      "Onıń atı",
+      "muǵalim / dáriger",
+      "eńbekqor",
+      "ómir súredi"
+    ],
+    "checklistUz": [
+      "Atı-jónińizdi jáne lauazımıńızdı engizińiz.",
+      "1-2 tańbalıq qasietti paydalanıńız",
+      "Qarapayım jáne túsinikti sóylemder qurańız."
+    ],
+    "modelAnswerUz": "Meniń kórshimniń atı - Murodbek. Ol óte jaqsı jáne kómekshil adam. Murodbek mektepte muǵalim. Ol bizdiń úyde otbasımen turadı. Ol meni árqashan tańerteń kúlimsirep qarsı aladı."
+  },
+  "speaking": {
+    "titleUz": "Mamandıǵıńız ben minezińizdi sipattańız",
+    "scenarioUz": "Kórshińiz nemese dosıńız turalı qarapayım nárse aytıp berińiz.",
+    "phrases": [
+      {
+        "uz": "Meniń kórshim Murodbek óte kóńildi muǵalim.",
+        "tipUz": "«güler yüzlü» tirkesindegi «ü» dıbısın dóńgelengen erindermen aytıńız."
+      },
+      {
+        "uz": "Meniń eń jaqın dosım auruxanada dáriger bolıp jumıs isteydi.",
+        "tipUz": "«Hastanede» sózindegi «h» árpi jeńil oqıladı."
+      },
+      {
+        "uz": "Ol óte eńbekqor jáne kómekshil adam.",
+        "tipUz": "«Çalışkan» dıbısındaǵı «ı» dıbısın tilińizdi artqa jáne qattıraq aytıńız."
+      }
+    ],
+    "roleplaySpeaker": "Ayse",
+    "roleplayPromptUz": "Kórshińiz nemese eń jaqın dosıńız ne isteydi?",
+    "suggestedReplies": [
+      "Meniń dosım injener, ol óte eńbekqor adam.",
+      "Kórshim mektepte túrik tili muǵalimi."
+    ]
+  }
+}

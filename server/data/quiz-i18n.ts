@@ -202,49 +202,18 @@ export const QUIZ_TEMPLATES: Record<QuizLang, QuizTemplateStrings> = {
   },
 };
 
-const EXERCISE_EXACT_I18N: Record<string, Partial<Record<QuizLang, { prompt: string; explanation: string }>>> = {
-  'ex-a101-1': {
-    ru: { prompt: 'Какое слово пишется с турецкой буквой «ğ» (yumuşak g)?', explanation: 'Буква «ğ» используется в слове «öğretmen» и удлиняет предыдущий гласный.' },
-    en: { prompt: 'Which word contains the Turkish letter “ğ” (soft g)?', explanation: '“öğretmen” uses “ğ”, which softly lengthens the preceding vowel.' },
-    tg: { prompt: 'Дар кадом калима ҳарфи туркии «ğ» мавҷуд аст?', explanation: 'Ҳарфи «ğ» дар калимаи «öğretmen» истифода шуда, садоноки пешро дароз мекунад.' },
-    kaa: { prompt: 'Qaysı sózde túrksha «ğ» háribi bar?', explanation: '«öğretmen» sózinde «ğ» háribi aldaǵı dawıslını uzaytadı.' },
-    kk: { prompt: 'Қай сөзде түрікше «ğ» әрпі бар?', explanation: '«öğretmen» сөзінде «ğ» әрпі алдыңғы дауыстыны созады.' },
-    az: { prompt: 'Hansı sözdə «ğ» hərfi var?', explanation: '«öğretmen» sözündə «ğ» hərfi işlənir.' },
-    tr: { prompt: 'Hangi kelimede “ğ” (yumuşak g) harfi vardır?', explanation: '“öğretmen” kelimesinde “ğ” harfi önceki ünlüyü uzatır.' },
-  },
-  'ex-a101-2': {
-    ru: { prompt: 'Напишите слово «Доброе утро» по-турецки:', explanation: '«Günaydın» означает «Доброе утро».' },
-    en: { prompt: 'Write “Good morning” in Turkish:', explanation: '“Günaydın” means “Good morning”.' },
-    tg: { prompt: 'Калимаи «Субҳ ба хайр»-ро ба туркӣ нависед:', explanation: '«Günaydın» — «Субҳ ба хайр».' },
-    kaa: { prompt: '«Qayırlı tań» sózin túrksha jazıń:', explanation: '«Günaydın» — «Qayırlı tań».' },
-    kk: { prompt: '«Қайырлы таң» сөзін түрікше жазыңыз:', explanation: '«Günaydın» — «Қайырлы таң».' },
-    az: { prompt: '«Sabahınız xeyir» sözünü türkcə yazın:', explanation: '«Günaydın» — «Sabahınız xeyir».' },
-    tr: { prompt: 'Sabah selamlamasını yazın:', explanation: '“Günaydın” sabah söylenen selamlaşmadır.' },
-  },
-  'ex-a102-1': {
-    ru: { prompt: 'Какая форма множественного числа у слова «defter»?', explanation: 'Поскольку «e» — гласный переднего ряда, добавляется «-ler».' },
-    en: { prompt: 'What is the plural form of “defter”?', explanation: 'Since “e” is a front vowel, the plural suffix “-ler” is added.' },
-    tg: { prompt: 'Шакли ҷамъи калимаи «defter» кадом аст?', explanation: 'Азбаски «e» садоноки пеш аст, «-ler» илова мешавад.' },
-    kaa: { prompt: '«defter» sóziniń kóplik forması qaysı?', explanation: '«e» jińishke dawıslı bolǵanı ushın «-ler» qosıladı.' },
-    kk: { prompt: '«defter» сөзінің көптік түрі қайсы?', explanation: '«e» жіңішке дауысты болғандықтан «-ler» жалғанады.' },
-    az: { prompt: '«defter» sözünün cəm forması hansıdır?', explanation: '«e» incə sait olduğu üçün «-ler» artırılır.' },
-    tr: { prompt: '“defter” kelimesinin çoğul hali hangisidir?', explanation: '“e” ince ünlü olduğu için “-ler” eki getirilir.' },
-  },
-  'ex-a102-2': {
-    ru: { prompt: 'Напишите форму множественного числа слова «okul»:', explanation: 'Поскольку «u» — гласный заднего ряда, добавляется «-lar».' },
-    en: { prompt: 'Write the plural form of “okul”:', explanation: 'Since “u” is a back vowel, the plural suffix “-lar” is added.' },
-    tg: { prompt: 'Шакли ҷамъи калимаи «okul»-ро нависед:', explanation: 'Азбаски «u» садоноки қафо аст, «-lar» илова мешавад.' },
-    kaa: { prompt: '«okul» sóziniń kóplik formasın jazıń:', explanation: '«u» juwan dawıslı bolǵanı ushın «-lar» qosıladı.' },
-    kk: { prompt: '«okul» сөзінің көптік түрін жазыңыз:', explanation: '«u» жуан дауысты болғандықтан «-lar» жалғанады.' },
-    az: { prompt: '«okul» sözünün cəm formasını yazın:', explanation: '«u» qalın sait olduğu üçün «-lar» artırılır.' },
-    tr: { prompt: '“okul” kelimesinin çoğul halini yazın:', explanation: '“u” kalın ünlü olduğu için “-lar” eki getirilir.' },
-  },
+import { EXERCISES_I18N_A, type ExerciseTuple } from './exercises-i18n-a.ts';
+import { EXERCISES_I18N_BC } from './exercises-i18n-bc.ts';
+
+const ALL_EXERCISES_I18N: Record<string, Record<Exclude<QuizLang, 'uz'>, ExerciseTuple>> = {
+  ...EXERCISES_I18N_A,
+  ...EXERCISES_I18N_BC,
 };
 
 export function localizeExercisePrompt(id: string, promptUz: string, lang: QuizLang): string {
   if (lang === 'uz') return promptUz;
-  const exact = EXERCISE_EXACT_I18N[id]?.[lang];
-  if (exact) return exact.prompt;
+  const exact = ALL_EXERCISES_I18N[id]?.[lang];
+  if (exact) return exact[0];
 
   // Smart pattern localization for common hand-crafted exercise prompts across A1–C1
   const pluralMc = promptUz.match(/^"([^"]+)"\s+so[ʻ'’]zining\s+ko[ʻ'’]plik\s+shakli\s+qaysi\??$/i);
@@ -388,7 +357,38 @@ export function localizeExercisePrompt(id: string, promptUz: string, lang: QuizL
 
 export function localizeExerciseExplanation(id: string, explanationUz: string, lang: QuizLang): string {
   if (lang === 'uz') return explanationUz;
-  const exact = EXERCISE_EXACT_I18N[id]?.[lang];
-  if (exact) return exact.explanation;
+  const exact = ALL_EXERCISES_I18N[id]?.[lang];
+  if (exact) return exact[1];
   return explanationUz;
+}
+
+export function localizeExerciseOptions(
+  id: string,
+  options: string[] | undefined,
+  lang: QuizLang,
+): string[] | undefined {
+  if (!options) return undefined;
+  if (lang === 'uz') return [...options];
+  const exact = ALL_EXERCISES_I18N[id]?.[lang];
+  if (exact && exact[2] && exact[2].length === options.length) {
+    return [...exact[2]];
+  }
+  return [...options];
+}
+
+export function localizeExerciseCorrectAnswer(
+  id: string,
+  options: string[] | undefined,
+  correctAnswer: string,
+  lang: QuizLang,
+): string {
+  if (lang === 'uz' || !options) return correctAnswer;
+  const exact = ALL_EXERCISES_I18N[id]?.[lang];
+  if (exact && exact[2] && exact[2].length === options.length) {
+    const idx = options.findIndex(
+      (o) => o.trim().toLocaleLowerCase('tr-TR') === correctAnswer.trim().toLocaleLowerCase('tr-TR'),
+    );
+    if (idx >= 0) return exact[2][idx];
+  }
+  return correctAnswer;
 }

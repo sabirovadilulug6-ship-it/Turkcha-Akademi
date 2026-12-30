@@ -1,0 +1,351 @@
+{
+  "lessonId": "a1-02",
+  "language": "tr",
+  "sourceHash": "91f1603f1b89e805",
+  "provider": "static",
+  "title": "Ünlü uyumu ve çoğul eki",
+  "summary": "Türk dilinin özü, büyük harf ünlülerinin uyumu ve isimlerin çoğullaştırılması kurallarıdır.",
+  "category": "Dilbilgisi",
+  "grammarTitle": "2’li ünlü uyumu (-lar / -ler)",
+  "grammarExplanation": "### Büyük sesli harf uyumu (Büyük sesli harf uyumu - 2 uyum)\nTürkçe, **eklemeli** bir dildir ve tüm eklerin biçimi, **kelimenin sonundaki ünlüye** bağlı olarak seçilir. İlk ve en önemli kural, **çift (büyük) ünlü uyumu**dur.\n\nBu kural, 8 sesli harfi **2 gruba** ayırır:\n\n| Kelimenin **son** ünlüsü | Grup adı | Çoğul | Yönelme | Bulunma | Ayrılma |\n|---|---|---|---|---|---|\n| **a, ı, o, u** | **Kalın** | **-lar** | **-(y)a** | **-da / -ta** | **-dan / -tan** |\n| **e, i, ö, ü** | **İnce** | **-ler** | **-(y)e** | **-de / -te** | **-den / -ten** |\n\n### Özbekçe ile detaylı karşılaştırma\nÖzbekçe'de çoğul için **-lar** evrensel bir ek vardır: *kitob**lar***, *uy**lar***, *koʻz**lar***, *maktab**lar***.\nTürkçede, bir kelimenin son ünlüsü ince ise, sonek **asla -lar** olmaz, **-ler** olur:\n- *kitap* (son sesli harf **a** kalın yazılmıştır) → *kitap**lar*** (kitaplar)\n- *kalem* (son sesli harf **e** — ince) → *kalem**ler*** (kalemler)\n- *kapı* (son sesli harf **ı** — kalın) → *kapı**lar*** (kapılar)\n- *kedi* (son sesli harf **i** — ince) → *kedi**ler*** (kediler)\n- *yol* (son sesli harf **o** — kalın) → *yol**lar*** (yollar)\n- *göz* (son sesli harf **ö** — ince) → *göz**ler*** (gözler)\n- *okul* (son sesli harf **u** kalındır) → *okul**lar*** (okullar)\n- *gün* (son sesli harf **ü** — ince) → *gün**ler*** (günler)\n\n### Çok heceli kelimelerde hangi ünlü harf dikkate alınır?\nÖzellikle yabancı ülkelerden alınan kelimelerde kalın ve ince ünlüler birbirine karışabilir. Bu gibi durumlarda, **ilk ünlüye** değil, yalnızca **son ünlüye** bakın:\n- *bilgisay**a**r* → son sesli harf **a** → *bilgisayar**lar*** (bilgisayarlar)\n- *televizyon**o**n* → son sesli harf **o** → *televizyon**lar*** (televizyonlar)\n- *kütüphane**e*** → son sesli harf **e** → *kütüphane**ler*** (kütüphaneler)\n- *üniversite**e*** → son sesli harf **e** → *üniversite**ler*** (üniversiteler)\n- *öğretm**e**n* → son sesli harf **e** → *öğretmen**ler*** (öğretmenler)\n- *el**ma*** → son sesli harf **a** → *elma**lar*** (elmalar)\n\n### Önemli istisna kelimeler (sonları kalın harflerle biten sesli harfler olsa bile, yine de **-ler** puan alırlar!)\nBazı Arapça/Avrupa kökenli kelimelerde, sondaki **l, r, p, f, t** ünsüzü yumuşak telaffuz edilir, bu nedenle ek bir **ince (-ler, -e, -de, -den)** içerir:\n\n| İstisna kelime | Doğru çoğul | Yanlış ❌ | Açıklama |\n|---|---|---|---|\n| **saat** | **saatler** | *saatlar* | ince okunur |\n| **harf** | **harfler** | *harflar* | ince okunur |\n| **kalp** | **kalpler** | *kalplar* | ince okunur |\n| **hayal** | **hayaller** | *hayallar* | ince l |\n| **misal** | **misaller** | *misallar* | ince l |\n| **rol** | **roller** | *rollar* | ince l |\n| **alkol** | **alkoller** | *alkollar* | ince l |\n| **gol** | **goller** | *gollar* | ince l |\n| **petrol** | **petroller** | *petrollar* | ince l |\n| **sembol** | **semboller** | *sembollar* | ince l |\n| **seyahat** | **seyahatler** | *seyahatlar* | ince t |\n\n### Sayı ve miktar belirten kelimelerden sonra çoğul eki kullanılmaz!\nTürkçenin çok katı bir kuralı: **sayı** (*bir, iki, beş, yüz*) veya **miktar sözcüğünden** (*birçok, birki, çok, az, kaç, her*) sonra isim **her zaman tekil yazılır**:\n- **üç kitap** ✅ (*üç kitap* ❌) — üç kitap\n- **beş öğrenci** ✅ (*beş öğrenci* ❌) — beş öğrenci\n- **birçok şehir** ✅ (*birçok şehir* ❌) - birçok şehir\n- **birkaç gün** ✅ (*birkaç gün* ❌) — birkaç gün\n- **Kaç kalem?** ✅ (*Kaç kalem?* ❌) - kaç kalem?\n- **İstisnalar (tarihsel/edebi isimler):** *Üç Silahşörler* (The Three Musketeers), *Yedi Cüceler* (The Seven Dwarfs), *Kırk Hırsız* (The Forty Thieves).\n\n### \"Bu / Şu / Şu\" — işaret zamirlerinde çoğul\n- **Bu kitap / Bunlar** (Bu kitap / Bunlar — yakın tarihli)\n- **Şu masa / Şunlar** (O masa / Analar - orta mesafede)\n- **O ev / Onlar** (O ev / Onlar çok uzakta)\n*(Not: \"These are the books\" ifadesi doğrudur, ancak \"These are the books\" ifadesi doğru değildir; doğrusu \"These are the books\" ifadesidir!)*\n\n> Dikkat: 2 yaygın hata:\n> 1) *Elma* kelimesi **e** ile başladığı için *elmaler* şeklinde söylenir ❌ → son sesli harf **a** olduğundan **elmalar** ✅.\n> 2) *Beş kitap okudum* ❌ → bir sayı var, bu yüzden **beş kitap okudum** ✅.\n\n> Pratik egzersiz (kendinizi test edin):\n> - *masa* → **masalar** (son sesli harf *a*)\n> - *sandalye* → **sandalyeler** (son sesli harf *e*)\n> - *otobüs* → **otobüsler** (son sesli harf *ü*)\n> - *saat* → **saatler** (istisna!)",
+  "grammarExamples": [
+    {
+      "uz": "Masada üç kitap ve beş defter var.",
+      "noteUz": "-lar/-ler rakamın sonuna eklenmez."
+    },
+    {
+      "uz": "Kitaplar çantada, kalemler ise masanın üzerinde.",
+      "noteUz": "a → -lar (kitaplar); e → -ler (kalemler)"
+    },
+    {
+      "uz": "Bu sokak eski evler ve yüksek binalarla çevrili.",
+      "noteUz": "ev + ler (e ince); building + s (a kalın)"
+    },
+    {
+      "uz": "Saatler geçti ama hala haber yok.",
+      "noteUz": "Önemli istisna: Saatin rakamı \"a\" ile bitse bile yine de -ler değerini alacaktır."
+    },
+    {
+      "uz": "Türkiye'de çok sayıda tarihi şehir ve müze bulunmaktadır.",
+      "noteUz": "\"Birçok\" ifadesinin ardından tekil bir isim gelir."
+    },
+    {
+      "uz": "Çocukların büyük hayalleri ve saf kalpleri vardır.",
+      "noteUz": "İstisnalar: dream → dreams, heart → hearts"
+    },
+    {
+      "uz": "Kütüphanelerde binlerce bilgisayar ve masa bulunur.",
+      "noteUz": "kütüphane → -ler (e); bilgisayar → -lar (son sesli harf a)"
+    },
+    {
+      "uz": "Kediler ve köpekler bahçede birlikte oynuyorlar.",
+      "noteUz": "kedi + ler (i); köpek + ler (e)"
+    },
+    {
+      "uz": "Bu alfabede kaç harf var? — Yirmi dokuz harf.",
+      "noteUz": "\"Kaçış\" soru kelimesinden sonra gelen tekil biçim"
+    },
+    {
+      "uz": "Maçta çok güzel goller atıldı.",
+      "noteUz": "İstisna kelimesi: hedef → hedefler (değil \"hedefler\")"
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-a102-1",
+      "meaningUz": "kitap",
+      "exampleUz": "Kitaplar masanın üzerinde."
+    },
+    {
+      "id": "v-a102-2",
+      "meaningUz": "kalem / kurşun kalem",
+      "exampleUz": "Kalemler çantanın içinde."
+    },
+    {
+      "id": "v-a102-3",
+      "meaningUz": "öğrenci",
+      "exampleUz": "Öğrenciler sınıfta."
+    },
+    {
+      "id": "v-a102-4",
+      "meaningUz": "masa",
+      "exampleUz": "Masalar temiz."
+    },
+    {
+      "id": "v-a102-5",
+      "meaningUz": "çanta",
+      "exampleUz": "Bu çanta büyük."
+    },
+    {
+      "id": "v-a102-x01",
+      "meaningUz": "Defter",
+      "exampleUz": "Defterler masanın üzerinde."
+    },
+    {
+      "id": "v-a102-x02",
+      "meaningUz": "Silgi",
+      "exampleUz": "Silgiyi alabilir miyim?"
+    },
+    {
+      "id": "v-a102-x03",
+      "meaningUz": "Kara tahta",
+      "exampleUz": "Öğretmen tahtaya yazıyor."
+    },
+    {
+      "id": "v-a102-x04",
+      "meaningUz": "Sınıf/konferans salonu",
+      "exampleUz": "Sınıflar bugün temiz."
+    },
+    {
+      "id": "v-a102-x05",
+      "meaningUz": "Okul",
+      "exampleUz": "Okullar Eylül ayında açılıyor."
+    },
+    {
+      "id": "v-a102-x06",
+      "meaningUz": "Üniversite",
+      "exampleUz": "Ben üniversite öğrencisiyim."
+    },
+    {
+      "id": "v-a102-x07",
+      "meaningUz": "Sandalye",
+      "exampleUz": "Sınıfta yirmi sandalye var."
+    },
+    {
+      "id": "v-a102-x08",
+      "meaningUz": "Kapı",
+      "exampleUz": "Kapıyı kapatır mısınız?"
+    },
+    {
+      "id": "v-a102-x09",
+      "meaningUz": "Pencere",
+      "exampleUz": "Pencereler açık."
+    },
+    {
+      "id": "v-a102-x10",
+      "meaningUz": "Duvar",
+      "exampleUz": "Duvarda bir harita var."
+    },
+    {
+      "id": "v-a102-x11",
+      "meaningUz": "Harita",
+      "exampleUz": "Bu, Türkiye haritasıdır."
+    },
+    {
+      "id": "v-a102-x12",
+      "meaningUz": "Sözlük",
+      "exampleUz": "Sözlükler çantada."
+    },
+    {
+      "id": "v-a102-x13",
+      "meaningUz": "Klasör/dosya",
+      "exampleUz": "Kitaplar rafta duruyor."
+    },
+    {
+      "id": "v-a102-x14",
+      "meaningUz": "Bilgisayar",
+      "exampleUz": "Bilgisayarlar yeni."
+    },
+    {
+      "id": "v-a102-x15",
+      "meaningUz": "Telefon",
+      "exampleUz": "Telefonlarınızı sessize alın."
+    },
+    {
+      "id": "v-a102-x16",
+      "meaningUz": "Gözlük",
+      "exampleUz": "Gözlüklerimi bulamıyorum."
+    },
+    {
+      "id": "v-a102-x17",
+      "meaningUz": "Anahtar",
+      "exampleUz": "Anahtarlar cebimde."
+    },
+    {
+      "id": "v-a102-x18",
+      "meaningUz": "Çiçek",
+      "exampleUz": "Bahçede çiçekler açtı."
+    },
+    {
+      "id": "v-a102-x19",
+      "meaningUz": "Ağaç",
+      "exampleUz": "Ağaçlar yeşile döndü."
+    },
+    {
+      "id": "v-a102-x20",
+      "meaningUz": "Ev",
+      "exampleUz": "Evler çok geniş."
+    },
+    {
+      "id": "v-a102-x21",
+      "meaningUz": "Araba",
+      "exampleUz": "Arabalar çok hızlı gidiyor."
+    },
+    {
+      "id": "v-a102-x22",
+      "meaningUz": "Otobüs",
+      "exampleUz": "Otobüsler zamanında geliyor."
+    },
+    {
+      "id": "v-a102-x23",
+      "meaningUz": "Şehir",
+      "exampleUz": "Bu şehirler tarihi öneme sahip."
+    },
+    {
+      "id": "v-a102-x24",
+      "meaningUz": "Köy",
+      "exampleUz": "Köyler çok huzurlu."
+    },
+    {
+      "id": "v-a102-x25",
+      "meaningUz": "Ülke",
+      "exampleUz": "Burada farklı ülkelerden öğrenciler var."
+    },
+    {
+      "id": "v-a102-x26",
+      "meaningUz": "İnsan",
+      "exampleUz": "İnsanlar parkta yürüyorlar."
+    },
+    {
+      "id": "v-a102-x27",
+      "meaningUz": "Çocuk",
+      "exampleUz": "Çocuklar bahçede oynuyorlar."
+    },
+    {
+      "id": "v-a102-x28",
+      "meaningUz": "Kadın",
+      "exampleUz": "Kadınlar sohbet ediyorlar."
+    },
+    {
+      "id": "v-a102-x29",
+      "meaningUz": "Adam / kişi",
+      "exampleUz": "Bu kişi bir öğretmen."
+    },
+    {
+      "id": "v-a102-x30",
+      "meaningUz": "Kedi",
+      "exampleUz": "İstanbul'da çok sayıda kedi var."
+    },
+    {
+      "id": "v-a102-x31",
+      "meaningUz": "Köpek",
+      "exampleUz": "Köpekler sadık hayvanlardır."
+    },
+    {
+      "id": "v-a102-x32",
+      "meaningUz": "Kuş",
+      "exampleUz": "Kuşlar gökyüzünde uçuyor."
+    },
+    {
+      "id": "v-a102-x33",
+      "meaningUz": "Elma",
+      "exampleUz": "Elmalar taze ve tatlı."
+    },
+    {
+      "id": "v-a102-x34",
+      "meaningUz": "Ekmek",
+      "exampleUz": "İki somun ekmek lütfen."
+    },
+    {
+      "id": "v-a102-x35",
+      "meaningUz": "su",
+      "exampleUz": "Bir bardak su alabilir miyim?"
+    },
+    {
+      "id": "v-a102-x36",
+      "meaningUz": "Çay",
+      "exampleUz": "Çaylar hazır."
+    },
+    {
+      "id": "v-a102-x37",
+      "meaningUz": "Kahve",
+      "exampleUz": "Kahveler çok lezzetli."
+    },
+    {
+      "id": "v-a102-x38",
+      "meaningUz": "Bardak",
+      "exampleUz": "Bardaklar mutfakta."
+    },
+    {
+      "id": "v-a102-x39",
+      "meaningUz": "Plaka",
+      "exampleUz": "Tabaklarınızı masaya koyun."
+    },
+    {
+      "id": "v-a102-x40",
+      "meaningUz": "Kaşık",
+      "exampleUz": "Çorba için kaşığa ihtiyacınız var."
+    },
+    {
+      "id": "v-a102-x41",
+      "meaningUz": "Çatal",
+      "exampleUz": "Çatallar temiz."
+    },
+    {
+      "id": "v-a102-x42",
+      "meaningUz": "Bıçak",
+      "exampleUz": "Bıçak keskin."
+    },
+    {
+      "id": "v-a102-x43",
+      "meaningUz": "Giyim",
+      "exampleUz": "Kıyafetler dolapta."
+    },
+    {
+      "id": "v-a102-x44",
+      "meaningUz": "Ayakkabı",
+      "exampleUz": "Ayakkabılarım rahat."
+    },
+    {
+      "id": "v-a102-x45",
+      "meaningUz": "Başlıklar",
+      "exampleUz": "Güneşteyken şapka takın."
+    },
+    {
+      "id": "v-a102-x46",
+      "meaningUz": "Fotoğraf",
+      "exampleUz": "Fotoğraflar harika çıktı."
+    },
+    {
+      "id": "v-a102-x47",
+      "meaningUz": "Soru",
+      "exampleUz": "Sorular kolaydı."
+    },
+    {
+      "id": "v-a102-x48",
+      "meaningUz": "Örnek",
+      "exampleUz": "Bu örnekler oldukça anlaşılır."
+    },
+    {
+      "id": "v-a102-x49",
+      "meaningUz": "Çoğul",
+      "exampleUz": "Çoğul eki -lar veya -ler'dir."
+    },
+    {
+      "id": "v-a102-x50",
+      "meaningUz": "Birlik",
+      "exampleUz": "Bu kelime tekildir."
+    },
+    {
+      "id": "v-a102-x51",
+      "meaningUz": "Kalın ünlü",
+      "exampleUz": "A, ı, o, u kalın sesli harflerdir."
+    },
+    {
+      "id": "v-a102-x52",
+      "meaningUz": "İnce ünlü",
+      "exampleUz": "E, i, ö, ü ince sesli harflerdir."
+    }
+  ],
+  "dialogue": [
+    "Çocuklar, çantanızda neler var?",
+    "Öğretmenim, çantamda iki defter ve üç kalem var.",
+    "Çantamda kitaplar, silgiler ve bir sözlük var.",
+    "Çok iyi! Sınıfta kaç öğrenci var?",
+    "Sınıfta on iki öğrenci var. Sıralar ve sandalyeler temiz.",
+    "Dikkat edin: “iki defterler” değil, “iki defter” diyoruz!",
+    "Anladım! Sayı ise çoğul eki eklenmiyor. Teşekkür ederim!"
+  ],
+  "listeningTranslation": "Burası bizim sınıfımız. Sınıf büyük ve aydınlık. İçeride yeni sıralar, rahat sandalyeler ve büyük pencereler var. Duvarlarda haritalar ve renkli resimler asılı. Masamda dört kitap, bir defter ve kırmızı kalemler var. Bahçede ise güzel çiçekler, uzun ağaçlar ve sevimli kediler var. Öğrenciler okulda her gün yeni kelimeler öğreniyorlar.",
+  "updatedAt": "2026-12-29T14:26:52.498Z"
+}

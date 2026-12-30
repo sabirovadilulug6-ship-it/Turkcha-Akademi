@@ -9,7 +9,6 @@ import {
   Headphones,
   Languages,
   Loader2,
-  MessageSquare,
   Mic,
   MicOff,
   PenLine,
@@ -25,6 +24,17 @@ import { apiRequest } from '../lib/api';
 import { useLanguage } from '../lib/i18n';
 import { LESSON_UI_TEMPLATES, translateLessonCategory } from '../lib/lesson-ui-templates';
 import { getLocalizedLessonSummary, getLocalizedLessonTitle } from '../lib/lesson-catalog-i18n';
+import {
+  hasStaticReadingTranslation,
+  hasStaticSpeakingTranslation,
+  hasStaticTaskTranslation,
+  hasStaticWritingTranslation,
+  localizeReadingTask,
+  localizeSpeakingTask,
+  localizeWritingModelUz,
+  localizeWritingTask,
+  type TranslatedLessonTasksClient,
+} from '../lib/lesson-tasks-i18n';
 import {
   inferSpeakerGender,
   speakTurkishText,
@@ -188,7 +198,6 @@ interface LessonViewProps {
   onBack: () => void;
   onOpenLesson: (id: string) => void;
   onRequireAuth: () => void;
-  onOpenTutorWithLesson: (lesson: Lesson) => void;
   onProgressUpdated: (msg?: string) => void;
 }
 
@@ -204,7 +213,6 @@ export function LessonView({
   onBack,
   onOpenLesson,
   onRequireAuth,
-  onOpenTutorWithLesson,
   onProgressUpdated,
 }: LessonViewProps) {
   const { lang, t, currentLanguage } = useLanguage();
@@ -334,6 +342,9 @@ export function LessonView({
   const [showWritingModelUz, setShowWritingModelUz] = useState(false);
   const [checkingWriting, setCheckingWriting] = useState(false);
   const [writingError, setWritingError] = useState('');
+  const [translatedTasks, setTranslatedTasks] = useState<TranslatedLessonTasksClient | null>(null);
+  const [translatingTasks, setTranslatingTasks] = useState(false);
+  const taskTranslateAttemptRef = useRef<string>('');
   const writingTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [recordingKey, setRecordingKey] = useState<string | null>(null);
   const [recordSeconds, setRecordSeconds] = useState(0);
@@ -726,7 +737,7 @@ export function LessonView({
   const handleCheckWriting = async () => {
     if (!lesson) return;
     if (!writingDraft.trim()) {
-      setWritingError('Avval turk tilida javob yozing.');
+      setWritingError(ui.speakingNeedInput);
       return;
     }
     setCheckingWriting(true);
@@ -736,7 +747,7 @@ export function LessonView({
         `/api/lessons/${encodeURIComponent(lesson.id)}/writing/check`,
         {
           method: 'POST',
-          body: { text: writingDraft },
+          body: { text: writingDraft, lang },
         }
       );
       setWritingResult(res);
@@ -762,7 +773,7 @@ export function LessonView({
     setWritingError('');
     try {
       const res = await apiRequest<WritingModelAnswer>(
-        `/api/lessons/${encodeURIComponent(lesson.id)}/writing/model`
+        `/api/lessons/${encodeURIComponent(lesson.id)}/writing/model?lang=${encodeURIComponent(lang)}`
       );
       setWritingModel(res);
     } catch (err) {
@@ -874,7 +885,7 @@ export function LessonView({
         `/api/lessons/${encodeURIComponent(lesson.id)}/speaking/check`,
         {
           method: 'POST',
-          body: { phraseIndex, transcript: text },
+          body: { phraseIndex, transcript: text, lang },
         }
       );
       setSpeakingResults((prev) => ({ ...prev, [phraseIndex]: res }));
@@ -899,7 +910,7 @@ export function LessonView({
         `/api/lessons/${encodeURIComponent(lesson.id)}/speaking/roleplay/check`,
         {
           method: 'POST',
-          body: { answer: text },
+          body: { answer: text, lang },
         }
       );
       setRoleplayResult(res);
@@ -941,6 +952,7 @@ export function LessonView({
             mimeType: mimeType || blob.type || 'audio/webm',
             phraseIndex,
             browserTranscript: browserTranscript || undefined,
+            lang,
           },
         }
       );
@@ -1280,7 +1292,9 @@ export function LessonView({
     }
   };
 
-  const loadGrammarQuiz = async (seed: number) => {
+  const quizLoadedLangRef = useRef<{ grammar: string; vocab: string }>({ grammar: '', vocab: '' });
+
+  const loadGrammarQuiz = async (seed: number, targetLang: string = lang) => {
     if (!lesson) return;
     setGrammarQuizLoading(true);
     setGrammarQuizError('');
@@ -1288,8 +1302,9 @@ export function LessonView({
     setGrammarQuizResult(null);
     try {
       const res = await apiRequest<GrammarQuizResponse>(
-        `/api/lessons/${encodeURIComponent(lesson.id)}/grammar-quiz?seed=${seed}`
+        `/api/lessons/${encodeURIComponent(lesson.id)}/grammar-quiz?seed=${seed}&lang=${encodeURIComponent(targetLang)}`
       );
+      quizLoadedLangRef.current.grammar = targetLang;
       setGrammarQuizSeed(res.seed);
       setGrammarQuizQuestions(res.questions);
     } catch (err) {
@@ -1313,6 +1328,7 @@ export function LessonView({
           body: {
             questionIds: grammarQuizQuestions.map((q) => q.id),
             answers: grammarQuizAnswers,
+            lang,
           },
         }
       );
@@ -1326,7 +1342,7 @@ export function LessonView({
     }
   };
 
-  const loadVocabQuiz = async (seed: number) => {
+  const loadVocabQuiz = async (seed: number, targetLang: string = lang) => {
     if (!lesson) return;
     setVocabQuizLoading(true);
     setVocabQuizError('');
@@ -1334,8 +1350,9 @@ export function LessonView({
     setVocabQuizResult(null);
     try {
       const res = await apiRequest<VocabQuizResponse>(
-        `/api/lessons/${encodeURIComponent(lesson.id)}/vocab-quiz?seed=${seed}`
+        `/api/lessons/${encodeURIComponent(lesson.id)}/vocab-quiz?seed=${seed}&lang=${encodeURIComponent(targetLang)}`
       );
+      quizLoadedLangRef.current.vocab = targetLang;
       setVocabQuizSeed(res.seed);
       setVocabQuizQuestions(res.questions);
     } catch (err) {
@@ -1350,7 +1367,7 @@ export function LessonView({
   const handleOpenVocabExercises = () => {
     setExercisePart('vocab');
     if (vocabQuizQuestions.length === 0 && !vocabQuizLoading) {
-      void loadVocabQuiz(vocabQuizSeed);
+      void loadVocabQuiz(vocabQuizSeed, lang);
     }
   };
 
@@ -1366,6 +1383,7 @@ export function LessonView({
           body: {
             questionIds: vocabQuizQuestions.map((q) => q.id),
             answers: vocabQuizAnswers,
+            lang,
           },
         }
       );
@@ -1378,6 +1396,65 @@ export function LessonView({
       setCheckingVocabQuiz(false);
     }
   };
+
+  useEffect(() => {
+    if (!lesson) return;
+    if (
+      grammarQuizQuestions.length > 0 &&
+      !grammarQuizLoading &&
+      quizLoadedLangRef.current.grammar !== lang
+    ) {
+      void loadGrammarQuiz(grammarQuizSeed, lang);
+    }
+    if (
+      vocabQuizQuestions.length > 0 &&
+      !vocabQuizLoading &&
+      quizLoadedLangRef.current.vocab !== lang
+    ) {
+      void loadVocabQuiz(vocabQuizSeed, lang);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, lesson?.id]);
+
+  // Automatically fetch & cache translated Okuma/Yazma/Konuşma task packs for any lesson without static pack
+  useEffect(() => {
+    if (!lesson || lang === 'uz' || showOriginalUz) return;
+    if (tab !== 'reading' && tab !== 'writing' && tab !== 'speaking') return;
+    if (tab === 'reading' && hasStaticReadingTranslation(lesson.id, lang)) return;
+    if (tab === 'writing' && hasStaticWritingTranslation(lesson.id, lang)) return;
+    if (tab === 'speaking' && hasStaticSpeakingTranslation(lesson.id, lang)) return;
+    if (hasStaticTaskTranslation(lesson.id, lang)) return;
+    const key = `${lesson.id}:${lang}`;
+    if (translatedTasks && translatedTasks.lessonId === lesson.id && translatedTasks.language === lang) {
+      return;
+    }
+    if (taskTranslateAttemptRef.current === key) return;
+    taskTranslateAttemptRef.current = key;
+    let cancelled = false;
+    setTranslatingTasks(true);
+    apiRequest<TranslatedLessonTasksClient>(
+      `/api/lessons/${encodeURIComponent(lesson.id)}/tasks/translate`,
+      {
+        method: 'POST',
+        body: { language: lang },
+      },
+    )
+      .then((res) => {
+        if (!cancelled) setTranslatedTasks(res);
+      })
+      .catch(() => {
+        // Allow retry when user revisits the tab or switches language
+        if (taskTranslateAttemptRef.current === key) {
+          taskTranslateAttemptRef.current = '';
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setTranslatingTasks(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [lesson?.id, lang, tab, showOriginalUz, translatedTasks]);
 
   const handleCompleteLesson = async () => {
     if (!user) {
@@ -1443,13 +1520,6 @@ export function LessonView({
           <ArrowLeft className="w-4 h-4" />
           {t.lesson.backToCurriculum}
         </button>
-        <button
-          onClick={() => onOpenTutorWithLesson(viewLesson)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#2C221E] bg-white border border-[#E8DFD6] rounded-full hover:border-[#2C221E] transition-colors cursor-pointer"
-        >
-          <MessageSquare className="w-3.5 h-3.5 text-[#B85C4F]" />
-          {t.lesson.openTutor}
-        </button>
       </div>
 
       {/* Multilingual Lesson Adaptation Strip */}
@@ -1488,6 +1558,17 @@ export function LessonView({
               >
                 <RefreshCw className="w-3 h-3" />
                 <span>{t.lesson.retryTranslateBtn}</span>
+              </button>
+            )}
+            {translateError && !translating && (
+              <button
+                type="button"
+                onClick={() => setShowOriginalUz((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#DED4C8] text-[#2C221E] font-semibold hover:border-[#2C221E]/50 transition-colors cursor-pointer"
+              >
+                <span>
+                  {showOriginalUz ? t.lesson.showTranslatedBtn : t.lesson.showOriginalBtn}
+                </span>
               </button>
             )}
             {translatedLesson && !translating && (
@@ -1619,12 +1700,37 @@ export function LessonView({
                 speakingKey={speakingKey}
                 onSpeak={(key, text) => handleSpeak(key, text, 'word')}
               />
-              {translating && (
-                <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-[#E2D6CA] bg-[#FBF8F5] px-4 py-3 text-xs sm:text-sm font-medium text-[#4E423B]">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#B85C4F] shrink-0" />
-                  <span>{t.lesson.translatingTitle}</span>
+              {lang !== 'uz' && !showOriginalUz && !translatedLesson && (translating || translateError) ? (
+                <div className="mb-4 rounded-2xl border border-[#E2D6CA] bg-[#FBF8F5] px-5 py-6 text-center space-y-3">
+                  {translating ? (
+                    <div className="inline-flex items-center gap-2.5 text-sm font-medium text-[#4E423B]">
+                      <Loader2 className="w-4 h-4 animate-spin text-[#B85C4F] shrink-0" />
+                      <span>{t.lesson.translatingTitle}</span>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium text-[#944237]">{translateError}</p>
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setTranslateRetryKey((k) => k + 1)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2C221E] text-white text-xs font-semibold hover:bg-[#3D312B] transition-colors cursor-pointer"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          <span>{t.lesson.retryTranslateBtn}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowOriginalUz(true)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#DED4C8] text-[#2C221E] text-xs font-semibold hover:border-[#2C221E]/50 transition-colors cursor-pointer"
+                        >
+                          <span>{t.lesson.showOriginalBtn}</span>
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
-              )}
+              ) : (
               <GrammarExplanationView
                 content={viewLesson.grammarExplanationUz}
                 lessonId={lesson.id}
@@ -1682,12 +1788,15 @@ export function LessonView({
                   return null;
                 }}
               />
+              )}
             </div>
-            <InteractiveLessonFlashcards
-              lesson={viewLesson}
-              speakingKey={speakingKey}
-              onSpeak={(key, text) => handleSpeak(key, text, 'word')}
-            />
+            {(lang === 'uz' || showOriginalUz || translatedLesson) && (
+              <InteractiveLessonFlashcards
+                lesson={viewLesson}
+                speakingKey={speakingKey}
+                onSpeak={(key, text) => handleSpeak(key, text, 'word')}
+              />
+            )}
             <div className="pt-6 border-t border-[#F1EAE2] space-y-4">
               <h3 className="text-sm font-semibold text-[#2C221E]">{t.lesson.examplesTitle}</h3>
               {viewLesson.grammarExamples.map((ex, i) => (
@@ -1697,8 +1806,12 @@ export function LessonView({
                 >
                   <div>
                     <p className="text-base font-semibold text-[#2C221E]">{ex.tr}</p>
-                    <p className="text-sm text-[#6B5E56] mt-0.5">{ex.uz}</p>
-                    {ex.noteUz && <p className="text-xs text-[#727760] mt-1">{ex.noteUz}</p>}
+                    {(lang === 'uz' || showOriginalUz || translatedLesson) && (
+                      <>
+                        <p className="text-sm text-[#6B5E56] mt-0.5">{ex.uz}</p>
+                        {ex.noteUz && <p className="text-xs text-[#727760] mt-1">{ex.noteUz}</p>}
+                      </>
+                    )}
                   </div>
                   <button
                     onClick={() => handleSpeak(`g-${i}`, ex.tr, 'sentence')}
@@ -1821,10 +1934,16 @@ export function LessonView({
                               <Volume2 className="w-4 h-4" />
                             </button>
                           </div>
-                          <p className="text-sm font-semibold text-[#2C221E] mb-3">{v.meaningUz}</p>
+                          {lang === 'uz' || showOriginalUz || translatedLesson ? (
+                            <p className="text-sm font-semibold text-[#2C221E] mb-3">{v.meaningUz}</p>
+                          ) : (
+                            <p className="text-xs italic text-[#8C7F76] mb-3">—</p>
+                          )}
                           <div className="vocab-example text-xs text-[#6B5E56] rounded-xl p-3 mb-3.5">
                             <p className="font-semibold text-[#2C221E]">{v.exampleTr}</p>
-                            <p className="mt-0.5">{v.exampleUz}</p>
+                            {(lang === 'uz' || showOriginalUz || translatedLesson) && (
+                              <p className="mt-0.5">{v.exampleUz}</p>
+                            )}
                           </div>
                         </div>
                         <button
@@ -2132,7 +2251,9 @@ export function LessonView({
         })()}
 
         {tab === 'reading' && lesson.reading && (() => {
-          const reading = lesson.reading;
+          const reading = showOriginalUz
+            ? lesson.reading
+            : localizeReadingTask(lesson.id, lesson.reading, lang, translatedTasks);
           const totalQ = reading.questions.length;
           const answeredCount = Object.keys(readingResultMap).length;
           const correctCount = Object.values(readingResultMap).filter((r) => r.isCorrect).length;
@@ -2140,6 +2261,11 @@ export function LessonView({
 
           return (
             <div className="space-y-8">
+              {translatingTasks && !showOriginalUz && !hasStaticReadingTranslation(lesson.id, lang) && (
+                <div className="text-xs text-[#6B5E56] px-3 py-2 rounded-lg bg-[#F7F2EC] border border-[#E8DFD6]">
+                  {t.lesson.translatingTitle}
+                </div>
+              )}
               {/* Header & Controls */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -2336,7 +2462,9 @@ export function LessonView({
         })()}
 
         {tab === 'writing' && lesson.writing && (() => {
-          const writing = lesson.writing;
+          const writing = showOriginalUz
+            ? lesson.writing
+            : localizeWritingTask(lesson.id, lesson.writing, lang, translatedTasks);
           const draftWords = writingDraft.trim()
             ? writingDraft.trim().split(/\s+/).filter(Boolean).length
             : 0;
@@ -2345,6 +2473,11 @@ export function LessonView({
 
           return (
             <div className="space-y-6">
+              {translatingTasks && !showOriginalUz && !hasStaticWritingTranslation(lesson.id, lang) && (
+                <div className="text-xs text-[#6B5E56] px-3 py-2 rounded-lg bg-[#F7F2EC] border border-[#E8DFD6]">
+                  {t.lesson.translatingTitle}
+                </div>
+              )}
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
@@ -2584,7 +2717,14 @@ export function LessonView({
                   </p>
                   {showWritingModelUz && (
                     <p className="text-sm leading-relaxed text-[#6B5E56] pt-3 border-t border-[#F1EAE2]">
-                      {writingModel.modelAnswerUz}
+                      {showOriginalUz
+                        ? writingModel.modelAnswerUz
+                        : localizeWritingModelUz(
+                            lesson.id,
+                            writingModel.modelAnswerUz,
+                            lang,
+                            translatedTasks,
+                          )}
                     </p>
                   )}
                 </article>
@@ -2594,7 +2734,9 @@ export function LessonView({
         })()}
 
         {tab === 'speaking' && lesson.speaking && (() => {
-          const speaking = lesson.speaking;
+          const speaking = showOriginalUz
+            ? lesson.speaking
+            : localizeSpeakingTask(lesson.id, lesson.speaking, lang, translatedTasks);
           const totalPhrases = speaking.phrases.length;
           const resultList = Object.values(speakingResults);
           const practicedCount = resultList.length;
@@ -2602,10 +2744,15 @@ export function LessonView({
             practicedCount > 0
               ? Math.round(resultList.reduce((acc, r) => acc + r.score, 0) / practicedCount)
               : 0;
-          const roleplayGender = inferSpeakerGender(speaking.roleplaySpeaker);
+          const roleplayGender = inferSpeakerGender(lesson.speaking.roleplaySpeaker);
 
           return (
             <div className="space-y-8">
+              {translatingTasks && !showOriginalUz && !hasStaticSpeakingTranslation(lesson.id, lang) && (
+                <div className="text-xs text-[#6B5E56] px-3 py-2 rounded-lg bg-[#F7F2EC] border border-[#E8DFD6]">
+                  {t.lesson.translatingTitle}
+                </div>
+              )}
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -3240,9 +3387,30 @@ export function LessonView({
                     </div>
                   )}
 
-                  {grammarQuizLoading ? (
+                  {grammarQuizLoading || (lang !== 'uz' && !showOriginalUz && !translatedLesson && translating) ? (
                     <div className="py-12 text-center text-sm text-[#7D7067] border border-dashed border-[#E8DFD6] rounded-xl">
                       {ui.exercisesGrammarLoading}
+                    </div>
+                  ) : lang !== 'uz' && !showOriginalUz && !translatedLesson && translateError ? (
+                    <div className="py-10 px-5 text-center rounded-xl border border-[#E2D6CA] bg-[#FBF8F5] space-y-3">
+                      <p className="text-sm font-medium text-[#944237]">{translateError}</p>
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setTranslateRetryKey((k) => k + 1)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2C221E] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          <span>{t.lesson.retryTranslateBtn}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowOriginalUz(true)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#DED4C8] text-[#2C221E] text-xs font-semibold cursor-pointer"
+                        >
+                          <span>{t.lesson.showOriginalBtn}</span>
+                        </button>
+                      </div>
                     </div>
                   ) : grammarQuizQuestions.length === 0 ? (
                     <div className="py-12 text-center text-sm text-[#7D7067] border border-dashed border-[#E8DFD6] rounded-xl space-y-3">
@@ -3560,9 +3728,30 @@ export function LessonView({
                   </div>
                 )}
 
-                {vocabQuizLoading ? (
+                {vocabQuizLoading || (lang !== 'uz' && !showOriginalUz && !translatedLesson && translating) ? (
                   <div className="py-12 text-center text-sm text-[#7D7067] border border-dashed border-[#E8DFD6] rounded-xl">
                     {ui.exercisesVocabLoading}
+                  </div>
+                ) : lang !== 'uz' && !showOriginalUz && !translatedLesson && translateError ? (
+                  <div className="py-10 px-5 text-center rounded-xl border border-[#E2D6CA] bg-[#FBF8F5] space-y-3">
+                    <p className="text-sm font-medium text-[#944237]">{translateError}</p>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setTranslateRetryKey((k) => k + 1)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2C221E] text-white text-xs font-semibold cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>{t.lesson.retryTranslateBtn}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowOriginalUz(true)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#DED4C8] text-[#2C221E] text-xs font-semibold cursor-pointer"
+                      >
+                        <span>{t.lesson.showOriginalBtn}</span>
+                      </button>
+                    </div>
                   </div>
                 ) : vocabQuizQuestions.length === 0 ? (
                   <div className="py-12 text-center text-sm text-[#7D7067] border border-dashed border-[#E8DFD6] rounded-xl">

@@ -10,7 +10,6 @@ export type AppView =
   | 'home'
   | 'curriculum'
   | 'lesson'
-  | 'ai-tutor'
   | 'exams'
   | 'verify'
   | 'dashboard'
@@ -40,7 +39,6 @@ export function Navbar({
   const navItems: Array<{ id: AppView; label: string }> = [
     { id: 'home', label: t.nav.home },
     { id: 'curriculum', label: t.nav.curriculum },
-    { id: 'ai-tutor', label: t.nav.aiTutor },
     { id: 'exams', label: t.nav.exams },
     { id: 'verify', label: t.nav.verify },
   ];
@@ -65,7 +63,7 @@ export function Navbar({
           </span>
         </button>
 
-        {/* Zone 2: 5 concise single-line text nav links */}
+        {/* Zone 2: 4 concise single-line text nav links */}
         <nav className="hidden lg:flex items-center gap-4 xl:gap-7 text-[13px] font-medium text-[#6B5E56] min-w-0">
           {navItems.map((item) => {
             const isActive =

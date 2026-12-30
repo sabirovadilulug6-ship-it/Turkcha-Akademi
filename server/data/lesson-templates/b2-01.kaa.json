@@ -1,0 +1,345 @@
+{
+  "lessonId": "b2-01",
+  "language": "kaa",
+  "sourceHash": "static-b201-kk",
+  "provider": "static",
+  "title": "Írıqsız etis (-ıl/-il/-ın/-in)",
+  "summary": "Resmi jáne jańalıqtar tiliniń negizi bolıp tabılatın ırıqsız etis qurılımdarı.",
+  "category": "Etis túrleri",
+  "grammarTitle": "Írıqsız etis jurnaqtarı",
+  "grammarExplanation": "### Írıqsız etis (Edilgen Çatı) — is iesi belgisiz nemese mańızdı bolmaǵanda\nResmi qujattarda, jańalıqtarda, ǵılımi maqalalarda, zańdar men xabarlandırularda ırıqsız etis óte keń qoldanıladı: *\"Kitapxana ashıldı\"*, *\"Kelisimshartqa qol qoyıldı\"*, *\"Ótinish qaralıp jatır\"*. Qazaq tilindegi **-ıl / -il / -l / -ın / -in / -n** jurnaqtarına tolıq sáykes keledi.\n\n### Jurnaqtı tańdaudıń 3 altın erejesi\n\n| Etistiktiń sońǵı árpi | Írıqsız jurnaǵı | Mısaldar (Negizgi → Írıqsız) | Audarması |\n|---|---|---|---|\n| **Dauıstı** (*a, e, ı, i, o, ö, u, ü*) | **-n** | *oku- → oku**n**mak*; *temizle- → temizle**n**mek*; *imzala- → imzala**n**mak*; *söyle- → söyle**n**mek* | oqılu, tazalanu, qol qoyılu, aytılu |\n| **«l» dauıssızı** | **-ın / -in / -un / -ün** | *al- → al**ın**mak*; *bil- → bil**in**mek*; *bul- → bul**un**mak*; *sil- → sil**in**mek*; *böl- → böl**ün**mek* | alınu, bilinu, tabılu, óshirilu, bólinu |\n| **Basqa barlıq dauıssızdar** | **-ıl / -il / -ul / -ül** | *aç- → aç**ıl**mak*; *yaz- → yaz**ıl**mak*; *gör- → gör**ül**mek*; *kur- → kur**ul**mak*; *yap- → yap**ıl**mak* | ashılu, jazılu, kórilu, qurılu, jasalu |\n\n### Negizgi sóylemdi ırıqsız sóylemge aynaldıru (Qadam-qadammen!)\n1. **Negizgi sóylem:** *Müdür **sözleşmeyi** imzaladı.* (Direktor kelisimshartqa qol qoydı.)\n2. **Tolıqtauısh bastauıshqa aynaladı** (*tabıs septik túsedi!*): ***Sözleşme*** ...\n3. **Etistikke ırıqsız jurnaq jalǵanadı:** *... imzala**n**dı.*\n4. **Eger orındaushını kórsetu kerek bolsa:** ***tarafından*** (tarapınan) nemese ***-ca / -ce*** (uyım / resmi organ) qosıladı:\n   - *Sözleşme **müdür tarafından** imzalandı.* (Kelisimshartqa direktor tarapınan qol qoyıldı.)\n   - *Karar **bakanlıkça** duyuruldu.* (Sheshim ministrlik tarapınan jariyalandı.)\n\n### Írıqsız etis barlıq shaqtarda\n\n| Shaq | Mısal (*yapmak → yapılmak*) | Audarması |\n|---|---|---|\n| Naq osı shaq | *yapıl**ıyor*** | jasalıp jatır |\n| Ayqın ótken | *yapıl**dı*** | jasaldı |\n| Resmi ótken | *yapıl**mıştır*** | júzege asırılǵan |\n| Keler shaq | *yapıl**acak*** | jasaladı / iske asırıladı |\n| Auıspalı shaq | *yapıl**ır*** | jasaladı (ádet/ereje) |\n| Mindettilik | *yapıl**malı*** | jasaluı kerek |\n\n### Salt etistikterdegi ırıqsız etis (Jaqsız sóylemder / Tıyımdar)\nSalt etistikter de ırıqsız bola aladı — munda bastauısh joq, maǵınası **«eshkim / bárine ortaq ereje»**:\n- *Burada sigara iç**il**mez.* (Bul jerde temeki sheguge bolmaydı.)\n- *Bu kapıdan gir**il**mez.* (Bul esikten kiruge bolmaydı.)\n- *Çimlere bas**ıl**maz.* (Kógaldı basuǵa bolmaydı.)\n- *Biletlerle içeri gir**il**ir.* (Biletpen ishke kiruge boladı.)\n\n> Nazar audarıńız: **Qate** jáne **Durıs**:\n> - *al**ıl**dı / bul**ul**du / sil**il**di* ❌ → **alındı / bulundu / silindi** ✅ (**l**-dan keyin **-ın/-in/-un/-ün**!).\n> - *yaz**ın**dı / aç**ın**dı* ❌ → **yazıldı / açıldı** ✅.\n> - **Erekshe uyańdanu:** *ye- → ye**n**mek* / *yeni**l**mek*; *de- → de**n**mek* / *deni**l**mek*; *et- → e**d**ilmek*; *git- → gi**d**ilmek*.",
+  "grammarExamples": [
+    {
+      "uz": "Jańa mádeniet ortalıǵı keshe resmi rásimmen ashıldı.",
+      "noteUz": "aç + ıl + dı (dauıssız → -ıl)"
+    },
+    {
+      "uz": "Kelisimshart eki tarappen muqiyat qaralıp, qol qoyıldı.",
+      "noteUz": "Dauıstı → imzala + n + dı; tarafından"
+    },
+    {
+      "uz": "Jinalıs tıǵız baǵdarlamaǵa baylanıstı kelesi aptaǵa shegerildi.",
+      "noteUz": "ertele + n + di"
+    },
+    {
+      "uz": "Bul emtixanda sózdik pen telefondı paydalanuǵa ruqsat etilmeydi.",
+      "noteUz": "ver + il + mez («r» dauıssızı → -il)"
+    },
+    {
+      "uz": "Joǵalǵan ámiyan qauipsizdik qızmetkerleri tarapınan tabılıp, iesine tapsırıldı.",
+      "noteUz": "bul («l») → bulun + du; et- → edil + di"
+    },
+    {
+      "uz": "Qabıldanǵan barlıq sheshimder keńes tarapınan bekitilgen.",
+      "noteUz": "al («l») → alın + an; onaylan + mıştır"
+    },
+    {
+      "uz": "Bul zalda temeki shegilmeydi jáne qattı sóylesuge bolmaydı.",
+      "noteUz": "Jalpı ereje men tıyım (jaqsız ırıqsız)"
+    },
+    {
+      "uz": "Jaz boyı bul jolda jóndeu jumıstarı júrgiziledi.",
+      "noteUz": "Keler shaq ırıqsız: yap + ıl + acaktır"
+    },
+    {
+      "uz": "Murajaydaǵı tarixi jádigerler úlken uqıptılıqpen saqtaluda.",
+      "noteUz": "koru + n + maktadır (resmi sozılıńqı)"
+    },
+    {
+      "uz": "Ótinish nátijeleri juma kúni internet saytında jariyalanadı.",
+      "noteUz": "duyur + ul + acak"
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-b201-1",
+      "meaningUz": "keshiktiru / keyinge qaldıru",
+      "exampleUz": "Oyın keyinge qaldırıldı."
+    },
+    {
+      "id": "v-b201-2",
+      "meaningUz": "tapsırılu",
+      "exampleUz": "Esep tapsırıldı."
+    },
+    {
+      "id": "v-b201-3",
+      "meaningUz": "jariyalanu",
+      "exampleUz": "Nátijeler jariyalandı."
+    },
+    {
+      "id": "v-b201-4",
+      "meaningUz": "bekitilu / maquldanu",
+      "exampleUz": "Ótinish maquldandı."
+    },
+    {
+      "id": "v-b201-x01",
+      "meaningUz": "Dayındalu",
+      "exampleUz": "Esep keshe dayındaldı."
+    },
+    {
+      "id": "v-b201-x02",
+      "meaningUz": "Ayaqtalu",
+      "exampleUz": "Joba sátti ayaqtaldı."
+    },
+    {
+      "id": "v-b201-x03",
+      "meaningUz": "Qoldanılu",
+      "exampleUz": "Jańa ereje dúysenbiden bastap qoldanıladı."
+    },
+    {
+      "id": "v-b201-x04",
+      "meaningUz": "Baǵalanu",
+      "exampleUz": "Ótinishter muqiyat baǵalanuda."
+    },
+    {
+      "id": "v-b201-x05",
+      "meaningUz": "Belgilenu",
+      "exampleUz": "Jinalıs kúni belgilendi."
+    },
+    {
+      "id": "v-b201-x06",
+      "meaningUz": "Zerttelu / qaralu",
+      "exampleUz": "Qujattar mamandar tarapınan qaraldı."
+    },
+    {
+      "id": "v-b201-x07",
+      "meaningUz": "Jariyalanu / basılu",
+      "exampleUz": "Jańa maqala jurnalda jariyalandı."
+    },
+    {
+      "id": "v-b201-x08",
+      "meaningUz": "Uyımdastırılu",
+      "exampleUz": "Konferenciya Ístanbulda uyımdastırıldı."
+    },
+    {
+      "id": "v-b201-x09",
+      "meaningUz": "Qabıldanu",
+      "exampleUz": "Usınıs birauızdan qabıldandı."
+    },
+    {
+      "id": "v-b201-x10",
+      "meaningUz": "Qabıldanbau / keri qaytarılu",
+      "exampleUz": "Negizsiz ótinish qabıldanbadı."
+    },
+    {
+      "id": "v-b201-x11",
+      "meaningUz": "Tıyım salınu",
+      "exampleUz": "Plastik paketterge tıyım salındı."
+    },
+    {
+      "id": "v-b201-x12",
+      "meaningUz": "Toqtatılu / boldırmau",
+      "exampleUz": "Barlıq reyster toqtatıldı."
+    },
+    {
+      "id": "v-b201-x13",
+      "meaningUz": "Jariyalanu / xabarlanu",
+      "exampleUz": "Emtixan nátijeleri jariyalandı."
+    },
+    {
+      "id": "v-b201-x14",
+      "meaningUz": "Salınu / turǵızılu",
+      "exampleUz": "Jańa kópir eki jılda salındı."
+    },
+    {
+      "id": "v-b201-x15",
+      "meaningUz": "Jóndelu",
+      "exampleUz": "Tarixi meshit jóndeldi."
+    },
+    {
+      "id": "v-b201-x16",
+      "meaningUz": "Qorǵalu",
+      "exampleUz": "Tabiǵat uqıptılıqpen qorǵaluı kerek."
+    },
+    {
+      "id": "v-b201-x17",
+      "meaningUz": "Bayqalu / baqılanu",
+      "exampleUz": "Aytarlıqtay ósu bayqaldı."
+    },
+    {
+      "id": "v-b201-x18",
+      "meaningUz": "Ólshenu",
+      "exampleUz": "Tiimdilik turaqtı ólshenedi."
+    },
+    {
+      "id": "v-b201-x19",
+      "meaningUz": "Óndirilu",
+      "exampleUz": "Bul qurılǵı Túrkiyada óndiriledi."
+    },
+    {
+      "id": "v-b201-x20",
+      "meaningUz": "Tutınılu",
+      "exampleUz": "Energiya sanalı túrde tutınıluı kerek."
+    },
+    {
+      "id": "v-b201-x21",
+      "meaningUz": "Bólisilu / taratılu",
+      "exampleUz": "Derekter komandamen bólisildi."
+    },
+    {
+      "id": "v-b201-x22",
+      "meaningUz": "Alınıp tastalu",
+      "exampleUz": "Eski shekteu alınıp tastaldı."
+    },
+    {
+      "id": "v-b201-x23",
+      "meaningUz": "Kóshirilu",
+      "exampleUz": "Keńse jańa ǵimaratqa kóshirildi."
+    },
+    {
+      "id": "v-b201-x24",
+      "meaningUz": "Saqtalu",
+      "exampleUz": "Derekter qauipsiz saqtaluda."
+    },
+    {
+      "id": "v-b201-x25",
+      "meaningUz": "Kúmán keltirilu / tekserilu",
+      "exampleUz": "Bul sheshim kóp talqılandı."
+    },
+    {
+      "id": "v-b201-x26",
+      "meaningUz": "Dáleldenu",
+      "exampleUz": "Teoriya tájiribe arqılı dáleldendi."
+    },
+    {
+      "id": "v-b201-x27",
+      "meaningUz": "Boljanu / kózdelu",
+      "exampleUz": "Byudjette ósim kútilude."
+    },
+    {
+      "id": "v-b201-x28",
+      "meaningUz": "Iske asırılu",
+      "exampleUz": "Reformalar kezeń-kezeńimen orındaldı."
+    },
+    {
+      "id": "v-b201-x29",
+      "meaningUz": "Qamtamasız etilu",
+      "exampleUz": "Qauipsizdik tolıq qamtamasız etildi."
+    },
+    {
+      "id": "v-b201-x30",
+      "meaningUz": "Usınılu",
+      "exampleUz": "Usınıs keńeske usınıldı."
+    },
+    {
+      "id": "v-b201-x31",
+      "meaningUz": "Jetkizilu / berilu",
+      "exampleUz": "Bilim studentke jetkizildi."
+    },
+    {
+      "id": "v-b201-x32",
+      "meaningUz": "Talqılanu",
+      "exampleUz": "Másele jinalısta talqılandı."
+    },
+    {
+      "id": "v-b201-x33",
+      "meaningUz": "Tirkelu / jazıp alınu",
+      "exampleUz": "Sessiya oqu úshin jazıp alındı."
+    },
+    {
+      "id": "v-b201-x34",
+      "meaningUz": "Jańartılu",
+      "exampleUz": "Júye túnde jańartıldı."
+    },
+    {
+      "id": "v-b201-x35",
+      "meaningUz": "Basqarılu",
+      "exampleUz": "Úderis ashıq basqarıluda."
+    },
+    {
+      "id": "v-b201-x36",
+      "meaningUz": "Jiktelu / toptastırılu",
+      "exampleUz": "Derekter úsh topqa jikteldi."
+    },
+    {
+      "id": "v-b201-x37",
+      "meaningUz": "Atap kórsetilu",
+      "exampleUz": "Bilimniń mańızı atap kórsetildi."
+    },
+    {
+      "id": "v-b201-x38",
+      "meaningUz": "Tarapınan",
+      "exampleUz": "Esep komanda tarapınan jazıldı."
+    },
+    {
+      "id": "v-b201-x39",
+      "meaningUz": "Írıqsız etis",
+      "exampleUz": "Írıqsız etiste orındaushı jasırın boladı."
+    },
+    {
+      "id": "v-b201-x40",
+      "meaningUz": "Etis túri",
+      "exampleUz": "Etis túri maǵınanı ózgertedi."
+    },
+    {
+      "id": "v-b201-x41",
+      "meaningUz": "Belgili bolu",
+      "exampleUz": "Bul aqparat bárine belgili."
+    },
+    {
+      "id": "v-b201-x42",
+      "meaningUz": "Jazılu",
+      "exampleUz": "Bul kitap 1950 jılı jazılǵan."
+    },
+    {
+      "id": "v-b201-x43",
+      "meaningUz": "Oqılu",
+      "exampleUz": "Xabarlandıru dauıstap oqıldı."
+    },
+    {
+      "id": "v-b201-x44",
+      "meaningUz": "Qarastırılu",
+      "exampleUz": "Tarmaqtar birtindep qaraldı."
+    },
+    {
+      "id": "v-b201-x45",
+      "meaningUz": "Shektelu",
+      "exampleUz": "Kiru uaqıtsha shekteldi."
+    },
+    {
+      "id": "v-b201-x46",
+      "meaningUz": "Taǵayındalu",
+      "exampleUz": "Jańa maman taǵayındaldı."
+    },
+    {
+      "id": "v-b201-x47",
+      "meaningUz": "Eskertilu",
+      "exampleUz": "Erejeler qayta eskertildi."
+    },
+    {
+      "id": "v-b201-x48",
+      "meaningUz": "Jariyalanu / xabarlanu",
+      "exampleUz": "Jeńimpazdar jariyalandı."
+    },
+    {
+      "id": "v-b201-x49",
+      "meaningUz": "Jabılu",
+      "exampleUz": "Jol jóndeuge baylanıstı jabıldı."
+    },
+    {
+      "id": "v-b201-x50",
+      "meaningUz": "Bastalu / iske qosılu",
+      "exampleUz": "Jańa nauqan bastaldı."
+    },
+    {
+      "id": "v-b201-x51",
+      "meaningUz": "Qorıtındılanu",
+      "exampleUz": "Tekseru tez ayaqtaldı."
+    },
+    {
+      "id": "v-b201-x52",
+      "meaningUz": "Ashıqtıq",
+      "exampleUz": "Úderiste ashıqtıq negizge alındı."
+    }
+  ],
+  "dialogue": [
+    "Jańa mádeniet ortalıǵınıń qurılısı qashan ayaqtalatını jariyalandı ma?",
+    "Iá, sońǵı esep boyınsha joba kelesi aydıń sońında paydalanuǵa beriledi.",
+    "Ishinde qanday aymaqtar jasaldı? Xalıqtıń qızıǵushılıǵı qalay?",
+    "Zamanaui kitapxana, konferenc-zal jáne kórme alańdarı muqiyat jobalandı.",
+    "Qorshaǵan ortanı abattandıru ayasında jańa aǵashtar da otırǵızıldı ma?",
+    "Árine, sayabaq bóligine úsh júz kóshet otırǵızılıp, energiya únemdeytin jarıqtandıru júyesi ornatıldı."
+  ],
+  "listeningTranslation": "Ákimdik tarapınan iske asırılıp jatqan qalanı jańartu jobası ayasında tarixi kitapxana ǵimaratı basınan ayaǵına deyin jóndeldi. Jumıstar barısında túpnusqa tas qabırǵalar saqtalıp, zamanaui cifrlıq muraǵat júyesi ornatıldı. Sonımen qatar barlıq oqu zaldarı múgedektigi bar adamdar ońay kire alatınday etip qayta jabdıqtaldı. Jauaptı tulǵalar jańartılǵan kitapxana kelesi dúysenbide resmi rásimmen xalıqqa beriletinin jariyaladı.",
+  "updatedAt": "2026-12-29T15:02:00.000Z"
+}

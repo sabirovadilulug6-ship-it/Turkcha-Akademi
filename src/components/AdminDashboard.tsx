@@ -14,7 +14,11 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { apiRequest } from '../lib/api';
+import { ADMIN_DASHBOARD_I18N } from '../lib/admin-dashboard-i18n';
+import { EXAMS_UI_I18N } from '../lib/app-ui-i18n';
+import { getLocalizedAudioTitle } from '../lib/audio-catalog-i18n';
 import { CERT_DESIGN_SAMPLES, FEATURED_CERT_SAMPLE } from '../lib/certificateSamples';
+import { useLanguage } from '../lib/i18n';
 import { STORYBOOK_BOSPHORUS_BG } from '../lib/images';
 import { downloadCertificatePdf } from '../lib/pdfCertificate';
 import type {
@@ -56,6 +60,9 @@ export function AdminDashboard({
   onDataChanged,
   onNotify,
 }: AdminDashboardProps) {
+  const { lang } = useLanguage();
+  const a = ADMIN_DASHBOARD_I18N[lang];
+  const ex = EXAMS_UI_I18N[lang];
   const [tab, setTab] = useState<AdminTab>('overview');
   const [certSubTab, setCertSubTab] = useState<CertSubTab>('designs');
   const [overview, setOverview] = useState<AdminOverview | null>(null);
@@ -121,7 +128,7 @@ export function AdminDashboard({
     try {
       await downloadCertificatePdf(cert);
     } catch {
-      onNotify('PDF sertifikatni yuklashda xatolik.');
+      onNotify(a.errDownloadPdf);
     } finally {
       setDownloadingCertId(null);
     }
@@ -138,7 +145,7 @@ export function AdminDashboard({
     ]);
     const errors: string[] = [];
     if (ovRes.status === 'fulfilled') setOverview(ovRes.value);
-    else errors.push(ovRes.reason instanceof Error ? ovRes.reason.message : 'Statistika yuklanmadi.');
+    else errors.push(ovRes.reason instanceof Error ? ovRes.reason.message : a.errLoadStats);
     if (stuRes.status === 'fulfilled') {
       const list = Array.isArray(stuRes.value?.students) ? stuRes.value.students : [];
       setStudents(list);
@@ -146,22 +153,22 @@ export function AdminDashboard({
         setCertUserId(list[0].id);
       }
     } else {
-      errors.push(stuRes.reason instanceof Error ? stuRes.reason.message : 'Talabalar yuklanmadi.');
+      errors.push(stuRes.reason instanceof Error ? stuRes.reason.message : a.errLoadStudents);
     }
     if (curRes.status === 'fulfilled') {
       setLessons(Array.isArray(curRes.value?.lessons) ? curRes.value.lessons : []);
     } else {
-      errors.push(curRes.reason instanceof Error ? curRes.reason.message : 'Darslar yuklanmadi.');
+      errors.push(curRes.reason instanceof Error ? curRes.reason.message : a.errLoadLessons);
     }
     if (audRes.status === 'fulfilled') {
       setAudioTracks(Array.isArray(audRes.value?.tracks) ? audRes.value.tracks : []);
     } else {
-      errors.push(audRes.reason instanceof Error ? audRes.reason.message : 'Audio yuklanmadi.');
+      errors.push(audRes.reason instanceof Error ? audRes.reason.message : a.errLoadAudio);
     }
     if (certsRes.status === 'fulfilled') {
       setCertificates(Array.isArray(certsRes.value?.certificates) ? certsRes.value.certificates : []);
     } else {
-      errors.push(certsRes.reason instanceof Error ? certsRes.reason.message : 'Sertifikatlar yuklanmadi.');
+      errors.push(certsRes.reason instanceof Error ? certsRes.reason.message : a.errLoadCerts);
     }
     if (errors.length > 0) {
       setError(errors[0]);
@@ -187,16 +194,16 @@ export function AdminDashboard({
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
         <div className="bg-white border border-[#E8DFD6] rounded-xl p-10">
           <h1 className="font-display text-2xl font-semibold text-[#2C221E] mb-3">
-            Administrator boshqaruv paneli
+            {a.gateTitle}
           </h1>
           <p className="text-sm text-[#6B5E56] mb-6">
-            Darslar, talabalar, imtihon savollari, audio materiallar va sertifikatlarni boshqarish uchun administrator sifatida kiring.
+            {a.gateDesc}
           </p>
           <button
             onClick={onOpenAdminAuth}
             className="px-6 py-2.5 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] transition-colors cursor-pointer"
           >
-            Admin sifatida kirish / sozlash
+            {a.gateBtn}
           </button>
         </div>
       </div>
@@ -208,7 +215,7 @@ export function AdminDashboard({
       const res = await apiRequest<{ lesson: Lesson }>(`/api/lessons/${encodeURIComponent(lessonId)}`);
       setEditingLesson(res.lesson);
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Darsni ochib boʻlmadi');
+      onNotify(err instanceof Error ? err.message : a.errOpenLesson);
     }
   };
 
@@ -230,12 +237,12 @@ export function AdminDashboard({
           listeningTranslationUz: editingLesson.listeningTranslationUz,
         },
       });
-      onNotify('Dars muvaffaqiyatli yangilandi.');
+      onNotify(a.msgLessonSaved);
       setEditingLesson(null);
       await loadAll();
       onDataChanged();
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Saqlashda xatolik.');
+      onNotify(err instanceof Error ? err.message : a.errSave);
     }
   };
 
@@ -245,10 +252,10 @@ export function AdminDashboard({
         method: 'PATCH',
         body: { role: nextRole },
       });
-      onNotify(`${targetUser.fullName} roli yangilandi.`);
+      onNotify(a.msgRoleUpdated(targetUser.fullName));
       await loadAll();
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Rolni oʻzgartirib boʻlmadi.');
+      onNotify(err instanceof Error ? err.message : a.errRoleUpdate);
     }
   };
 
@@ -260,7 +267,7 @@ export function AdminDashboard({
         const dataUrl = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(String(reader.result || ''));
-          reader.onerror = () => reject(new Error('Faylni oʻqib boʻlmadi.'));
+          reader.onerror = () => reject(new Error(a.errReadFile));
           reader.readAsDataURL(newAudioFile);
         });
         await apiRequest('/api/admin/audio/upload', {
@@ -292,15 +299,11 @@ export function AdminDashboard({
       setNewAudioTr('');
       setNewAudioUz('');
       setNewAudioFile(null);
-      onNotify(
-        newAudioFile
-          ? 'Audio fayl Supabase Storage ga yuklandi.'
-          : 'Yangi audio yozuv (TTS) qoʻshildi.'
-      );
+      onNotify(newAudioFile ? a.msgAudioUploaded : a.msgAudioAddedTts);
       await loadAll();
       onDataChanged();
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Qoʻshishda xatolik.');
+      onNotify(err instanceof Error ? err.message : a.errAddAudio);
     } finally {
       setUploadingAudio(false);
     }
@@ -309,11 +312,11 @@ export function AdminDashboard({
   const handleDeleteAudio = async (id: string) => {
     try {
       await apiRequest(`/api/admin/audio/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      onNotify('Audio oʻchirildi.');
+      onNotify(a.msgAudioDeleted);
       await loadAll();
       onDataChanged();
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Oʻchirishda xatolik.');
+      onNotify(err instanceof Error ? err.message : a.errDeleteAudio);
     }
   };
 
@@ -325,10 +328,10 @@ export function AdminDashboard({
         method: 'POST',
         body: { userId: certUserId, levelCode: certLevel },
       });
-      onNotify('Sertifikat rasman yaratildi.');
+      onNotify(a.msgCertIssued);
       await loadAll();
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Sertifikat yaratishda xatolik.');
+      onNotify(err instanceof Error ? err.message : a.errCertIssue);
     }
   };
 
@@ -339,10 +342,10 @@ export function AdminDashboard({
         method: 'POST',
         body: { status: nextStatus },
       });
-      onNotify(nextStatus === 'revoked' ? 'Sertifikat bekor qilindi.' : 'Sertifikat qayta faollashtirildi.');
+      onNotify(nextStatus === 'revoked' ? a.msgCertRevoked : a.msgCertActivated);
       await loadAll();
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Holatni oʻzgartirib boʻlmadi.');
+      onNotify(err instanceof Error ? err.message : a.errCertStatus);
     }
   };
 
@@ -353,9 +356,9 @@ export function AdminDashboard({
         method: 'PUT',
         body: { questions: activeExam.questions },
       });
-      onNotify(`${activeExam.levelCode} imtihon savollari saqlandi.`);
+      onNotify(a.msgExamSaved(activeExam.levelCode));
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Savollarni saqlashda xatolik.');
+      onNotify(err instanceof Error ? err.message : a.errExamSave);
     }
   };
 
@@ -375,10 +378,10 @@ export function AdminDashboard({
           />
           <div className="relative z-10">
             <p className="text-xs font-semibold story-banner-kicker mb-1">
-              Administrator boshqaruvi · Dilnoza Sabirova
+              {a.bannerKicker}
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold story-banner-title">
-              TÜRKÇE AKADEMİ — Boshqaruv paneli
+              {a.bannerTitle}
             </h1>
           </div>
           <div className="relative z-10 flex flex-wrap items-center gap-2.5 shrink-0">
@@ -389,7 +392,7 @@ export function AdminDashboard({
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/35 backdrop-blur-xs rounded-full transition-colors cursor-pointer"
               >
                 <Users className="w-4 h-4" />
-                Mening hisobim
+                {a.myAccountBtn}
               </button>
             )}
             {isFounder && onOpenFounderChat ? (
@@ -399,7 +402,7 @@ export function AdminDashboard({
                 className="banner-cta-light inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-full shadow-sm shrink-0 transition-colors cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4 theme-accent-icon" />
-                <span>Murojaatlar (Asoschi chati)</span>
+                <span>{a.founderChatBtn}</span>
                 {founderUnreadCount > 0 && (
                   <span className="px-1.5 py-0.5 text-[10px] font-bold theme-accent-badge rounded-full tabular-nums">
                     {founderUnreadCount}
@@ -408,7 +411,7 @@ export function AdminDashboard({
               </button>
             ) : (
               <p className="text-[11px] text-white/95 bg-white/15 border border-white/30 backdrop-blur-xs px-3 py-1.5 rounded-full">
-                Shaxsiy murojaatlar faqat akademiya asoschisi hisobiga kelib tushadi.
+                {a.founderOnlyNote}
               </p>
             )}
           </div>
@@ -419,12 +422,12 @@ export function AdminDashboard({
       <div className="flex flex-wrap items-center gap-1 p-1 bg-[#ECE4DC]/70 rounded-lg mb-8 max-w-full w-fit">
         {(
           [
-            { id: 'overview', label: 'Umumiy', icon: LayoutDashboard },
-            { id: 'students', label: 'Talabalar', icon: Users },
-            { id: 'lessons', label: 'Darslar (50)', icon: BookOpen },
-            { id: 'exams', label: 'Imtihonlar', icon: Award },
-            { id: 'audio', label: 'Audio', icon: Headphones },
-            { id: 'certificates', label: 'Sertifikatlar', icon: Award },
+            { id: 'overview', label: a.tabOverview, icon: LayoutDashboard },
+            { id: 'students', label: a.tabStudents, icon: Users },
+            { id: 'lessons', label: a.tabLessons(lessons.length || 50), icon: BookOpen },
+            { id: 'exams', label: a.tabExams, icon: Award },
+            { id: 'audio', label: a.tabAudio, icon: Headphones },
+            { id: 'certificates', label: a.tabCertificates, icon: Award },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -454,25 +457,25 @@ export function AdminDashboard({
         <div className="space-y-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white border border-[#E8DFD6] rounded-xl p-5">
-              <p className="text-xs text-[#7D7067] mb-1">Talabalar</p>
+              <p className="text-xs text-[#7D7067] mb-1">{a.kpiStudents}</p>
               <p className="font-display text-3xl font-semibold text-[#2C221E] tabular-nums">
                 {overview.totalStudents}
               </p>
             </div>
             <div className="bg-white border border-[#E8DFD6] rounded-xl p-5">
-              <p className="text-xs text-[#7D7067] mb-1">Darslar</p>
+              <p className="text-xs text-[#7D7067] mb-1">{a.kpiLessons}</p>
               <p className="font-display text-3xl font-semibold text-[#2C221E] tabular-nums">
                 {overview.totalLessons}
               </p>
             </div>
             <div className="bg-white border border-[#E8DFD6] rounded-xl p-5">
-              <p className="text-xs text-[#7D7067] mb-1">Oʻrtacha imtihon bali</p>
+              <p className="text-xs text-[#7D7067] mb-1">{a.kpiAvgExamScore}</p>
               <p className="font-display text-3xl font-semibold text-[#727760] tabular-nums">
                 {overview.averageExamScore}%
               </p>
             </div>
             <div className="bg-white border border-[#E8DFD6] rounded-xl p-5">
-              <p className="text-xs text-[#7D7067] mb-1">Faol sertifikatlar</p>
+              <p className="text-xs text-[#7D7067] mb-1">{a.kpiActiveCerts}</p>
               <p className="font-display text-3xl font-semibold text-[#B85C4F] tabular-nums">
                 {overview.activeCertificates}
               </p>
@@ -481,15 +484,15 @@ export function AdminDashboard({
 
           <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 overflow-x-auto">
             <h2 className="font-display text-lg font-semibold text-[#2C221E] mb-4">
-              Darajalar boʻyicha statistika
+              {a.levelStatsTitle}
             </h2>
             <table className="w-full text-sm text-left">
               <thead>
                 <tr className="border-b border-[#E8DFD6] text-xs text-[#7D7067]">
-                  <th className="py-2 pr-4 font-medium">Daraja</th>
-                  <th className="py-2 pr-4 font-medium">Tugallangan darslar</th>
-                  <th className="py-2 pr-4 font-medium">Imtihondan oʻtganlar</th>
-                  <th className="py-2 font-medium">Berilgan sertifikatlar</th>
+                  <th className="py-2 pr-4 font-medium">{a.colLevel}</th>
+                  <th className="py-2 pr-4 font-medium">{a.colCompletedLessons}</th>
+                  <th className="py-2 pr-4 font-medium">{a.colExamPassed}</th>
+                  <th className="py-2 font-medium">{a.colCertsIssued}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1EAE2] tabular-nums">
@@ -510,10 +513,10 @@ export function AdminDashboard({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-lg font-semibold text-[#2C221E]">
-                  Sertifikat dizayni namunasi
+                  {a.certSampleTitle}
                 </h2>
                 <p className="text-xs text-[#6B5E56] mt-0.5">
-                  Toʻq qizil (bordo) va oltin lentali rasmiy sertifikat koʻrinishi — barcha 6 ta daraja uchun faol.
+                  {a.certSampleDesc}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -524,7 +527,7 @@ export function AdminDashboard({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#2C221E] bg-[#F5EFE9] rounded-lg hover:bg-[#EAE0D6] disabled:opacity-60 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Namuna PDF
+                  {a.samplePdfBtn}
                 </button>
                 <button
                   type="button"
@@ -535,7 +538,7 @@ export function AdminDashboard({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  Barcha 6 dizayn
+                  {a.allSixDesignsBtn}
                 </button>
               </div>
             </div>
@@ -556,13 +559,13 @@ export function AdminDashboard({
           <table className="w-full text-sm text-left">
             <thead>
               <tr className="border-b border-[#E8DFD6] text-xs text-[#7D7067]">
-                <th className="py-2.5 pr-4 font-medium">Ism</th>
-                <th className="py-2.5 pr-4 font-medium">Email</th>
-                <th className="py-2.5 pr-4 font-medium">Rol</th>
-                <th className="py-2.5 pr-4 font-medium">Daraja</th>
-                <th className="py-2.5 pr-4 font-medium">Darslar</th>
-                <th className="py-2.5 pr-4 font-medium">XP</th>
-                <th className="py-2.5 font-medium">Sertifikatlar</th>
+                <th className="py-2.5 pr-4 font-medium">{a.colName}</th>
+                <th className="py-2.5 pr-4 font-medium">{a.colEmail}</th>
+                <th className="py-2.5 pr-4 font-medium">{a.colRole}</th>
+                <th className="py-2.5 pr-4 font-medium">{a.colLevel}</th>
+                <th className="py-2.5 pr-4 font-medium">{a.colLessons}</th>
+                <th className="py-2.5 pr-4 font-medium">{a.colXp}</th>
+                <th className="py-2.5 font-medium">{a.colCertificates}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F1EAE2] tabular-nums">
@@ -577,8 +580,8 @@ export function AdminDashboard({
                       onChange={(e) => handleChangeRole(stu, e.target.value as 'student' | 'admin')}
                       className="px-2 py-1 text-xs border border-[#E8DFD6] rounded bg-white disabled:opacity-60"
                     >
-                      <option value="student">Talaba</option>
-                      <option value="admin">Admin</option>
+                      <option value="student">{a.roleStudent}</option>
+                      <option value="admin">{a.roleAdmin}</option>
                     </select>
                   </td>
                   <td className="py-3 pr-4 font-medium">{stu.currentLevel}</td>
@@ -615,11 +618,11 @@ export function AdminDashboard({
             {editingLesson ? (
               <form onSubmit={handleSaveLesson} className="space-y-4">
                 <h3 className="font-display text-xl font-semibold text-[#2C221E]">
-                  Tahrirlash: {editingLesson.levelCode}.{editingLesson.orderInLevel}
+                  {a.editLessonTitle(editingLesson.levelCode, editingLesson.orderInLevel)}
                 </h3>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-[#6B5E56] mb-1">Turkcha sarlavha</label>
+                    <label className="block text-xs font-medium text-[#6B5E56] mb-1">{a.labelTitleTr}</label>
                     <input
                       value={editingLesson.titleTr}
                       onChange={(e) => setEditingLesson({ ...editingLesson, titleTr: e.target.value })}
@@ -627,7 +630,7 @@ export function AdminDashboard({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#6B5E56] mb-1">Oʻzbekcha sarlavha</label>
+                    <label className="block text-xs font-medium text-[#6B5E56] mb-1">{a.labelTitleUz}</label>
                     <input
                       value={editingLesson.titleUz}
                       onChange={(e) => setEditingLesson({ ...editingLesson, titleUz: e.target.value })}
@@ -636,7 +639,7 @@ export function AdminDashboard({
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#6B5E56] mb-1">Qisqa mazmuni (oʻzbekcha)</label>
+                  <label className="block text-xs font-medium text-[#6B5E56] mb-1">{a.labelSummaryUz}</label>
                   <textarea
                     rows={2}
                     value={editingLesson.summaryUz}
@@ -645,7 +648,7 @@ export function AdminDashboard({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#6B5E56] mb-1">Grammatika tushuntirishi (oʻzbekcha)</label>
+                  <label className="block text-xs font-medium text-[#6B5E56] mb-1">{a.labelGrammarUz}</label>
                   <textarea
                     rows={10}
                     value={editingLesson.grammarExplanationUz}
@@ -656,7 +659,7 @@ export function AdminDashboard({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#6B5E56] mb-1">Tinglash matni (turkcha)</label>
+                  <label className="block text-xs font-medium text-[#6B5E56] mb-1">{a.labelListeningTr}</label>
                   <textarea
                     rows={2}
                     value={editingLesson.listeningScriptTr}
@@ -670,12 +673,12 @@ export function AdminDashboard({
                   type="submit"
                   className="px-5 py-2.5 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] cursor-pointer"
                 >
-                  Oʻzgarishlarni saqlash
+                  {a.saveChangesBtn}
                 </button>
               </form>
             ) : (
               <p className="text-sm text-[#7D7067] py-16 text-center">
-                Tahrirlash uchun chap roʻyxatdan istalgan darsni tanlang.
+                {a.selectLessonHint}
               </p>
             )}
           </div>
@@ -705,13 +708,13 @@ export function AdminDashboard({
             <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 space-y-5">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl font-semibold text-[#2C221E]">
-                  {activeExam.titleUz}
+                  {ex.levelExamTitle[activeExam.levelCode] || activeExam.titleUz}
                 </h2>
                 <button
                   onClick={handleSaveExam}
                   className="px-4 py-2 text-xs font-semibold text-white bg-[#B85C4F] rounded-lg hover:bg-[#944237] cursor-pointer"
                 >
-                  Savollarni saqlash
+                  {a.saveQuestionsBtn}
                 </button>
               </div>
               {activeExam.questions.map((q, idx) => (
@@ -758,7 +761,7 @@ export function AdminDashboard({
           <form onSubmit={handleAddAudio} className="lg:col-span-5 bg-white border border-[#E8DFD6] rounded-xl p-6 space-y-4 h-fit">
             <h2 className="font-display text-lg font-semibold text-[#2C221E] flex items-center gap-2">
               <Plus className="w-4 h-4 text-[#B85C4F]" />
-              Yangi audio material
+              {a.newAudioTitle}
             </h2>
             <select
               value={newAudioLevel}
@@ -773,7 +776,7 @@ export function AdminDashboard({
               required
               value={newAudioTitle}
               onChange={(e) => setNewAudioTitle(e.target.value)}
-              placeholder="Sarlavha (oʻzbekcha)"
+              placeholder={a.audioTitlePlaceholder}
               className="w-full px-3 py-2 text-sm border border-[#D9CFC5] rounded-lg"
             />
             <textarea
@@ -781,7 +784,7 @@ export function AdminDashboard({
               rows={3}
               value={newAudioTr}
               onChange={(e) => setNewAudioTr(e.target.value)}
-              placeholder="Turkcha matn (audio uchun)"
+              placeholder={a.audioTrPlaceholder}
               className="w-full px-3 py-2 text-sm border border-[#D9CFC5] rounded-lg"
             />
             <textarea
@@ -789,12 +792,12 @@ export function AdminDashboard({
               rows={2}
               value={newAudioUz}
               onChange={(e) => setNewAudioUz(e.target.value)}
-              placeholder="Oʻzbekcha tarjimasi"
+              placeholder={a.audioUzPlaceholder}
               className="w-full px-3 py-2 text-sm border border-[#D9CFC5] rounded-lg"
             />
             <div>
               <label className="block text-xs font-medium text-[#6B5E56] mb-1">
-                Audio fayl (ixtiyoriy, MP3/WAV/OGG/M4A, maks 8 MB — Supabase Storage)
+                {a.audioFileLabel}
               </label>
               <input
                 type="file"
@@ -808,7 +811,7 @@ export function AdminDashboard({
               disabled={uploadingAudio}
               className="w-full py-2.5 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] disabled:opacity-60 cursor-pointer"
             >
-              {uploadingAudio ? 'Yuklanmoqda...' : newAudioFile ? 'Faylni yuklash va saqlash' : 'Audio qoʻshish (TTS)'}
+              {uploadingAudio ? a.audioUploadingBtn : newAudioFile ? a.audioUploadSaveBtn : a.audioAddTtsBtn}
             </button>
           </form>
 
@@ -820,9 +823,11 @@ export function AdminDashboard({
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-xs text-[#7D7067]">
-                    {t.levelCode} · {t.storagePath ? 'Supabase Storage' : 'TTS matn'} · {t.durationLabel}
+                    {t.levelCode} · {t.storagePath ? a.audioStorageBadge : a.audioTtsBadge} · {t.durationLabel}
                   </p>
-                  <p className="text-sm font-semibold text-[#2C221E]">{t.titleUz}</p>
+                  <p className="text-sm font-semibold text-[#2C221E]">
+                    {getLocalizedAudioTitle(t.id, t.titleUz, lang, t.transcriptTr, t.translationUz)}
+                  </p>
                   <p className="text-xs text-[#6B5E56] mt-1 italic">“{t.transcriptTr}”</p>
                   {t.audioUrl && (
                     <audio controls preload="none" src={t.audioUrl} className="w-full h-8 mt-2.5" />
@@ -830,7 +835,7 @@ export function AdminDashboard({
                 </div>
                 <button
                   onClick={() => handleDeleteAudio(t.id)}
-                  aria-label="Oʻchirish"
+                  aria-label={a.deleteAria}
                   className="p-2 text-[#9A8D84] hover:text-[#B85C4F] cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -856,7 +861,7 @@ export function AdminDashboard({
                     : 'text-[#6B5E56] hover:text-[#2C221E]'
                 }`}
               >
-                Berilgan sertifikatlar ({certificates.length})
+                {a.subTabIssued(certificates.length)}
               </button>
               <button
                 type="button"
@@ -867,7 +872,7 @@ export function AdminDashboard({
                     : 'text-[#6B5E56] hover:text-[#2C221E]'
                 }`}
               >
-                Sertifikat dizaynlari (6)
+                {a.subTabDesigns}
               </button>
             </div>
           </div>
@@ -877,25 +882,25 @@ export function AdminDashboard({
               {/* Summary Strip */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white border border-[#E8DFD6] rounded-xl p-4">
-                  <p className="text-xs text-[#7D7067] mb-1">Jami berilgan</p>
+                  <p className="text-xs text-[#7D7067] mb-1">{a.certStatTotal}</p>
                   <p className="font-display text-2xl font-semibold text-[#2C221E] tabular-nums">
                     {certStats.total}
                   </p>
                 </div>
                 <div className="bg-white border border-[#E8DFD6] rounded-xl p-4">
-                  <p className="text-xs text-[#7D7067] mb-1">Faol (haqiqiy)</p>
+                  <p className="text-xs text-[#7D7067] mb-1">{a.certStatActive}</p>
                   <p className="font-display text-2xl font-semibold text-[#5C614B] tabular-nums">
                     {certStats.active}
                   </p>
                 </div>
                 <div className="bg-white border border-[#E8DFD6] rounded-xl p-4">
-                  <p className="text-xs text-[#7D7067] mb-1">Bekor qilingan</p>
+                  <p className="text-xs text-[#7D7067] mb-1">{a.certStatRevoked}</p>
                   <p className="font-display text-2xl font-semibold text-[#B85C4F] tabular-nums">
                     {certStats.revoked}
                   </p>
                 </div>
                 <div className="bg-white border border-[#E8DFD6] rounded-xl p-4">
-                  <p className="text-xs text-[#7D7067] mb-1">Sertifikat olgan talabalar</p>
+                  <p className="text-xs text-[#7D7067] mb-1">{a.certStatUniqueStudents}</p>
                   <p className="font-display text-2xl font-semibold text-[#2C221E] tabular-nums">
                     {certStats.uniqueStudents}
                   </p>
@@ -908,7 +913,7 @@ export function AdminDashboard({
                 className="bg-white border border-[#E8DFD6] rounded-xl p-6 grid sm:grid-cols-3 gap-3 items-end"
               >
                 <div>
-                  <label className="block text-xs font-medium text-[#6B5E56] mb-1">Talaba</label>
+                  <label className="block text-xs font-medium text-[#6B5E56] mb-1">{a.labelStudent}</label>
                   <select
                     value={certUserId}
                     onChange={(e) => setCertUserId(e.target.value)}
@@ -922,7 +927,7 @@ export function AdminDashboard({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#6B5E56] mb-1">Daraja</label>
+                  <label className="block text-xs font-medium text-[#6B5E56] mb-1">{a.colLevel}</label>
                   <select
                     value={certLevel}
                     onChange={(e) => setCertLevel(e.target.value as CertificateLevel)}
@@ -930,7 +935,7 @@ export function AdminDashboard({
                   >
                     {(['A1', 'A2', 'B1', 'B2', 'C1', 'ALL'] as CertificateLevel[]).map((lv) => (
                       <option key={lv} value={lv}>
-                        {lv === 'ALL' ? 'A1–C1 Umumiy' : lv}
+                        {lv === 'ALL' ? a.levelAllLabel : lv}
                       </option>
                     ))}
                   </select>
@@ -939,10 +944,10 @@ export function AdminDashboard({
                   type="submit"
                   className="py-2 px-4 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] cursor-pointer"
                 >
-                  Sertifikat berish
+                  {a.issueCertBtn}
                 </button>
                 <p className="sm:col-span-3 text-xs text-[#7D7067]">
-                  Sertifikat faqat tegishli final imtihondan oʻtgan talabaga beriladi va natija serverdagi eng yuqori tasdiqlangan ball asosida olinadi.
+                  {a.issueCertHint}
                 </p>
               </form>
 
@@ -955,7 +960,7 @@ export function AdminDashboard({
                       type="text"
                       value={certSearch}
                       onChange={(e) => setCertSearch(e.target.value)}
-                      placeholder="Ism, email yoki sertifikat ID boʻyicha qidirish..."
+                      placeholder={a.searchCertPlaceholder}
                       className="w-full pl-9 pr-3 py-2 text-sm border border-[#D9CFC5] rounded-lg"
                     />
                   </div>
@@ -967,10 +972,10 @@ export function AdminDashboard({
                       }
                       className="w-full px-3 py-2 text-sm border border-[#D9CFC5] rounded-lg"
                     >
-                      <option value="FILTER_ALL">Barcha darajalar</option>
+                      <option value="FILTER_ALL">{a.filterAllLevels}</option>
                       {(['A1', 'A2', 'B1', 'B2', 'C1', 'ALL'] as CertificateLevel[]).map((lv) => (
                         <option key={lv} value={lv}>
-                          {lv === 'ALL' ? 'A1–C1 Umumiy' : lv}
+                          {lv === 'ALL' ? a.levelAllLabel : lv}
                         </option>
                       ))}
                     </select>
@@ -983,9 +988,9 @@ export function AdminDashboard({
                       }
                       className="w-full px-3 py-2 text-sm border border-[#D9CFC5] rounded-lg"
                     >
-                      <option value="all">Barcha holatlar</option>
-                      <option value="active">Faol (haqiqiy)</option>
-                      <option value="revoked">Bekor qilingan</option>
+                      <option value="all">{a.filterAllStatuses}</option>
+                      <option value="active">{a.statusActiveFull}</option>
+                      <option value="revoked">{a.statusRevoked}</option>
                     </select>
                   </div>
                 </div>
@@ -994,22 +999,20 @@ export function AdminDashboard({
                   <table className="w-full text-sm text-left">
                     <thead>
                       <tr className="border-b border-[#E8DFD6] text-xs text-[#7D7067]">
-                        <th className="py-2 pr-4 font-medium">ID</th>
-                        <th className="py-2 pr-4 font-medium">Talaba</th>
-                        <th className="py-2 pr-4 font-medium">Daraja</th>
-                        <th className="py-2 pr-4 font-medium">Ball</th>
-                        <th className="py-2 pr-4 font-medium">Berilgan sana</th>
-                        <th className="py-2 pr-4 font-medium">Holat</th>
-                        <th className="py-2 font-medium text-right">Amallar</th>
+                        <th className="py-2 pr-4 font-medium">{a.colId}</th>
+                        <th className="py-2 pr-4 font-medium">{a.labelStudent}</th>
+                        <th className="py-2 pr-4 font-medium">{a.colLevel}</th>
+                        <th className="py-2 pr-4 font-medium">{a.colScore}</th>
+                        <th className="py-2 pr-4 font-medium">{a.colIssuedDate}</th>
+                        <th className="py-2 pr-4 font-medium">{a.colStatus}</th>
+                        <th className="py-2 font-medium text-right">{a.colActions}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F1EAE2] tabular-nums">
                       {filteredCertificates.length === 0 ? (
                         <tr>
                           <td colSpan={7} className="py-8 text-center text-[#7D7067] text-xs">
-                            {certificates.length === 0
-                              ? 'Hali sertifikat berilmagan.'
-                              : 'Qidiruv boʻyicha sertifikat topilmadi.'}
+                            {certificates.length === 0 ? a.emptyCerts : a.emptyCertsFiltered}
                           </td>
                         </tr>
                       ) : (
@@ -1031,7 +1034,7 @@ export function AdminDashboard({
                               </td>
                               <td className="py-3 pr-4 font-medium">{cert.score}%</td>
                               <td className="py-3 pr-4 text-xs text-[#6B5E56] whitespace-nowrap">
-                                {new Date(cert.issuedAt).toLocaleDateString('uz-UZ')}
+                                {new Date(cert.issuedAt).toLocaleDateString(a.locale)}
                               </td>
                               <td className="py-3 pr-4 text-xs whitespace-nowrap">
                                 <span
@@ -1041,7 +1044,7 @@ export function AdminDashboard({
                                       : 'font-semibold text-[#B85C4F]'
                                   }
                                 >
-                                  {cert.status === 'active' ? 'Haqiqiy' : 'Bekor qilingan'}
+                                  {cert.status === 'active' ? a.statusActiveShort : a.statusRevoked}
                                 </span>
                               </td>
                               <td className="py-3 whitespace-nowrap">
@@ -1052,7 +1055,7 @@ export function AdminDashboard({
                                     className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#2C221E] bg-[#F5EFE9] rounded-md hover:bg-[#EAE0D6] cursor-pointer"
                                   >
                                     <Eye className="w-3.5 h-3.5" />
-                                    Koʻrish
+                                    {a.actionView}
                                   </button>
                                   <button
                                     type="button"
@@ -1061,14 +1064,14 @@ export function AdminDashboard({
                                     className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#4D4B3B] border border-[#D9CFC5] rounded-md hover:bg-[#F5EFE9] disabled:opacity-60 cursor-pointer"
                                   >
                                     <Download className="w-3.5 h-3.5" />
-                                    PDF
+                                    {a.actionPdf}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleToggleCertStatus(cert)}
                                     className="text-xs font-medium text-[#B85C4F] hover:underline px-1 cursor-pointer"
                                   >
-                                    {cert.status === 'active' ? 'Bekor qilish' : 'Faollashtirish'}
+                                    {cert.status === 'active' ? a.actionRevoke : a.actionActivate}
                                   </button>
                                 </div>
                               </td>
@@ -1086,10 +1089,10 @@ export function AdminDashboard({
             <div className="space-y-4">
               <div className="bg-white border border-[#E8DFD6] rounded-xl p-5">
                 <h2 className="font-display text-xl font-semibold text-[#2C221E] mb-1">
-                  Rasmiy sertifikat dizaynlari (6 ta)
+                  {a.designsGalleryTitle}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#6B5E56]">
-                  Quyida talabalarga PDF koʻrinishida beriladigan barcha 6 ta sertifikat namunalari keltirilgan: A1, A2, B1, B2, C1 hamda A1–C1 Umumiy Mukammallik sertifikati.
+                  {a.designsGalleryDesc}
                 </p>
               </div>
 
@@ -1107,9 +1110,11 @@ export function AdminDashboard({
                       <CertificatePreview certificate={item.sample} compact />
                     </button>
                     <div className="flex-1">
-                      <h3 className="text-sm font-semibold text-[#2C221E]">{item.label}</h3>
+                      <h3 className="text-sm font-semibold text-[#2C221E]">
+                        {a.designLabels[item.levelCode]}
+                      </h3>
                       <p className="text-xs text-[#6B5E56] mt-0.5 leading-relaxed">
-                        {item.description}
+                        {a.designDescriptions[item.levelCode]}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 pt-2 border-t border-[#F1EAE2]">
@@ -1119,7 +1124,7 @@ export function AdminDashboard({
                         className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-[#2C221E] bg-[#F5EFE9] rounded-lg hover:bg-[#EAE0D6] cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
-                        Katta koʻrinish
+                        {a.fullViewBtn}
                       </button>
                       <button
                         type="button"
@@ -1128,7 +1133,7 @@ export function AdminDashboard({
                         className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-white bg-[#4D4B3B] rounded-lg hover:bg-[#3B392C] disabled:opacity-60 cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
-                        Namuna PDF
+                        {a.samplePdfBtn}
                       </button>
                     </div>
                   </div>
@@ -1145,7 +1150,7 @@ export function AdminDashboard({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C221E]/65 backdrop-blur-xs animate-fade-in"
           role="dialog"
           aria-modal="true"
-          aria-label="Sertifikat koʻrinishi"
+          aria-label={a.modalAria}
         >
           <div className="w-full max-w-4xl bg-[#FBF8F5] rounded-2xl border border-[#E5D8CB] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             <div className="px-5 py-3.5 bg-white border-b border-[#ECE4DC] flex items-center justify-between gap-3">
@@ -1165,12 +1170,12 @@ export function AdminDashboard({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#4D4B3B] rounded-full hover:bg-[#3B392C] disabled:opacity-60 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  PDF yuklash
+                  {a.downloadPdfBtn}
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewCert(null)}
-                  aria-label="Yopish"
+                  aria-label={a.closeAria}
                   className="p-2 rounded-full text-[#6B5E56] hover:bg-[#ECE4DC]/70 cursor-pointer"
                 >
                   <X className="w-5 h-5" />

@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiRequest } from '../lib/api';
 import { useLanguage } from '../lib/i18n';
 import { ADMIN_ACCOUNT_I18N } from '../lib/app-ui-i18n';
-import { CERT_DESIGN_SAMPLES } from '../lib/certificateSamples';
+import { CERT_DESIGN_SAMPLES, getTurkishCertificateTitle } from '../lib/certificateSamples';
 import { STORYBOOK_SKY_BG } from '../lib/images';
 import { downloadCertificatePdf } from '../lib/pdfCertificate';
 import type {
@@ -815,7 +815,7 @@ export function AdminAccountView({
             <div className="px-5 py-3.5 bg-white border-b border-[#ECE4DC] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="font-display text-lg font-semibold text-[#2C221E] truncate">
-                  {previewCert.titleUz}
+                  {getTurkishCertificateTitle(previewCert.levelCode)}
                 </h3>
                 <p className="text-xs text-[#6B5E56] truncate">
                   {previewCert.studentName} · ID: <span className="font-mono">{previewCert.id}</span>

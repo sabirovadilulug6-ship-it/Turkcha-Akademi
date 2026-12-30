@@ -2,15 +2,26 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Lesson, TranslatedLessonContent } from '../src/types/academy.ts';
-import { translateLessonWithGemini, type TranslatedLessonPayload } from './ai.ts';
-import { translateLessonWithGoogleMT } from './translate.ts';
+import {
+  kazakhCyrillicToKarakalpakLatin,
+  translateLessonWithGoogleMT,
+} from './translate.ts';
+
+export interface TranslatedLessonPayload {
+  title: string;
+  summary: string;
+  category: string;
+  grammarTitle: string;
+  grammarExplanation: string;
+  grammarExamples: Array<{ uz: string; noteUz?: string }>;
+  vocabulary: Array<{ id: string; meaningUz: string; exampleUz: string }>;
+  dialogue: string[];
+  listeningTranslation: string;
+}
 
 const STATIC_TEMPLATE_DIR = path.resolve(process.cwd(), 'server', 'data', 'lesson-templates');
 const CACHE_DIR = path.resolve(process.cwd(), '.data', 'lesson-translations');
 const inFlight = new Map<string, Promise<TranslatedLessonContent>>();
-
-let geminiTranslateCooldownUntil = 0;
-const GEMINI_TRANSLATE_COOLDOWN_MS = 15 * 60 * 1000;
 
 function safeKey(value: string): string {
   return value.replace(/[^a-zA-Z0-9_-]/g, '');
@@ -33,7 +44,7 @@ function computeSourceHash(lesson: Lesson): string {
 
 interface StoredTranslationFile extends TranslatedLessonContent {
   sourceHash: string;
-  provider?: 'static' | 'gemini' | 'google-mt';
+  provider?: 'static' | 'google-mt';
 }
 
 function getStaticTemplatePath(lessonId: string, language: string): string {
@@ -130,6 +141,32 @@ function writeStaticTemplate(data: StoredTranslationFile): void {
   fs.renameSync(tmp, target);
 }
 
+function transliterateLessonToKaa(src: TranslatedLessonContent): TranslatedLessonContent {
+  const tr = (s: string) => kazakhCyrillicToKarakalpakLatin(s);
+  return {
+    lessonId: src.lessonId,
+    language: 'kaa',
+    title: tr(src.title),
+    summary: tr(src.summary),
+    category: tr(src.category),
+    grammarTitle: tr(src.grammarTitle),
+    grammarExplanation: tr(src.grammarExplanation),
+    grammarExamples: src.grammarExamples.map((g) => ({
+      uz: tr(g.uz),
+      noteUz: g.noteUz ? tr(g.noteUz) : undefined,
+    })),
+    vocabulary: src.vocabulary.map((v) => ({
+      id: v.id,
+      meaningUz: tr(v.meaningUz),
+      exampleUz: tr(v.exampleUz),
+    })),
+    dialogue: src.dialogue.map(tr),
+    listeningTranslation: tr(src.listeningTranslation),
+    cached: true,
+    updatedAt: src.updatedAt,
+  };
+}
+
 export async function getOrTranslateLesson(
   lesson: Lesson,
   language: string,
@@ -138,37 +175,28 @@ export async function getOrTranslateLesson(
   const cached = readStaticOrCachedTranslation(lesson.id, language, sourceHash);
   if (cached) return cached;
 
+  // Reuse cached Kazakh template for Karakalpak offline (zero extra MT quota)
+  if (language === 'kaa') {
+    const kkCached = readStaticOrCachedTranslation(lesson.id, 'kk', sourceHash);
+    if (kkCached) {
+      const kaa = transliterateLessonToKaa(kkCached);
+      writeStaticTemplate({
+        ...kaa,
+        sourceHash,
+        provider: 'google-mt',
+      });
+      return kaa;
+    }
+  }
+
   const flightKey = `${lesson.id}:${language}:${sourceHash}`;
   const existingPromise = inFlight.get(flightKey);
   if (existingPromise) return existingPromise;
 
   const job = (async () => {
     try {
-      let translated: TranslatedLessonPayload | null = null;
-      let provider: 'gemini' | 'google-mt' = 'gemini';
-
-      if (Date.now() >= geminiTranslateCooldownUntil) {
-        try {
-          translated = await translateLessonWithGemini(lesson, language);
-          geminiTranslateCooldownUntil = 0;
-        } catch (err) {
-          const rawMsg = err instanceof Error ? err.message : String(err);
-          const safeMsg = rawMsg.replace(/AIza[0-9A-Za-z_-]+/g, '[KEY]').slice(0, 300);
-          console.warn('[LESSON TRANSLATE] Gemini unavailable, using Google MT fallback:', safeMsg);
-          if (
-            /free tier is not available|billing|403|PERMISSION_DENIED|API_KEY_INVALID|GEMINI_KEY_MISSING|429|RESOURCE_EXHAUSTED/i.test(
-              safeMsg,
-            )
-          ) {
-            geminiTranslateCooldownUntil = Date.now() + GEMINI_TRANSLATE_COOLDOWN_MS;
-          }
-        }
-      }
-
-      if (!translated) {
-        provider = 'google-mt';
-        translated = await translateLessonWithGoogleMT(lesson, language);
-      }
+      const provider = 'google-mt' as const;
+      const translated: TranslatedLessonPayload = await translateLessonWithGoogleMT(lesson, language);
 
       const record: StoredTranslationFile = {
         lessonId: lesson.id,
@@ -179,6 +207,31 @@ export async function getOrTranslateLesson(
         updatedAt: new Date().toISOString(),
       };
       writeStaticTemplate(record);
+
+      // Also persist Karakalpak transliteration whenever Kazakh is freshly generated
+      if (language === 'kk') {
+        const kaa = transliterateLessonToKaa({
+          lessonId: record.lessonId,
+          language: 'kk',
+          title: record.title,
+          summary: record.summary,
+          category: record.category,
+          grammarTitle: record.grammarTitle,
+          grammarExplanation: record.grammarExplanation,
+          grammarExamples: record.grammarExamples,
+          vocabulary: record.vocabulary,
+          dialogue: record.dialogue,
+          listeningTranslation: record.listeningTranslation,
+          cached: true,
+          updatedAt: record.updatedAt,
+        });
+        writeStaticTemplate({
+          ...kaa,
+          sourceHash,
+          provider,
+        });
+      }
+
       return {
         lessonId: record.lessonId,
         language: record.language,

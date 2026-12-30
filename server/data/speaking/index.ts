@@ -3,6 +3,8 @@ import type {
   SpeakingPack,
   SpeakingWordResult,
 } from '../../../src/types/academy.ts';
+import { ROLEPLAY_FEEDBACK_I18N, SPEAKING_FEEDBACK_I18N } from '../checker-i18n.ts';
+import type { QuizLang } from '../quiz-i18n.ts';
 import { SPEAKING_A1 } from './a1.ts';
 import { SPEAKING_A2 } from './a2.ts';
 import { SPEAKING_B1 } from './b1.ts';
@@ -67,7 +69,9 @@ export function checkLessonSpeaking(
   lessonId: string,
   phraseIndex: number,
   transcript: string,
+  lang: QuizLang = 'uz',
 ): SpeakingCheckResult {
+  const sf = SPEAKING_FEEDBACK_I18N[lang] || SPEAKING_FEEDBACK_I18N.uz;
   const pack = ALL_SPEAKING_PACKS[lessonId];
   if (!pack) {
     throw new Error('LESSON_NOT_FOUND');
@@ -121,13 +125,13 @@ export function checkLessonSpeaking(
 
   let feedbackUz = '';
   if (score >= 90) {
-    feedbackUz = 'Aʼlo talaffuz! Soʻzlar juda aniq va ravon chiqdi.';
+    feedbackUz = sf.excellent;
   } else if (score >= 70) {
-    feedbackUz = 'Yaxshi natija! Qizil bilan belgilangan soʻzlarni yana bir bor tinglab takrorlang.';
+    feedbackUz = sf.good;
   } else if (score >= 40) {
-    feedbackUz = 'Boshlanishi yaxshi. Avval 0.85x Sekin tezlikda tinglab, soʻngra qaytadan urinib koʻring.';
+    feedbackUz = sf.okay;
   } else {
-    feedbackUz = 'Audioni diqqat bilan tinglab, mikrofonga yaqinroq va aniqroq talaffuz qiling.';
+    feedbackUz = sf.retry;
   }
 
   return {
@@ -199,7 +203,9 @@ function tokensRoughlyMatch(a: string, b: string): boolean {
 export function checkLessonRoleplay(
   lessonId: string,
   rawAnswer: string,
+  lang: QuizLang = 'uz',
 ): import('../../../src/types/academy.ts').RoleplayCheckResult {
+  const rf = ROLEPLAY_FEEDBACK_I18N[lang] || ROLEPLAY_FEEDBACK_I18N.uz;
   const pack = ALL_SPEAKING_PACKS[lessonId];
   if (!pack) {
     throw new Error('LESSON_NOT_FOUND');
@@ -313,32 +319,32 @@ export function checkLessonRoleplay(
   if (isGreetingPrompt && hasGreetingReply) fitScore = 15;
   else if (isGreetingPrompt) {
     fitScore = 7;
-    tipsUz.push('Salomlashishga “Merhaba”, “Hoş buldum” yoki “Teşekkür ederim” kabi muloyim ibora bilan boshlang.');
+    tipsUz.push(rf.greetingTip);
   }
 
   if (isYesNoPrompt) {
     if (hasYesNoReply) fitScore = Math.max(fitScore, 14);
     else {
       fitScore = Math.min(fitScore, 7);
-      tipsUz.push('Savol “ha/yoʻq” shaklida berilgan — javobni “Evet, ...” yoki “Hayır, ...” deb boshlash tabiiyroq eshitiladi.');
+      tipsUz.push(rf.yesNoTip);
     }
   }
 
   if (isNamePrompt && !hasNameReply) {
     fitScore = Math.min(fitScore, 7);
-    tipsUz.push('Ismingizni aytish uchun “Benim adım ...” qolipidan foydalaning.');
+    tipsUz.push(rf.nameTip);
   } else if (isNamePrompt && hasNameReply) {
     fitScore = Math.max(fitScore, 14);
   }
 
   if (isOriginPrompt && !hasOriginReply) {
-    tipsUz.push('Qayerdan kelganingizni bildirish uchun “...-den / -ten geliyorum” yoki “...lıyım” qoʻshimchasini ishlating.');
+    tipsUz.push(rf.originTip);
   } else if (isOriginPrompt && hasOriginReply) {
     fitScore = Math.max(fitScore, 14);
   }
 
   if (isReasonPrompt && !hasReasonConnector) {
-    tipsUz.push('Sababini tushuntirish uchun “çünkü” (chunki) yoki “... için” (uchun) bogʻlovchisini qoʻshing.');
+    tipsUz.push(rf.reasonTip);
   } else if (isReasonPrompt && hasReasonConnector) {
     fitScore = Math.max(fitScore, 15);
   }
@@ -356,54 +362,44 @@ export function checkLessonRoleplay(
 
   if (!startsUpper) {
     formScore -= 4;
-    tipsUz.push('Gapni katta harf bilan boshlang.');
+    tipsUz.push(rf.startCapital);
   }
   if (!endsPunct) {
     formScore -= 3;
-    tipsUz.push('Gap oxiriga mos tinish belgisi (., ! yoki ?) qoʻying.');
+    tipsUz.push(rf.endPunctuation);
   }
   if (asciiFixes.length > 0) {
     formScore -= Math.min(6, asciiFixes.length * 3);
-    tipsUz.push(`Turkcha harflarga eʼtibor bering: ${asciiFixes.slice(0, 2).join(', ')}.`);
+    tipsUz.push(rf.turkishLetters(asciiFixes.slice(0, 2).join(', ')));
   }
   formScore = Math.max(0, formScore);
 
   const score = Math.max(0, Math.min(100, relevanceScore + fluencyScore + fitScore + formScore));
 
   if (answerWords.length < targetMinWords) {
-    tipsUz.unshift(
-      `Javobni biroz kengaytiring: ushbu daraja uchun kamida ${targetMinWords} soʻzdan iborat toʻliq gap aytish tavsiya etiladi.`,
-    );
+    tipsUz.unshift(rf.expandAnswer(targetMinWords));
   }
   if (matchedKeywords.length === 0) {
-    tipsUz.unshift(
-      'Javobingizda mavzuga oid kalit soʻzlardan foydalaning — quyidagi namuna javobni tinglab, shunga yaqin tuzib koʻring.',
-    );
+    tipsUz.unshift(rf.useKeywords);
   }
 
   let levelLabelUz = '';
   let feedbackUz = '';
   if (score >= 85) {
-    levelLabelUz = 'Aʼlo javob!';
-    feedbackUz =
-      'Javobingiz savolga toʻliq mos, mazmunli va tabiiy turkcha tuzilgan. Shu ruhda davom eting!';
+    levelLabelUz = rf.greatLabel;
+    feedbackUz = rf.greatFeedback;
     if (tipsUz.length === 0) {
-      tipsUz.push(
-        'Yanada ravon boʻlish uchun quyidagi namuna javobni tinglab, ohang va urgʻuni solishtiring.',
-      );
+      tipsUz.push(rf.greatTip);
     }
   } else if (score >= 65) {
-    levelLabelUz = 'Yaxshi javob!';
-    feedbackUz =
-      'Suhbatdosh savoliga tushunarli va mos javob berdingiz. Kichik yaxshilashlar bilan yanada tabiiy eshitiladi.';
+    levelLabelUz = rf.goodLabel;
+    feedbackUz = rf.goodFeedback;
   } else if (score >= 40) {
-    levelLabelUz = 'Yana biroz boyitish mumkin';
-    feedbackUz =
-      'Fikringiz toʻgʻri yoʻnalishda, lekin gapni biroz toʻliqroq va mavzuga oid soʻzlar bilan boyitish tavsiya etiladi.';
+    levelLabelUz = rf.okLabel;
+    feedbackUz = rf.okFeedback;
   } else {
-    levelLabelUz = 'Qayta urinib koʻring';
-    feedbackUz =
-      'Savolni yana bir bor tinglab, turkcha toʻliq gap bilan javob berishga harakat qiling.';
+    levelLabelUz = rf.retryLabel;
+    feedbackUz = rf.retryFeedback;
   }
 
   return {

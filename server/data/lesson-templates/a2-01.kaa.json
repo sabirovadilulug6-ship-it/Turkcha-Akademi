@@ -1,0 +1,351 @@
+{
+  "lessonId": "a2-01",
+  "language": "kaa",
+  "sourceHash": "static-a201-kk",
+  "provider": "static",
+  "title": "Ayqın ótken shaq (-dı/-di/-tı/-ti)",
+  "summary": "Ózińiz kórgen nemese anıq biletin ótken oqiǵalardı aytıp beru.",
+  "category": "Shaqtar",
+  "grammarTitle": "-dı/-di/-du/-dü jáne qatań -tı/-ti/-tu/-tü",
+  "grammarExplanation": "### Ayqın ótken shaq (Belirli Geçmiş Zaman: -dı / -di / -du / -dü / -tı / -ti / -tu / -tü)\nTúrik tilindegi **-dı** shaǵı **ózińiz kórgen, qatısqan nemese 100% anıq biletin** ayaqtalǵan ótken oqiǵalar turalı aytqanda qoldanıladı. Bul shaqtıń **8 túrli nusqası** bar.\n\n### 8 túrli jalǵau kestesi (4-tik dauıstı úylesimi + Fıstıkçı Şahap)\n\n| Sońǵı dauıstı | Uyań dauıssız / dauıstıdan keyin | Qatań dauıssızdan (**f, s, t, k, ç, ş, h, p**) keyin |\n|---|---|---|\n| **a, ı** | **-dı** (*al**dı**, kal**dı**, anla**dı***) | **-tı** (*bak**tı**, yap**tı**, çık**tı***) |\n| **e, i** | **-di** (*gel**di**, bil**di**, izle**di***) | **-ti** (*git**ti**, iç**ti**, geç**ti***) |\n| **o, u** | **-du** (*oku**du**, bul**du**, uyu**du***) | **-tu** (*koş**tu**, tut**tu**, konuş**tu***) |\n| **ö, ü** | **-dü** (*gör**dü**, dön**dü**, yürü**dü***) | **-tü** (*düş**tü**, öp**tü**, bük**tü***) |\n\n### Tolıq jikteu kestesi (Bolımdı / Bolımsız / Suraulı)\n\n| Jaq | Bolımdı (*gelmek*) | Bolımsız (*gelmemek*) | Bolımdı suraulı | Bolımsız suraulı |\n|---|---|---|---|---|\n| **ben** | gel**dim** | gel**medim** | geldim **mi**? | gelmedim **mi**? |\n| **sen** | gel**din** | gel**medin** | geldin **mi**? | gelmedin **mi**? |\n| **o** | gel**di** | gel**medi** | geldi **mi**? | gelmedi **mi**? |\n| **biz** | gel**dik** | gel**medik** | geldik **mi**? | gelmedik **mi**? |\n| **siz** | gel**diniz** | gel**mediniz** | geldiniz **mi**? | gelmediniz **mi**? |\n| **onlar** | gel**diler** | gel**mediler** | geldiler **mi**? | gelmediler **mi**? |\n\n### Mańızdı: Jiktik jalǵauınıń ornı jáne dauıstı úylesimi\n1. **Bolımsız túrde eshqashan «-tı/-ti» bolmaydı!** Óytkeni bolımsız jurnaq **-ma / -me** dauıstı dıbıspen ayaqtaladı: *yap**madım*** (*yapmatım* ❌), *git**medik*** (*gitmetik* ❌), *oku**madı*** (*okumadı* ✅).\n2. **Suraulı túrde jiktik jalǵauı etistikte qaladı!** Suraulıq shılau **árdayım sońında bólek** jazıladı:\n   - *Dün sinemaya **gittin mi**?* ✅ (*gitti misin?* ❌)\n   - *Ödevi **bitirdiniz mi**?* ✅ (*bitirdi misiniz?* ❌)\n   - *Film **hoşunuza gitti mi**?* ✅ (*git + ti + mi?*)\n3. **Zat esim men sın esimde ótken shaq («edi» = -(y)dı/-(y)di/-(y)du/-(y)dü):**\n   - *Dün çok yorgun**dum**.* (Keshe óte sharshaǵan edim.)\n   - *Evde**ydik**.* (Úyde edik — dauıstıdan keyin **y**!)\n   - *Hava soğuk**tu**.* (Aua rayı suıq edi — **k** qatań → **tu**!)\n   - *O doktor **değildi**.* (Ol dáriger emes edi.)\n\n### Uaqıt kórsetkishteri (ótken shaqtıń kilt sózderi)\n*dün* (keshe), *dün akşam* (keshe keshke), *evvelsi gün* (aldıńǵı kúni), *geçen hafta / ay / yıl* (ótken apta / ay / jıl), *iki gün önce* (eki kún burın), *az önce* (jańa ǵana / sál burın).\n\n> Nazar audarıńız: *biz* jaǵında jalǵau árdayım **-k**: *geldi**k***, *baktı**k***, *okudu**k***, *gördü**k***. *onlar* jaǵında kóbine adamdar úshin *-dilar/-diler* qoldanıladı (*Misafirler geldiler*), al zattar úshin jekeshe túr durısıraq (*Yağmurlar başladı*).\n\n> Jii kezdesetin qate: *Dün okula git**d**im* ❌ → **Dün okula gittim** ✅ (*t* qatań — Fıstıkçı Şahap!). *Yemek pişir**di**niz **mı**?* ❌ → **Yemek pişirdiniz mi?** ✅ (*i* jińishke dauıstı → **mi**!).",
+  "grammarExamples": [
+    {
+      "uz": "Keshe keshke dosımmen kinoteatrǵa barıp, tamasha film kórdik.",
+      "noteUz": "git + ti («t» qatań) + k; izle + di + k"
+    },
+    {
+      "uz": "Tapsırmalarıńdı uaqıtında ayaqtadıń ba? — Iá, bárin ayaqtadım.",
+      "noteUz": "Jiktik jalǵauı (-n) suraulıq shılaudan burın keledi"
+    },
+    {
+      "uz": "Bul aptada teledidardı múldem kórmedim, tek kitap oqıdım.",
+      "noteUz": "Bolımsız: izle + me + di + m; oku + du + m"
+    },
+    {
+      "uz": "Ótken jazda otbasımmen Kappadokiyada óte jaqsı demaldıq.",
+      "noteUz": "eğlen + di + k (n uyań → -di)"
+    },
+    {
+      "uz": "Tańerteń erte turdım, dush qabıldadım jáne tańǵı as ishtim.",
+      "noteUz": "kalk + tı + m, yap + tı + m («k, p» qatań → -tı)"
+    },
+    {
+      "uz": "Jańa ǵana muǵalim bizge jańa emtixan kúnin ayttı.",
+      "noteUz": "söyle + di («az önce» = jańa ǵana)"
+    },
+    {
+      "uz": "Keshe aua rayı óte suıq edi, sondıqtan úyde boldıq.",
+      "noteUz": "Sın esim + -(y)tı/-(y)di: soğuk + tu, evde + y + dik"
+    },
+    {
+      "uz": "Jinalısqa qatıspadıńız ba? Sizdi ol jerde kórmedik.",
+      "noteUz": "Bolımsız suraulı: katıl + ma + dınız mı?"
+    },
+    {
+      "uz": "Balalar sayabaqta tústen keyin boyı júgirip, kúlip oynadı.",
+      "noteUz": "koş + tu («ş» qatań) + lar; gül + dü + ler"
+    },
+    {
+      "uz": "Eki jıl burın Ístanbulǵa kóshtim, ol kúni kún shuaqtı emes edi.",
+      "noteUz": "değil + di (esimdi sóylemniń ótken shaq bolımsızı)"
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "v-a201-1",
+      "meaningUz": "keshe",
+      "exampleUz": "Keshe jańbır jaudı."
+    },
+    {
+      "id": "v-a201-2",
+      "meaningUz": "ótken apta",
+      "exampleUz": "Ótken aptada demalısqa shıqtıq."
+    },
+    {
+      "id": "v-a201-3",
+      "meaningUz": "ayaqtau / bitiru",
+      "exampleUz": "Tapsırmamdı ayaqtadım."
+    },
+    {
+      "id": "v-a201-4",
+      "meaningUz": "qonaqqa baru / ziyarat etu",
+      "exampleUz": "Atamnıń úyine bardıq."
+    },
+    {
+      "id": "v-a201-5",
+      "meaningUz": "umıtu",
+      "exampleUz": "Kiltimdi umıtıp kettim."
+    },
+    {
+      "id": "v-a201-x01",
+      "meaningUz": "Ótken ay",
+      "exampleUz": "Ótken ayda Izmirge bardım."
+    },
+    {
+      "id": "v-a201-x02",
+      "meaningUz": "Ótken jıl",
+      "exampleUz": "Ótken jılı bitirdim."
+    },
+    {
+      "id": "v-a201-x03",
+      "meaningUz": "Aldıńǵı kúni",
+      "exampleUz": "Aldıńǵı kúni kinoǵa bardıq."
+    },
+    {
+      "id": "v-a201-x04",
+      "meaningUz": "Bir saǵat burın",
+      "exampleUz": "Bir saǵat burın úyge jettim."
+    },
+    {
+      "id": "v-a201-x05",
+      "meaningUz": "Ol kezde",
+      "exampleUz": "Ol kezde universitette edim."
+    },
+    {
+      "id": "v-a201-x06",
+      "meaningUz": "Tańerteń",
+      "exampleUz": "Tańerteń erte shıqtım."
+    },
+    {
+      "id": "v-a201-x07",
+      "meaningUz": "Keshke",
+      "exampleUz": "Keshke kitap oqıdım."
+    },
+    {
+      "id": "v-a201-x08",
+      "meaningUz": "Kezdesu",
+      "exampleUz": "Dostarımmen keshe kezdestim."
+    },
+    {
+      "id": "v-a201-x09",
+      "meaningUz": "Sóylesu",
+      "exampleUz": "Muǵalimmen telefon arqılı sóylestim."
+    },
+    {
+      "id": "v-a201-x10",
+      "meaningUz": "Aytıp beru",
+      "exampleUz": "Bizge demalısı turalı aytıp berdi."
+    },
+    {
+      "id": "v-a201-x11",
+      "meaningUz": "Kóru",
+      "exampleUz": "Seni sayabaqta kórdim."
+    },
+    {
+      "id": "v-a201-x12",
+      "meaningUz": "Tabu",
+      "exampleUz": "Joǵalǵan kiltti taptıq."
+    },
+    {
+      "id": "v-a201-x13",
+      "meaningUz": "Joǵaltu",
+      "exampleUz": "Qolshatırımdı metroda joǵalttım."
+    },
+    {
+      "id": "v-a201-x14",
+      "meaningUz": "Jeńu / qol jetkizu",
+      "exampleUz": "Emtixannan sátti óttim."
+    },
+    {
+      "id": "v-a201-x15",
+      "meaningUz": "Tóleu",
+      "exampleUz": "Shottı kartamen tóledim."
+    },
+    {
+      "id": "v-a201-x16",
+      "meaningUz": "Satıp alu",
+      "exampleUz": "Jańa telefon satıp aldım."
+    },
+    {
+      "id": "v-a201-x17",
+      "meaningUz": "Pisiru",
+      "exampleUz": "Anam dámdi sorpa pisirdi."
+    },
+    {
+      "id": "v-a201-x18",
+      "meaningUz": "Tazalau",
+      "exampleUz": "Búkil úydi tazaladıq."
+    },
+    {
+      "id": "v-a201-x19",
+      "meaningUz": "Juu",
+      "exampleUz": "Ídıstardı men judım."
+    },
+    {
+      "id": "v-a201-x20",
+      "meaningUz": "Jóndeu",
+      "exampleUz": "Ákem velosipedti jóndedi."
+    },
+    {
+      "id": "v-a201-x21",
+      "meaningUz": "Buzılu",
+      "exampleUz": "Kompyuterim keshe buzıldı."
+    },
+    {
+      "id": "v-a201-x22",
+      "meaningUz": "Sınu",
+      "exampleUz": "As úyde stakan sındı."
+    },
+    {
+      "id": "v-a201-x23",
+      "meaningUz": "Qulau / túsu",
+      "exampleUz": "Jolda qar bar edi, quladı."
+    },
+    {
+      "id": "v-a201-x24",
+      "meaningUz": "Qatısu",
+      "exampleUz": "Konferenciyaǵa men de qatıstım."
+    },
+    {
+      "id": "v-a201-x25",
+      "meaningUz": "Ketu / ayırılısu",
+      "exampleUz": "Jinalıstan erte ketti."
+    },
+    {
+      "id": "v-a201-x26",
+      "meaningUz": "Qaytu / oralu",
+      "exampleUz": "Demalıstan keyin úyge qayttıq."
+    },
+    {
+      "id": "v-a201-x27",
+      "meaningUz": "Keshigu",
+      "exampleUz": "Keptelis saldarınan keshiktim."
+    },
+    {
+      "id": "v-a201-x28",
+      "meaningUz": "Úlgeru",
+      "exampleUz": "Sońǵı poyızǵa úlgerdik."
+    },
+    {
+      "id": "v-a201-x29",
+      "meaningUz": "Boldırmau / bas tartu",
+      "exampleUz": "Ushudı toqtattı."
+    },
+    {
+      "id": "v-a201-x30",
+      "meaningUz": "Sheshim qabıldau",
+      "exampleUz": "Túrik tilin úyrenuge sheshim qabıldadım."
+    },
+    {
+      "id": "v-a201-x31",
+      "meaningUz": "Sınap kóru",
+      "exampleUz": "Alǵash ret mantı dámin tattım."
+    },
+    {
+      "id": "v-a201-x32",
+      "meaningUz": "Unatu / maquldau",
+      "exampleUz": "Bul filmdi qattı unattım."
+    },
+    {
+      "id": "v-a201-x33",
+      "meaningUz": "Suretke túsiru",
+      "exampleUz": "Murajayda kóp suretke túsirdik."
+    },
+    {
+      "id": "v-a201-x34",
+      "meaningUz": "Xat jazu",
+      "exampleUz": "Atama xat jazdım."
+    },
+    {
+      "id": "v-a201-x35",
+      "meaningUz": "Jauap beru",
+      "exampleUz": "Barlıq suraqtarǵa jauap berdim."
+    },
+    {
+      "id": "v-a201-x36",
+      "meaningUz": "Dayındalu",
+      "exampleUz": "Emtixanǵa jaqsı dayındaldım."
+    },
+    {
+      "id": "v-a201-x37",
+      "meaningUz": "Tıńdau",
+      "exampleUz": "Sabaqtı muqiyat tıńdadım."
+    },
+    {
+      "id": "v-a201-x38",
+      "meaningUz": "Tamashalau / kóru",
+      "exampleUz": "Oyındı birge tamashaladıq."
+    },
+    {
+      "id": "v-a201-x39",
+      "meaningUz": "Qıdıru / seruendeu",
+      "exampleUz": "Kapalıcharshını araladıq."
+    },
+    {
+      "id": "v-a201-x40",
+      "meaningUz": "Demalısqa shıǵu",
+      "exampleUz": "Otbasımmen demalısqa shıqtıq."
+    },
+    {
+      "id": "v-a201-x41",
+      "meaningUz": "Qonaq kelu",
+      "exampleUz": "Keshe keshke qonaq keldi."
+    },
+    {
+      "id": "v-a201-x42",
+      "meaningUz": "Toylau / atap ótu",
+      "exampleUz": "Tuǵan kúnin atap óttik."
+    },
+    {
+      "id": "v-a201-x43",
+      "meaningUz": "Sıylıq alu",
+      "exampleUz": "Inime sıylıq aldım."
+    },
+    {
+      "id": "v-a201-x44",
+      "meaningUz": "Uáde beru",
+      "exampleUz": "Erte keluge uáde berdi."
+    },
+    {
+      "id": "v-a201-x45",
+      "meaningUz": "Senu",
+      "exampleUz": "Sózderine sendim."
+    },
+    {
+      "id": "v-a201-x46",
+      "meaningUz": "Tań qalu",
+      "exampleUz": "Bul jańalıqqa qattı tań qaldım."
+    },
+    {
+      "id": "v-a201-x47",
+      "meaningUz": "Quanu",
+      "exampleUz": "Seni kórip quandım."
+    },
+    {
+      "id": "v-a201-x48",
+      "meaningUz": "Renju / muńayu",
+      "exampleUz": "Utılǵanımızǵa renjidik."
+    },
+    {
+      "id": "v-a201-x49",
+      "meaningUz": "Sharshau",
+      "exampleUz": "Búgin qattı sharshadım."
+    },
+    {
+      "id": "v-a201-x50",
+      "meaningUz": "Oquın bitiru",
+      "exampleUz": "Shildede oquın bitirdi."
+    },
+    {
+      "id": "v-a201-x51",
+      "meaningUz": "Úylenu / turmıs quru",
+      "exampleUz": "Aǵam ótken jazda úylendi."
+    },
+    {
+      "id": "v-a201-x52",
+      "meaningUz": "Tuılu",
+      "exampleUz": "Buxarada dúniege keldim."
+    }
+  ],
+  "dialogue": [
+    "Keshe keshke telefonıńdı kótermediń, qayda boldıń?",
+    "Renjime Emre, kinoǵa bardıq. Telefonım dıbıssız rejimde edi.",
+    "Qay filmdi kórdińder? Unadı ma?",
+    "Jańa túrik filmin kórdik. Shınımen qattı áserlendik jáne kúldik.",
+    "Keyin ne istedińder? Úyge birden qayttıńdar ma?",
+    "Joq, jaqın mańdaǵı kafede otırdıq, ıstıq shokolad iship, sál áńgimelestik.",
+    "Keremet estiledi! Kelesi jolı meni de shaqırıńdar."
+  ],
+  "listeningTranslation": "Ótken demalıs kúnderi ómirimdegi eń ádemi sayaxattardıń birin jasadım. Senbi tańerteń erte oyanıp, kólikpen Sapanjaǵa qaray jolǵa shıqtıq. Kól jaǵasında uzaq seruendep, taza aua jutıp, kóp suretke tústik. Túste shaǵın meyramxanada jańa balıq jedik. Keshke jańbır bastaldı, biraq kórinis keremet edi. Jeksenbi keshke sharshap, biraq óte baqıttı kúyde úyge oraldıq.",
+  "updatedAt": "2026-12-29T14:45:00.000Z"
+}

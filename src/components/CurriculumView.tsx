@@ -8,7 +8,7 @@ import {
   getLocalizedLessonTitle,
   getLocalizedLevelDescription,
 } from '../lib/lesson-catalog-i18n';
-import { getLocalizedAudioTitle } from '../lib/audio-catalog-i18n';
+import { getLocalizedAudioTitle, getLocalizedAudioTranslation } from '../lib/audio-catalog-i18n';
 import { LEVEL_IMAGES, STORYBOOK_SKY_BG } from '../lib/images';
 import type { AudioTrack, LessonSummary, LevelCode, LevelInfo } from '../types/academy';
 
@@ -229,10 +229,12 @@ export function CurriculumView({
                       {track.levelCode} · {track.durationLabel}
                     </p>
                     <h3 className="text-sm font-semibold text-[#2C221E] mb-2">
-                      {getLocalizedAudioTitle(track.id, track.titleUz, lang)}
+                      {getLocalizedAudioTitle(track.id, track.titleUz, lang, track.transcriptTr, track.translationUz)}
                     </h3>
                     <p className="text-sm text-[#3A2F2A] italic mb-1.5">“{track.transcriptTr}”</p>
-                    <p className="text-xs text-[#7D7067]">{track.translationUz}</p>
+                    <p className="text-xs text-[#7D7067]">
+                      {getLocalizedAudioTranslation(track.id, track.translationUz, lang, track.transcriptTr, track.titleUz)}
+                    </p>
                   </div>
                   {track.audioUrl ? (
                     <div className="mt-4">

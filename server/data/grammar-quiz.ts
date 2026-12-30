@@ -8,7 +8,9 @@ import type {
 } from '../../src/types/academy.ts';
 import {
   QUIZ_TEMPLATES,
+  localizeExerciseCorrectAnswer,
   localizeExerciseExplanation,
+  localizeExerciseOptions,
   localizeExercisePrompt,
   type QuizLang,
 } from './quiz-i18n.ts';
@@ -308,7 +310,10 @@ export function buildGrammarQuiz(
       type: ex.type,
       promptUz: localizeExercisePrompt(ex.id, ex.promptUz, lang),
       sentenceTr: ex.sentenceTr,
-      options: ex.type === 'multiple_choice' && ex.options ? [...ex.options] : undefined,
+      options:
+        ex.type === 'multiple_choice'
+          ? localizeExerciseOptions(ex.id, ex.options, lang)
+          : undefined,
     });
   }
 
@@ -553,7 +558,12 @@ export function checkGrammarQuiz(
       if (!orig) {
         throw new Error('INVALID_QUESTION_ID');
       }
-      const correctAnswer = String(orig.correctAnswer ?? '').trim();
+      const correctAnswer = localizeExerciseCorrectAnswer(
+        qid,
+        orig.options,
+        String(orig.correctAnswer ?? '').trim(),
+        lang,
+      );
       const isCorrect =
         userNorm.length > 0 &&
         correctAnswer.length > 0 &&

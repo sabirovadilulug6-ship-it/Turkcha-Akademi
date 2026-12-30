@@ -111,6 +111,29 @@ interface VowelDetail {
   tip: Record<LanguageId, string>;
 }
 
+const EXAMPLE_GLOSS_I18N: Record<string, Record<LanguageId, string>> = {
+  mashina: { uz: 'mashina', ru: 'машина', en: 'car', tg: 'мошин', kaa: 'mashina', kk: 'көлік', az: 'maşın', tr: 'taşıt' },
+  eshik: { uz: 'eshik', ru: 'дверь', en: 'door', tg: 'дар', kaa: 'esik', kk: 'есік', az: 'qapı', tr: 'giriş' },
+  qiz: { uz: 'qiz', ru: 'девушка', en: 'girl', tg: 'духтар', kaa: 'qız', kk: 'қыз', az: 'qız', tr: 'çocuk' },
+  baliq: { uz: 'baliq', ru: 'рыба', en: 'fish', tg: 'моҳӣ', kaa: 'balıq', kk: 'балық', az: 'balıq', tr: 'deniz canlısı' },
+  maktab: { uz: 'maktab', ru: 'школа', en: 'school', tg: 'мактаб', kaa: 'mektep', kk: 'мектеп', az: 'məktəb', tr: 'eğitim yeri' },
+  xona: { uz: 'xona', ru: 'комната', en: 'room', tg: 'ҳуҷра', kaa: 'bólme', kk: 'бөлме', az: 'otaq', tr: 'mekân' },
+  samolyot: { uz: 'samolyot', ru: 'самолёт', en: 'plane', tg: 'ҳавопаймо', kaa: 'samolyot', kk: 'ұшақ', az: 'təyyarə', tr: 'hava aracı' },
+  suv: { uz: 'suv', ru: 'вода', en: 'water', tg: 'об', kaa: 'suw', kk: 'су', az: 'su', tr: 'içecek' },
+  olma: { uz: 'olma', ru: 'яблоко', en: 'apple', tg: 'себ', kaa: 'alma', kk: 'алма', az: 'alma', tr: 'meyve' },
+  uy: { uz: 'uy', ru: 'дом', en: 'house', tg: 'хона', kaa: 'úy', kk: 'үй', az: 'ev', tr: 'konut' },
+  ism: { uz: 'ism', ru: 'имя', en: 'name', tg: 'ном', kaa: 'at / esim', kk: 'есім', az: 'ad', tr: 'ad' },
+  yaxshi: { uz: 'yaxshi', ru: 'хороший', en: 'good', tg: 'хуб', kaa: 'jaqsı', kk: 'жақсы', az: 'yaxşı', tr: 'olumlu' },
+  'koʻz': { uz: 'koʻz', ru: 'глаз', en: 'eye', tg: 'чашм', kaa: 'kóz', kk: 'көз', az: 'göz', tr: 'organ' },
+  'oʻrdak': { uz: 'oʻrdak', ru: 'утка', en: 'duck', tg: 'мурғобӣ', kaa: 'úyrek', kk: 'үйрек', az: 'ördək', tr: 'kuş' },
+  uzum: { uz: 'uzum', ru: 'виноград', en: 'grape', tg: 'ангур', kaa: 'júzım', kk: 'жүзім', az: 'üzüm', tr: 'meyve' },
+  kun: { uz: 'kun', ru: 'день', en: 'day', tg: 'рӯз', kaa: 'kún', kk: 'күн', az: 'gün', tr: 'vakit' },
+};
+
+function glossWord(uz: string, lang: LanguageId): string {
+  return EXAMPLE_GLOSS_I18N[uz]?.[lang] || uz;
+}
+
 const KALIN_VOWELS: VowelDetail[] = [
   {
     upper: 'A',
@@ -815,7 +838,7 @@ export function VowelPronunciationGuide({ onSpeak, speakingKey }: VowelPronuncia
                     <Volume2 className="w-3 h-3 shrink-0 opacity-75" />
                     <span className="font-semibold">{v.word1}</span>
                     <span className={`text-[10px] ${active1 ? 'text-white/80' : 'text-[#7D7067]'}`}>
-                      ({v.uz1})
+                      ({glossWord(v.uz1, lang)})
                     </span>
                   </button>
                   <button
@@ -830,7 +853,7 @@ export function VowelPronunciationGuide({ onSpeak, speakingKey }: VowelPronuncia
                     <Volume2 className="w-3 h-3 shrink-0 opacity-75" />
                     <span className="font-semibold">{v.word2}</span>
                     <span className={`text-[10px] ${active2 ? 'text-white/80' : 'text-[#7D7067]'}`}>
-                      ({v.uz2})
+                      ({glossWord(v.uz2, lang)})
                     </span>
                   </button>
                 </div>

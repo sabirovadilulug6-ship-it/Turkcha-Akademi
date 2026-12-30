@@ -1,6 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { useLanguage } from '../lib/i18n';
-import { CERT_PREVIEW_I18N } from '../lib/app-ui-i18n';
+import { getTurkishCertificateTitle } from '../lib/certificateSamples';
 import { generateCertificateQrDataUrl } from '../lib/pdfCertificate';
 import type { CertificateRecord } from '../types/academy';
 
@@ -10,8 +9,6 @@ interface CertificatePreviewProps {
 }
 
 export function CertificatePreview({ certificate, compact = false }: CertificatePreviewProps) {
-  const { lang, dateLocale } = useLanguage();
-  const cp = CERT_PREVIEW_I18N[lang];
   const [qrUrl, setQrUrl] = useState<string>('');
   const uid = useId().replace(/:/g, '');
 
@@ -30,13 +27,14 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
   }, [certificate.id]);
 
   const isMaster = certificate.levelCode === 'ALL';
+  const titleTr = getTurkishCertificateTitle(certificate.levelCode);
   const bodyLine = isMaster
-    ? `A1 dan C1 gacha barcha 50 ta akademik dars va 5 ta final imtihonni oʻrtacha ${certificate.score}% natija bilan muvaffaqiyatli tamomlaganligi uchun taqdim etildi.`
-    : `TÜRKÇE AKADEMİ ${certificate.levelCode} daraja dasturi va yakuniy imtihonini ${certificate.score}% natija bilan muvaffaqiyatli topshirganligi uchun taqdim etildi.`;
+    ? `A1’den C1’e kadar tüm 50 akademik dersi ve 5 final sınavını ortalama %${certificate.score} başarıyla tamamladığı için takdim edilmiştir.`
+    : `TÜRKÇE AKADEMİ ${certificate.levelCode} düzeyi programını ve final sınavını %${certificate.score} başarıyla tamamladığı için takdim edilmiştir.`;
 
   const issuedDate = (() => {
     try {
-      return new Date(certificate.issuedAt).toLocaleDateString(dateLocale);
+      return new Date(certificate.issuedAt).toLocaleDateString('tr-TR');
     } catch {
       return '';
     }
@@ -78,6 +76,7 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
 
   return (
     <div
+      lang="tr"
       className={`cert-sheet relative w-full aspect-[297/210] text-white select-none overflow-hidden ${
         compact ? 'rounded-lg shadow-md' : 'rounded-xl shadow-2xl'
       }`}
@@ -218,14 +217,14 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
               }`}
               style={{ textShadow: '0 2px 10px rgba(0,0,0,0.35)' }}
             >
-              {isMaster ? 'MUKAMMALLIK' : 'SERTIFIKAT'}
+              {isMaster ? 'MÜKEMMELLİK' : 'SERTİFİKA'}
             </p>
             <p
               className={`font-sans font-light uppercase tracking-[0.18em] text-white/95 mt-[1.8%] leading-tight ${
                 compact ? 'text-[6px] sm:text-[8px]' : 'text-[10px] sm:text-base md:text-lg'
               }`}
             >
-              {isMaster ? 'RASMIY SERTIFIKATI' : 'TÜRKÇE AKADEMİ'}
+              {isMaster ? 'RESMÎ SERTİFİKASI' : 'TÜRKÇE AKADEMİ'}
             </p>
             <div className="ml-auto mt-[2.6%] w-full min-w-[75%] h-[1.2px] bg-white/80" />
           </div>
@@ -238,7 +237,7 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
               compact ? 'text-[4.6px] sm:text-[6.2px]' : 'text-[8px] sm:text-[11px] md:text-xs'
             }`}
           >
-            TANTANALI RAVISHDA TAQDIM ETILADI
+            ONURLA TAKDİM EDİLİR
           </p>
 
           <p
@@ -259,7 +258,7 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
               compact ? 'text-[5.2px] sm:text-[6.8px]' : 'text-[9px] sm:text-xs md:text-[13px]'
             }`}
           >
-            {certificate.titleUz}
+            {titleTr}
           </p>
 
           <p
@@ -289,7 +288,7 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
                   compact ? 'text-[4px] sm:text-[5px]' : 'text-[7px] sm:text-[9.5px]'
                 }`}
               >
-                BERILGAN SANA
+                VERİLİŞ TARİHİ
               </p>
             </div>
 
@@ -312,7 +311,7 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
                   compact ? 'text-[4px] sm:text-[5px]' : 'text-[7px] sm:text-[9.5px]'
                 }`}
               >
-                IMZO · MUALLIF
+                İMZA · KURUCU
               </p>
             </div>
           </div>
@@ -352,8 +351,8 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
           compact ? 'text-[3px] sm:text-[3.8px]' : 'text-[5px] sm:text-[7px]'
         }`}
       >
-        {cp.digitalSignature}: {certificate.signatureHash} · {cp.status}:{' '}
-        {certificate.status === 'active' ? cp.active : cp.revoked}
+        Dijital imza: {certificate.signatureHash} · Durum:{' '}
+        {certificate.status === 'active' ? 'GEÇERLİ' : 'İPTAL EDİLDİ'}
       </p>
 
       {/* Revoked Watermark */}
@@ -364,7 +363,7 @@ export function CertificatePreview({ certificate, compact = false }: Certificate
               compact ? 'text-xs' : 'text-xl sm:text-3xl'
             }`}
           >
-            {cp.revoked}
+            İPTAL EDİLDİ
           </span>
         </div>
       )}

@@ -10,54 +10,54 @@ export interface ThemeOption {
   secondary: string;
 }
 
-export const THEME_STORAGE_KEY = 'turkce-akademi-theme-v3';
+export const THEME_STORAGE_KEY = 'turkce-akademi-theme-v5';
 export const DEFAULT_THEME_ID: ThemeId = 'crimson';
 
 export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'crimson',
-    nameUz: 'Qirmizi & Marvarid',
-    subtitleUz: 'Marvarid kulrang, yoqut va bordo qizil',
-    fontLabel: 'Playfair & Script',
-    bg: '#DFDCDA',
-    accent: '#9E1F24',
-    secondary: '#5E0B0E',
-  },
-  {
-    id: 'editorial',
-    nameUz: 'Kofe & Tosh',
-    subtitleUz: 'Tosh kulrang, kakao va toʻq espresso',
-    fontLabel: 'Playfair & Script',
-    bg: '#DEDAD5',
-    accent: '#2F211B',
-    secondary: '#7B685B',
+    nameUz: 'Yoqut Qizil',
+    subtitleUz: 'Sof oq, och pushti va yoqut qizil',
+    fontLabel: 'Plus Jakarta Sans',
+    bg: '#FCF4F4',
+    accent: '#C41E3A',
+    secondary: '#7A0E1E',
   },
   {
     id: 'azure',
-    nameUz: 'Moviy & Marvarid',
-    subtitleUz: 'Marvarid kulrang, moviy va poʻlat koʻk',
-    fontLabel: 'Playfair & Script',
-    bg: '#DCE0E4',
-    accent: '#547CB9',
-    secondary: '#365688',
+    nameUz: 'Qirollik Moviy',
+    subtitleUz: 'Sof oq, och havorang va yorqin koʻk',
+    fontLabel: 'Plus Jakarta Sans',
+    bg: '#F2F6FC',
+    accent: '#0B63E5',
+    secondary: '#063587',
+  },
+  {
+    id: 'editorial',
+    nameUz: 'Kofe & Bronza',
+    subtitleUz: 'Sof oq, qaymoq va bronza jigarrang',
+    fontLabel: 'Plus Jakarta Sans',
+    bg: '#F8F5F1',
+    accent: '#8C5A32',
+    secondary: '#523118',
   },
   {
     id: 'emerald',
-    nameUz: 'Zumrad & Marvarid',
-    subtitleUz: 'Marvarid kulrang, barg va toʻq zumrad',
-    fontLabel: 'Playfair & Script',
-    bg: '#DDE2DC',
-    accent: '#1F4A23',
-    secondary: '#457047',
+    nameUz: 'Zumrad Yashil',
+    subtitleUz: 'Sof oq, och yalpiz va zumrad yashil',
+    fontLabel: 'Plus Jakarta Sans',
+    bg: '#F1F9F5',
+    accent: '#059669',
+    secondary: '#065F46',
   },
   {
     id: 'obsidian',
-    nameUz: 'Qora & Marvarid',
-    subtitleUz: 'Kulrang, grafit va mat qora',
-    fontLabel: 'Playfair & Script',
-    bg: '#C4C6CA',
-    accent: '#141517',
-    secondary: '#32353B',
+    nameUz: 'Grafit & Qora',
+    subtitleUz: 'Sof oq, yengil kulrang va mat qora',
+    fontLabel: 'Plus Jakarta Sans',
+    bg: '#F4F5F7',
+    accent: '#18181B',
+    secondary: '#27272A',
   },
 ];
 

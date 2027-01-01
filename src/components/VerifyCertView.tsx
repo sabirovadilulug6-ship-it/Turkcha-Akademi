@@ -59,52 +59,50 @@ export function VerifyCertView({ initialCertId = '' }: VerifyCertViewProps) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 animate-fade-in">
-      <div className="clay-frame rounded-[34px] mb-8">
-        <div className="story-page-banner rounded-[26px] px-6 sm:px-9 py-9 text-center">
-          <img
-            src={STORYBOOK_BOSPHORUS_BG}
-            alt=""
-            aria-hidden="true"
-            className="story-banner-img absolute inset-0 w-full h-full object-cover object-center"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 story-banner-scrim-center"
-          />
-          <div className="relative z-10">
-            <p className="text-xs font-semibold story-banner-kicker mb-2">{t.verify.kicker}</p>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold story-banner-title mb-3">
-              {t.verify.title}
-            </h1>
-            <p className="text-sm sm:text-base story-banner-text max-w-xl mx-auto">
-              {t.verify.desc}
-            </p>
-          </div>
+      <div className="story-page-banner rounded-2xl mb-8 px-6 sm:px-9 py-10 text-center shadow-lg">
+        <img
+          src={STORYBOOK_BOSPHORUS_BG}
+          alt=""
+          aria-hidden="true"
+          className="story-banner-img absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 story-banner-scrim-center"
+        />
+        <div className="relative z-10">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] story-banner-kicker mb-2">{t.verify.kicker}</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold story-banner-title mb-3">
+            {t.verify.title}
+          </h1>
+          <p className="text-sm sm:text-base story-banner-text max-w-xl mx-auto">
+            {t.verify.desc}
+          </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 mb-10">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#9A8D84] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#64748B] absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={certId}
             onChange={(e) => setCertId(e.target.value)}
             placeholder={t.verify.placeholder}
-            className="w-full pl-10 pr-4 py-3 font-mono text-sm bg-white border border-[#D9CFC5] rounded-lg focus:border-[#2C221E] focus:outline-none uppercase"
+            className="w-full pl-11 pr-4 py-3 font-mono text-sm bg-white border border-[#CBD5E1] rounded-full focus:outline-none accent-ring-focus uppercase"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-3 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] disabled:opacity-60 transition-colors shrink-0 cursor-pointer"
+          className="px-7 py-3 text-sm font-bold corp-pill-btn disabled:opacity-60 shrink-0 cursor-pointer"
         >
           {loading ? t.verify.checking : t.verify.submit}
         </button>
       </form>
 
       {result && (
-        <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 sm:p-8 animate-fade-in">
+        <div className="corp-shadow-card rounded-2xl p-6 sm:p-8 anim-modal-panel">
           {result.certificate ? (
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="space-y-3 flex-1">

@@ -222,7 +222,7 @@ export function AdminAccountView({
           <button
             type="button"
             onClick={onOpenAdminAuth}
-            className="px-6 py-2.5 text-sm font-semibold text-white bg-[#2C221E] rounded-full hover:bg-[#3D312B] transition-colors cursor-pointer"
+            className="px-6 py-2.5 text-sm font-semibold brand-accent-bg rounded-[6px] transition-colors cursor-pointer"
           >
             {ad.gateBtn}
           </button>
@@ -239,71 +239,69 @@ export function AdminAccountView({
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 animate-fade-in overflow-x-clip">
       {/* Banner */}
-      <div className="clay-frame rounded-[34px] mb-8 max-w-full overflow-hidden">
-        <div className="story-page-banner rounded-[26px] px-6 sm:px-9 py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <img
-            src={STORYBOOK_SKY_BG}
-            alt=""
-            aria-hidden="true"
-            className="story-banner-img absolute inset-0 w-full h-full object-cover object-center"
-          />
-          <div aria-hidden="true" className="absolute inset-0 story-banner-scrim" />
-          <div className="relative z-10">
-            <p className="text-xs font-semibold story-banner-kicker mb-1">
-              {ad.kicker}
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold story-banner-title">
-              {ad.greeting(user.fullName)}
-            </h1>
-          </div>
-          <div className="relative z-10 flex flex-wrap items-center gap-2.5">
-            {isFounder && (
-              <button
-                type="button"
-                onClick={onOpenFounderChat}
-                className="banner-cta-light inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-full shadow-sm transition-colors cursor-pointer"
-              >
-                <MessageCircle className="w-4 h-4 theme-accent-icon" />
-                <span>{ad.messagesBtn}</span>
-                {founderUnreadCount > 0 && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-bold theme-accent-badge rounded-full tabular-nums">
-                    {founderUnreadCount}
-                  </span>
-                )}
-              </button>
-            )}
+      <div className="story-page-banner rounded-2xl mb-8 px-6 sm:px-9 py-8 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <img
+          src={STORYBOOK_SKY_BG}
+          alt=""
+          aria-hidden="true"
+          className="story-banner-img absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div aria-hidden="true" className="absolute inset-0 story-banner-scrim" />
+        <div className="relative z-10">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] story-banner-kicker mb-1">
+            {ad.kicker}
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold story-banner-title">
+            {ad.greeting(user.fullName)}
+          </h1>
+        </div>
+        <div className="relative z-10 flex flex-wrap items-center gap-2.5">
+          {isFounder && (
             <button
               type="button"
-              onClick={() => onNavigate('admin')}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/35 backdrop-blur-xs rounded-full transition-colors cursor-pointer"
+              onClick={onOpenFounderChat}
+              className="banner-cta-light inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold rounded-full shadow-xs transition-colors cursor-pointer"
             >
-              <LayoutDashboard className="w-4 h-4" />
-              {ad.dashboardBtn}
+              <MessageCircle className="w-4 h-4 theme-accent-icon" />
+              <span>{ad.messagesBtn}</span>
+              {founderUnreadCount > 0 && (
+                <span className="px-1.5 py-0.5 text-[10px] font-bold theme-accent-badge rounded-[4px] tabular-nums">
+                  {founderUnreadCount}
+                </span>
+              )}
             </button>
-            <button
-              type="button"
-              onClick={() => void loadData()}
-              disabled={loading}
-              aria-label={ad.refreshAria}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white/95 hover:text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-full transition-colors disabled:opacity-60 cursor-pointer"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              {ad.refreshBtn}
-            </button>
-            <button
-              type="button"
-              onClick={onLogout}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-full transition-colors cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-              {ad.logoutBtn}
-            </button>
-          </div>
+          )}
+          <button
+            type="button"
+            onClick={() => onNavigate('admin')}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/35 rounded-[6px] transition-colors cursor-pointer"
+          >
+            <LayoutDashboard className="w-4 h-4" />
+            {ad.dashboardBtn}
+          </button>
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            disabled={loading}
+            aria-label={ad.refreshAria}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white/95 hover:text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-[6px] transition-colors disabled:opacity-60 cursor-pointer"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            {ad.refreshBtn}
+          </button>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-[6px] transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            {ad.logoutBtn}
+          </button>
         </div>
       </div>
 
       {/* Section Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-1 p-1 bg-[#ECE4DC]/70 rounded-xl mb-8 max-w-full w-fit">
+      <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F7F5F4] border border-[#E5DFDC] rounded-[6px] mb-8 max-w-full w-fit">
         {(
           [
             { id: 'all', label: ad.tabAll, icon: BarChart3 },
@@ -806,12 +804,12 @@ export function AdminAccountView({
       {/* Full Certificate Preview Modal */}
       {previewCert && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C221E]/65 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C221E]/65 backdrop-blur-xs anim-modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label={ad.modalAria}
         >
-          <div className="w-full max-w-4xl bg-[#FBF8F5] rounded-2xl border border-[#E5D8CB] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="w-full max-w-4xl bg-[#FBF8F5] rounded-2xl border border-[#E5D8CB] shadow-2xl overflow-hidden flex flex-col max-h-[92vh] anim-modal-panel">
             <div className="px-5 py-3.5 bg-white border-b border-[#ECE4DC] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="font-display text-lg font-semibold text-[#2C221E] truncate">
@@ -826,7 +824,7 @@ export function AdminAccountView({
                   type="button"
                   onClick={() => void handleDownloadPdf(previewCert)}
                   disabled={downloadingCertId === previewCert.id}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#4D4B3B] rounded-full hover:bg-[#3B392C] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold brand-accent-bg rounded-[6px] disabled:opacity-60 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {ad.downloadPdfBtn}
@@ -835,7 +833,7 @@ export function AdminAccountView({
                   type="button"
                   onClick={() => setPreviewCert(null)}
                   aria-label={ad.closeAria}
-                  className="p-2 rounded-full text-[#6B5E56] hover:bg-[#ECE4DC]/70 cursor-pointer"
+                  className="p-2 rounded-[6px] text-[#6B5E56] hover:bg-[#F7F5F4] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>

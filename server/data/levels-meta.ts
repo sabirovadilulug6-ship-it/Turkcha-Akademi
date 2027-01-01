@@ -69,8 +69,8 @@ export const ACHIEVEMENTS_SEED: Achievement[] = [
   },
   {
     id: 'ai-partner',
-    titleUz: 'AI suhbatdosh',
-    descriptionUz: 'AI turk tili oʻqituvchisi bilan amaliy mashgʻulot oʻtkazdingiz.',
+    titleUz: 'Faol suhbatdosh',
+    descriptionUz: 'Amaliy muloqot va nutq mashgʻulotlarini muvaffaqiyatli bajardingiz.',
     xpReward: 60,
   },
   {

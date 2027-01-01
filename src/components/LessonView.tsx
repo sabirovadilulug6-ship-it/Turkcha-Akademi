@@ -43,6 +43,7 @@ import {
 } from '../lib/audio';
 import { LEVEL_IMAGES } from '../lib/images';
 import { GrammarExplanationView, splitExplanationSections } from './GrammarExplanationView';
+import { LevelImageOverlay } from './LevelImageLabel';
 import {
   DailyGreetingsStrip,
   FullAlphabetStrip,
@@ -1515,7 +1516,7 @@ export function LessonView({
       <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#6B5E56] hover:text-[#2C221E] bg-white/80 border border-[#E8DFD6] rounded-full transition-colors cursor-pointer"
+          className="corp-pill-outline inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           {t.lesson.backToCurriculum}
@@ -1524,24 +1525,24 @@ export function LessonView({
 
       {/* Multilingual Lesson Adaptation Strip */}
       {lang !== 'uz' && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2D6CA] bg-[#FBF8F5] px-4 py-2.5 text-xs">
-          <div className="flex items-center gap-2 text-[#4E423B]">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F2F6FC] px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-2 text-[#475569]">
             {translating ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-[#B85C4F] shrink-0" />
+                <Loader2 className="w-4 h-4 animate-spin theme-accent-icon shrink-0" />
                 <span className="font-medium">{t.lesson.translatingTitle}</span>
               </>
             ) : translateError ? (
               <>
-                <Languages className="w-4 h-4 text-[#944237] shrink-0" />
-                <span className="font-medium text-[#944237]">{translateError}</span>
+                <Languages className="w-4 h-4 text-rose-600 shrink-0" />
+                <span className="font-medium text-rose-600">{translateError}</span>
               </>
             ) : (
               <>
-                <Languages className="w-4 h-4 text-[#727760] shrink-0" />
+                <Languages className="w-4 h-4 theme-accent-icon shrink-0" />
                 <span className="font-medium">
                   {t.lesson.translatedBadge}{' '}
-                  <strong className="text-[#2C221E]">
+                  <strong className="text-[#0F172A]">
                     {showOriginalUz ? 'Oʻzbekcha (UZ)' : currentLanguage.nativeName}
                   </strong>
                 </span>
@@ -1554,7 +1555,7 @@ export function LessonView({
               <button
                 type="button"
                 onClick={() => setTranslateRetryKey((k) => k + 1)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2C221E] text-white font-semibold hover:bg-[#3D312B] transition-colors cursor-pointer"
+                className="corp-pill-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 font-semibold cursor-pointer"
               >
                 <RefreshCw className="w-3 h-3" />
                 <span>{t.lesson.retryTranslateBtn}</span>
@@ -1564,7 +1565,7 @@ export function LessonView({
               <button
                 type="button"
                 onClick={() => setShowOriginalUz((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#DED4C8] text-[#2C221E] font-semibold hover:border-[#2C221E]/50 transition-colors cursor-pointer"
+                className="corp-pill-outline inline-flex items-center gap-1.5 px-3.5 py-1.5 font-semibold cursor-pointer"
               >
                 <span>
                   {showOriginalUz ? t.lesson.showTranslatedBtn : t.lesson.showOriginalBtn}
@@ -1575,7 +1576,7 @@ export function LessonView({
               <button
                 type="button"
                 onClick={() => setShowOriginalUz((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#DED4C8] text-[#2C221E] font-semibold hover:border-[#2C221E]/50 transition-colors cursor-pointer"
+                className="corp-pill-outline inline-flex items-center gap-1.5 px-3.5 py-1.5 font-semibold cursor-pointer"
               >
                 <span>
                   {showOriginalUz ? t.lesson.showTranslatedBtn : t.lesson.showOriginalBtn}
@@ -1586,34 +1587,31 @@ export function LessonView({
         </div>
       )}
 
-      {/* Illustrated Lesson Banner */}
-      <div className="clay-frame rounded-[30px] overflow-hidden mb-8">
-        <div className="bg-white rounded-[22px] overflow-hidden grid md:grid-cols-12 items-stretch">
-          <div className="md:col-span-4 aspect-[4/3] md:aspect-auto p-3 sm:p-4 bg-[#FBF8F5] flex">
-            <div className="w-full h-full rounded-[18px] overflow-hidden bg-[#F4EEE7] shadow-sm">
-              <img
-                src={LEVEL_IMAGES[lesson.levelCode]}
-                alt={viewLesson.titleUz}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-          <div className="md:col-span-8 p-6 sm:p-8 flex flex-col justify-center">
-            <p className="text-xs font-medium text-[#7D7067] mb-2 tabular-nums">
-              {lesson.levelCode}.{lesson.orderInLevel} · {lesson.globalOrder} / 50 · {showOriginalUz ? lesson.categoryUz : (translatedLesson?.category || translateLessonCategory(lesson.categoryUz, lang))} · {lesson.durationMinutes} {t.lesson.minutesShort}
-            </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#2C221E] mb-1">
-              {lesson.titleTr}
-            </h1>
-            <p className="text-base font-medium text-[#727760] mb-3">{viewLesson.titleUz}</p>
-            <p className="text-sm text-[#6B5E56] leading-relaxed">{viewLesson.summaryUz}</p>
-          </div>
+      {/* Institutional Lesson Banner */}
+      <div className="corp-shadow-card rounded-2xl overflow-hidden mb-8 grid md:grid-cols-12 items-stretch">
+        <div className="relative md:col-span-4 aspect-[4/3] md:aspect-auto bg-[#F2F6FC] overflow-hidden">
+          <img
+            src={LEVEL_IMAGES[lesson.levelCode]}
+            alt={viewLesson.titleUz}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+          />
+          <LevelImageOverlay levelCode={lesson.levelCode} size="large" />
+        </div>
+        <div className="md:col-span-8 p-6 sm:p-8 flex flex-col justify-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] brand-accent-text mb-2 tabular-nums">
+            {lesson.levelCode}.{lesson.orderInLevel} · {lesson.globalOrder} / 50 · {showOriginalUz ? lesson.categoryUz : (translatedLesson?.category || translateLessonCategory(lesson.categoryUz, lang))} · {lesson.durationMinutes} {t.lesson.minutesShort}
+          </p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] mb-1">
+            {lesson.titleTr}
+          </h1>
+          <p className="text-base font-semibold text-[#334155] mb-3">{viewLesson.titleUz}</p>
+          <p className="text-sm text-[#526071] leading-relaxed">{viewLesson.summaryUz}</p>
         </div>
       </div>
 
       {/* Interactive Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#ECE4DC]/70 rounded-full mb-8 w-fit">
+      <div className="flex flex-wrap items-center gap-1 p-1.5 bg-[#F2F6FC] border border-[#E2E8F0] rounded-2xl mb-8 w-fit">
         {(
           [
             { id: 'grammar', label: t.lesson.tabGrammar, icon: BookOpen },
@@ -1675,7 +1673,7 @@ export function LessonView({
       </div>
 
       {/* Tab Content */}
-      <div className="bg-white border border-[#E8DFD6] rounded-xl p-6 sm:p-8 mb-8">
+      <div key={tab} className="bg-white border border-[#E8DFD6] rounded-xl p-6 sm:p-8 mb-8 page-enter">
         {audioError && (
           <div className="mb-6 flex items-start justify-between gap-3 px-4 py-3 bg-[#B85C4F]/5 border border-[#B85C4F]/25 rounded-lg text-sm text-[#8F0A20]">
             <span>{audioError}</span>
@@ -1714,7 +1712,7 @@ export function LessonView({
                         <button
                           type="button"
                           onClick={() => setTranslateRetryKey((k) => k + 1)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2C221E] text-white text-xs font-semibold hover:bg-[#3D312B] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[6px] brand-accent-bg text-xs font-semibold transition-colors cursor-pointer"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                           <span>{t.lesson.retryTranslateBtn}</span>
@@ -1722,7 +1720,7 @@ export function LessonView({
                         <button
                           type="button"
                           onClick={() => setShowOriginalUz(true)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#DED4C8] text-[#2C221E] text-xs font-semibold hover:border-[#2C221E]/50 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[6px] bg-white border border-[#DED4C8] text-[#2C221E] text-xs font-semibold hover:border-[#7A1216] transition-colors cursor-pointer"
                         >
                           <span>{t.lesson.showOriginalBtn}</span>
                         </button>
@@ -1948,7 +1946,7 @@ export function LessonView({
                         </div>
                         <button
                           onClick={() => handleToggleVocab(v.id)}
-                          className={`w-full py-2 text-xs font-semibold rounded-full cursor-pointer ${
+                          className={`w-full py-2 text-xs font-semibold rounded-[6px] cursor-pointer ${
                             mastered ? 'vocab-action-btn-mastered' : 'vocab-action-btn'
                           }`}
                         >
@@ -3398,7 +3396,7 @@ export function LessonView({
                         <button
                           type="button"
                           onClick={() => setTranslateRetryKey((k) => k + 1)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2C221E] text-white text-xs font-semibold cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[6px] brand-accent-bg text-xs font-semibold cursor-pointer"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                           <span>{t.lesson.retryTranslateBtn}</span>
@@ -3406,7 +3404,7 @@ export function LessonView({
                         <button
                           type="button"
                           onClick={() => setShowOriginalUz(true)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#DED4C8] text-[#2C221E] text-xs font-semibold cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[6px] bg-white border border-[#DED4C8] text-[#2C221E] text-xs font-semibold cursor-pointer"
                         >
                           <span>{t.lesson.showOriginalBtn}</span>
                         </button>
@@ -3739,7 +3737,7 @@ export function LessonView({
                       <button
                         type="button"
                         onClick={() => setTranslateRetryKey((k) => k + 1)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2C221E] text-white text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[6px] brand-accent-bg text-xs font-semibold cursor-pointer"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>{t.lesson.retryTranslateBtn}</span>
@@ -3747,7 +3745,7 @@ export function LessonView({
                       <button
                         type="button"
                         onClick={() => setShowOriginalUz(true)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#DED4C8] text-[#2C221E] text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[6px] bg-white border border-[#DED4C8] text-[#2C221E] text-xs font-semibold cursor-pointer"
                       >
                         <span>{t.lesson.showOriginalBtn}</span>
                       </button>

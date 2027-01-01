@@ -8,6 +8,7 @@ import { downloadCertificatePdf } from '../lib/pdfCertificate';
 import type { CertificateRecord, DashboardData, LevelCode } from '../types/academy';
 import { CertificatePreview } from './CertificatePreview';
 import type { AppView } from './Navbar';
+import { Reveal } from './Reveal';
 
 interface DashboardViewProps {
   data: DashboardData;
@@ -40,119 +41,117 @@ export function DashboardView({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 animate-fade-in">
-      {/* Painterly Storybook Welcome Banner */}
-      <div className="clay-frame rounded-[34px] mb-8">
-        <div className="story-page-banner rounded-[26px] px-6 sm:px-9 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <img
-            src={STORYBOOK_SKY_BG}
-            alt=""
-            aria-hidden="true"
-            className="story-banner-img absolute inset-0 w-full h-full object-cover object-center"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 story-banner-scrim"
-          />
-          <div className="relative z-10">
-            <p className="text-xs font-semibold story-banner-kicker mb-1">
-              {t.dashboard.kicker} · {t.dashboard.levelPrefix} {data.profile.currentLevel}
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold story-banner-title">
-              {t.dashboard.hello} {data.profile.fullName}
-            </h1>
-          </div>
-          <div className="relative z-10 flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onOpenFounderChat}
-              className="banner-cta-light inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-full shadow-sm transition-colors cursor-pointer"
-            >
-              <MessageSquare className="w-4 h-4 theme-accent-icon" />
-              {t.nav.founderContact}
-            </button>
-            {data.profile.role === 'admin' && (
-              <>
-                <button
-                  onClick={() => onNavigate('admin-account')}
-                  className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/35 backdrop-blur-xs rounded-full transition-colors cursor-pointer"
-                >
-                  {t.dashboard.adminAccount}
-                </button>
-                <button
-                  onClick={() => onNavigate('admin')}
-                  className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/35 backdrop-blur-xs rounded-full transition-colors cursor-pointer"
-                >
-                  {t.dashboard.adminPanel}
-                </button>
-              </>
-            )}
-            <button
-              onClick={onLogout}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-full transition-colors cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-              {t.dashboard.logout}
-            </button>
-          </div>
+      {/* Institutional Welcome Banner */}
+      <div className="story-page-banner rounded-2xl mb-8 px-6 sm:px-9 py-8 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <img
+          src={STORYBOOK_SKY_BG}
+          alt=""
+          aria-hidden="true"
+          className="story-banner-img absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 story-banner-scrim"
+        />
+        <div className="relative z-10">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] story-banner-kicker mb-1">
+            {t.dashboard.kicker} · {t.dashboard.levelPrefix} {data.profile.currentLevel}
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold story-banner-title">
+            {t.dashboard.hello} {data.profile.fullName}
+          </h1>
+        </div>
+        <div className="relative z-10 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onOpenFounderChat}
+            className="banner-cta-light inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold rounded-full shadow-xs transition-colors cursor-pointer"
+          >
+            <MessageSquare className="w-4 h-4 theme-accent-icon" />
+            {t.nav.founderContact}
+          </button>
+          {data.profile.role === 'admin' && (
+            <>
+              <button
+                onClick={() => onNavigate('admin-account')}
+                className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/35 rounded-full transition-colors cursor-pointer"
+              >
+                {t.dashboard.adminAccount}
+              </button>
+              <button
+                onClick={() => onNavigate('admin')}
+                className="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/35 rounded-full transition-colors cursor-pointer"
+              >
+                {t.dashboard.adminPanel}
+              </button>
+            </>
+          )}
+          <button
+            onClick={onLogout}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-full transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            {t.dashboard.logout}
+          </button>
         </div>
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
-        <div className="bg-white border border-[#E8DFD6] rounded-xl p-5">
-          <p className="text-xs text-[#7D7067] mb-1">{t.dashboard.kpiOverall}</p>
-          <p className="font-display text-3xl font-semibold text-[#2C221E] tabular-nums">
+      <Reveal stagger immediate className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-10">
+        <div className="corp-shadow-card rounded-2xl p-5">
+          <p className="text-xs font-medium text-[#64748B] mb-1">{t.dashboard.kpiOverall}</p>
+          <p className="font-display text-3xl font-extrabold text-[#0F172A] tabular-nums">
             {data.overallPercent}%
           </p>
-          <p className="text-xs text-[#7D7067] mt-1 tabular-nums">
+          <p className="text-xs text-[#64748B] mt-1 tabular-nums">
             {data.completedLessonIds.length} / {data.totalLessons} {t.dashboard.kpiLessonsDone}
           </p>
         </div>
-        <div className="bg-white border border-[#E8DFD6] rounded-xl p-5">
-          <p className="text-xs text-[#7D7067] mb-1">{t.dashboard.kpiWords}</p>
-          <p className="font-display text-3xl font-semibold text-[#2C221E] tabular-nums">
+        <div className="corp-shadow-card rounded-2xl p-5">
+          <p className="text-xs font-medium text-[#64748B] mb-1">{t.dashboard.kpiWords}</p>
+          <p className="font-display text-3xl font-extrabold text-[#0F172A] tabular-nums">
             {data.masteredVocabIds.length}
           </p>
-          <p className="text-xs text-[#7D7067] mt-1">{t.dashboard.kpiFlashcards}</p>
+          <p className="text-xs text-[#64748B] mt-1">{t.dashboard.kpiFlashcards}</p>
         </div>
-        <div className="bg-white border border-[#E8DFD6] rounded-xl p-5">
-          <p className="text-xs text-[#7D7067] mb-1">{t.dashboard.kpiXp}</p>
-          <p className="font-display text-3xl font-semibold text-[#727760] tabular-nums">
+        <div className="corp-shadow-card rounded-2xl p-5">
+          <p className="text-xs font-medium text-[#64748B] mb-1">{t.dashboard.kpiXp}</p>
+          <p className="font-display text-3xl font-extrabold brand-accent-text tabular-nums">
             {data.profile.xp}
           </p>
-          <p className="text-xs text-[#7D7067] mt-1 tabular-nums">
+          <p className="text-xs text-[#64748B] mt-1 tabular-nums">
             {data.achievements.filter((a) => a.unlocked).length} / {data.achievements.length} {t.dashboard.kpiAchievements}
           </p>
         </div>
-        <div className="bg-white border border-[#E8DFD6] rounded-xl p-5">
-          <p className="text-xs text-[#7D7067] mb-1">{t.dashboard.kpiCerts}</p>
-          <p className="font-display text-3xl font-semibold text-[#B85C4F] tabular-nums">
+        <div className="corp-shadow-card rounded-2xl p-5">
+          <p className="text-xs font-medium text-[#64748B] mb-1">{t.dashboard.kpiCerts}</p>
+          <p className="font-display text-3xl font-extrabold brand-accent-text tabular-nums">
             {data.certificates.length} / 6
           </p>
-          <p className="text-xs text-[#7D7067] mt-1">{t.dashboard.kpiQrVerified}</p>
+          <p className="text-xs text-[#64748B] mt-1">{t.dashboard.kpiQrVerified}</p>
         </div>
-      </div>
+      </Reveal>
 
       {/* Main Grid */}
       <div className="grid lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-8">
           {/* Next Lesson CTA */}
           {data.nextLesson && (
-            <div className="bg-[#2C221E] text-white rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="corp-gradient-card text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div>
-                <p className="text-xs text-[#C47F6D] mb-2">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-white/80 font-bold mb-2">
                   {t.dashboard.nextLessonKicker} · {data.nextLesson.levelCode}.{data.nextLesson.orderInLevel}
                 </p>
-                <h2 className="font-display text-2xl font-semibold mb-1">
+                <h2 className="font-display text-2xl font-extrabold text-white mb-1">
                   {data.nextLesson.titleTr}
                 </h2>
-                <p className="text-sm text-[#EAE2D9]">
+                <p className="text-sm text-white/85">
                   {getLocalizedLessonTitle(data.nextLesson.id, data.nextLesson.titleUz, lang)} · {data.nextLesson.durationMinutes} {t.dashboard.minutesWord}
                 </p>
               </div>
               <button
                 onClick={() => onOpenLesson(data.nextLesson!.id)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#B85C4F] rounded-lg hover:bg-[#944237] transition-colors shrink-0 cursor-pointer"
+                className="banner-cta-light inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold rounded-full transition-colors shrink-0 cursor-pointer"
               >
                 {t.dashboard.continueBtn}
                 <ArrowRight className="w-4 h-4" />
@@ -199,7 +198,7 @@ export function DashboardView({
                     </div>
                     <div className="h-2 w-full bg-[#F4EEE7] rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${
+                        className={`h-full rounded-full transition-all duration-500 anim-bar-grow ${
                           lvl.examPassed ? 'bg-[#727760]' : 'bg-[#2C221E]'
                         }`}
                         style={{ width: `${pct}%` }}

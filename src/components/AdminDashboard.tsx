@@ -364,62 +364,60 @@ export function AdminDashboard({
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in overflow-x-clip">
-      <div className="clay-frame rounded-[34px] mb-8 max-w-full overflow-hidden">
-        <div className="story-page-banner rounded-[26px] px-6 sm:px-9 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <img
-            src={STORYBOOK_BOSPHORUS_BG}
-            alt=""
-            aria-hidden="true"
-            className="story-banner-img absolute inset-0 w-full h-full object-cover object-right"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 story-banner-scrim"
-          />
-          <div className="relative z-10">
-            <p className="text-xs font-semibold story-banner-kicker mb-1">
-              {a.bannerKicker}
+      <div className="story-page-banner rounded-2xl mb-8 px-6 sm:px-9 py-8 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <img
+          src={STORYBOOK_BOSPHORUS_BG}
+          alt=""
+          aria-hidden="true"
+          className="story-banner-img absolute inset-0 w-full h-full object-cover object-right"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 story-banner-scrim"
+        />
+        <div className="relative z-10">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] story-banner-kicker mb-1">
+            {a.bannerKicker}
+          </p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold story-banner-title">
+            {a.bannerTitle}
+          </h1>
+        </div>
+        <div className="relative z-10 flex flex-wrap items-center gap-2.5 shrink-0">
+          {onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate('admin-account')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-white/15 hover:bg-white/25 border border-white/35 rounded-full transition-colors cursor-pointer"
+            >
+              <Users className="w-4 h-4" />
+              {a.myAccountBtn}
+            </button>
+          )}
+          {isFounder && onOpenFounderChat ? (
+            <button
+              type="button"
+              onClick={onOpenFounderChat}
+              className="banner-cta-light inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-[6px] shadow-xs shrink-0 transition-colors cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4 theme-accent-icon" />
+              <span>{a.founderChatBtn}</span>
+              {founderUnreadCount > 0 && (
+                <span className="px-1.5 py-0.5 text-[10px] font-bold theme-accent-badge rounded-[4px] tabular-nums">
+                  {founderUnreadCount}
+                </span>
+              )}
+            </button>
+          ) : (
+            <p className="text-[11px] text-white/95 bg-white/15 border border-white/30 px-3 py-1.5 rounded-[4px]">
+              {a.founderOnlyNote}
             </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold story-banner-title">
-              {a.bannerTitle}
-            </h1>
-          </div>
-          <div className="relative z-10 flex flex-wrap items-center gap-2.5 shrink-0">
-            {onNavigate && (
-              <button
-                type="button"
-                onClick={() => onNavigate('admin-account')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-white/15 hover:bg-white/25 border border-white/35 backdrop-blur-xs rounded-full transition-colors cursor-pointer"
-              >
-                <Users className="w-4 h-4" />
-                {a.myAccountBtn}
-              </button>
-            )}
-            {isFounder && onOpenFounderChat ? (
-              <button
-                type="button"
-                onClick={onOpenFounderChat}
-                className="banner-cta-light inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-full shadow-sm shrink-0 transition-colors cursor-pointer"
-              >
-                <MessageCircle className="w-4 h-4 theme-accent-icon" />
-                <span>{a.founderChatBtn}</span>
-                {founderUnreadCount > 0 && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-bold theme-accent-badge rounded-full tabular-nums">
-                    {founderUnreadCount}
-                  </span>
-                )}
-              </button>
-            ) : (
-              <p className="text-[11px] text-white/95 bg-white/15 border border-white/30 backdrop-blur-xs px-3 py-1.5 rounded-full">
-                {a.founderOnlyNote}
-              </p>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-1 p-1 bg-[#ECE4DC]/70 rounded-lg mb-8 max-w-full w-fit">
+      <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F7F5F4] border border-[#E5DFDC] rounded-[6px] mb-8 max-w-full w-fit">
         {(
           [
             { id: 'overview', label: a.tabOverview, icon: LayoutDashboard },
@@ -1147,12 +1145,12 @@ export function AdminDashboard({
       {/* Full Certificate Preview Modal */}
       {previewCert && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C221E]/65 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C221E]/65 backdrop-blur-xs anim-modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label={a.modalAria}
         >
-          <div className="w-full max-w-4xl bg-[#FBF8F5] rounded-2xl border border-[#E5D8CB] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="w-full max-w-4xl bg-[#FBF8F5] rounded-2xl border border-[#E5D8CB] shadow-2xl overflow-hidden flex flex-col max-h-[92vh] anim-modal-panel">
             <div className="px-5 py-3.5 bg-white border-b border-[#ECE4DC] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="font-display text-lg font-semibold text-[#2C221E] truncate">
@@ -1167,7 +1165,7 @@ export function AdminDashboard({
                   type="button"
                   onClick={() => void handleDownloadCert(previewCert)}
                   disabled={downloadingCertId === previewCert.id}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#4D4B3B] rounded-full hover:bg-[#3B392C] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold brand-accent-bg rounded-[6px] disabled:opacity-60 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {a.downloadPdfBtn}
@@ -1176,7 +1174,7 @@ export function AdminDashboard({
                   type="button"
                   onClick={() => setPreviewCert(null)}
                   aria-label={a.closeAria}
-                  className="p-2 rounded-full text-[#6B5E56] hover:bg-[#ECE4DC]/70 cursor-pointer"
+                  className="p-2 rounded-[6px] text-[#6B5E56] hover:bg-[#F7F5F4] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>

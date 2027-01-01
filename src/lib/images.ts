@@ -1,18 +1,35 @@
-import lessonAlphabetScene from '../assets/images/lesson_alphabet_scene_1798365301513.jpg';
-import lessonBosphorusJourney from '../assets/images/lesson_bosphorus_journey_1798446793999.jpg';
-import lessonCafeNumbers from '../assets/images/lesson_cafe_numbers_1798446793166.jpg';
-import lessonCityDirections from '../assets/images/lesson_city_directions_1798446793661.jpg';
-import lessonClassroomGrammar from '../assets/images/lesson_classroom_grammar_1798446793872.jpg';
-import lessonGreetingsIstanbul from '../assets/images/lesson_greetings_istanbul_1798446792737.jpg';
-import lessonLibraryLiterature from '../assets/images/lesson_library_literature_1798446793913.jpg';
-import storybookBosphorusBg from '../assets/images/storybook_bosphorus_card_1798272966995.jpg';
-import storybookSkyBg from '../assets/images/storybook_sky_bg_1798272965407.jpg';
-import yumusakGInceArt from '../assets/images/yumusak_g_ince_art_1798365302354.jpg';
-import yumusakGKalinArt from '../assets/images/yumusak_g_kalin_art_1798365301926.jpg';
+import academyCampusAbout from '../assets/images/academy_campus_about_1798823672562.jpg';
+import academyHeroBanner from '../assets/images/academy_hero_banner_1798823671604.jpg';
+import academyModuleExams from '../assets/images/academy_module_exams_1798823673895.jpg';
+import academyModuleGrammar from '../assets/images/module_grammar_clean_1798825486171.jpg';
+import academyModuleListening from '../assets/images/academy_module_listening_1798823673503.jpg';
+import academyModuleSpeaking from '../assets/images/academy_module_speaking_1798823673370.jpg';
+import lessonAlphabetScene from '../assets/images/lesson_alphabet_photo_1798825455667.jpg';
+import lessonBosphorusJourney from '../assets/images/lesson_bosphorus_photo_1798825456339.jpg';
+import lessonCafeNumbers from '../assets/images/lesson_cafe_photo_1798825456605.jpg';
+import lessonCityDirections from '../assets/images/lesson_city_photo_1798825456504.jpg';
+import lessonClassroomGrammar from '../assets/images/lesson_classroom_photo_1798825459446.jpg';
+import lessonGreetingsIstanbul from '../assets/images/lesson_greetings_photo_1798825458136.jpg';
+import lessonLibraryLiterature from '../assets/images/lesson_library_photo_1798825458475.jpg';
+import levelA1Photo from '../assets/images/level_a1_photo_1798825422188.jpg';
+import levelA2Photo from '../assets/images/level_a2_photo_1798825423765.jpg';
+import levelB1Photo from '../assets/images/level_b1_clean_1798825456786.jpg';
+import levelB2Photo from '../assets/images/level_b2_photo_1798825424081.jpg';
+import levelC1Photo from '../assets/images/level_c1_photo_1798825424780.jpg';
+import storybookBosphorusBg from '../assets/images/banner_bosphorus_view_1798825425004.jpg';
+import storybookSkyBg from '../assets/images/banner_campus_istanbul_1798825426828.jpg';
+import yumusakGInceArt from '../assets/images/yumusak_g_ince_photo_1798825521445.jpg';
+import yumusakGKalinArt from '../assets/images/yumusak_g_kalin_photo_1798825520776.jpg';
 import type { LevelCode } from '../types/academy';
 
 export const BRAND_LOGO = '/assets/emblem_transparent.png';
 export const HERO_IMAGE = BRAND_LOGO;
+export const ACADEMY_HERO_BANNER = academyHeroBanner;
+export const ACADEMY_CAMPUS_ABOUT = academyCampusAbout;
+export const ACADEMY_MODULE_GRAMMAR = academyModuleGrammar;
+export const ACADEMY_MODULE_LISTENING = academyModuleListening;
+export const ACADEMY_MODULE_SPEAKING = academyModuleSpeaking;
+export const ACADEMY_MODULE_EXAMS = academyModuleExams;
 export const STORYBOOK_SKY_BG = storybookSkyBg;
 export const STORYBOOK_BOSPHORUS_BG = storybookBosphorusBg;
 export const LESSON_ALPHABET_SCENE = lessonAlphabetScene;
@@ -26,11 +43,11 @@ export const LESSON_BOSPHORUS_JOURNEY_ART = lessonBosphorusJourney;
 export const LESSON_LIBRARY_LITERATURE_ART = lessonLibraryLiterature;
 
 export const LEVEL_IMAGES: Record<LevelCode, string> = {
-  A1: '/assets/aistudio/8790f71c-d5d7-4da0-9b79-fa331ee95701_0b2adc69.png',
-  A2: '/assets/aistudio/655a1b12-c98e-4103-b767-5ccbd29c2002_e5b9cffb.png',
-  B1: '/assets/aistudio/b7a0712b-882c-4006-853d-857bf7b00c87_35cd4266.png',
-  B2: '/assets/aistudio/caedf8cc-a355-4a72-8765-ddf732ef6b47_9d5b0705.png',
-  C1: '/assets/aistudio/52481acd-2ae0-425c-a27a-70015982f0b8_0614b4ad.png',
+  A1: levelA1Photo,
+  A2: levelA2Photo,
+  B1: levelB1Photo,
+  B2: levelB2Photo,
+  C1: levelC1Photo,
 };
 
 const LESSON_ARTWORK_MAP: Record<string, string> = {

@@ -11,6 +11,7 @@ import { FounderChatModal } from './components/FounderChatModal';
 import { HomePage } from './components/HomePage';
 import { LessonView } from './components/LessonView';
 import { Navbar, type AppView } from './components/Navbar';
+import { SiteFooter } from './components/SiteFooter';
 import { VerifyCertView } from './components/VerifyCertView';
 import { apiRequest, setAuthToken } from './lib/api';
 import { LanguageProvider, useLanguage } from './lib/i18n';
@@ -218,7 +219,7 @@ function AppContent({ toast, notify }: { toast: string | null; notify: (msg: str
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen flex flex-col bg-[#FBF8F5] text-[#2C221E] overflow-x-clip">
+      <div className="min-h-screen flex flex-col bg-white text-[#0F172A] overflow-x-clip">
         <Navbar
           activeView={view}
           user={user}
@@ -226,6 +227,7 @@ function AppContent({ toast, notify }: { toast: string | null; notify: (msg: str
           onSelectTheme={handleSelectTheme}
           onNavigate={handleNavigate}
           onOpenAuth={handleOpenAuth}
+          onOpenFounderChat={() => setFounderChatOpen(true)}
         />
 
         {schemaPending && (
@@ -238,7 +240,7 @@ function AppContent({ toast, notify }: { toast: string | null; notify: (msg: str
                 type="button"
                 onClick={handleRecheckSchema}
                 disabled={recheckingSchema}
-                className="shrink-0 px-4 py-1.5 text-xs font-semibold text-white bg-[#4D4B3B] rounded-full hover:bg-[#3B392C] disabled:opacity-60 transition-colors cursor-pointer"
+                className="shrink-0 px-4 py-1.5 text-xs font-semibold text-white bg-[#4D4B3B] rounded-[6px] hover:bg-[#3B392C] disabled:opacity-60 transition-colors cursor-pointer"
               >
                 {recheckingSchema ? t.toasts.schemaChecking : t.toasts.schemaRecheck}
               </button>
@@ -247,14 +249,22 @@ function AppContent({ toast, notify }: { toast: string | null; notify: (msg: str
         )}
 
         <main className="flex-1">
+          <div key={view === 'lesson' ? `lesson-${activeLessonId}` : view} className="page-enter">
           {view === 'home' && (
             <HomePage
               levels={levels}
               user={user}
+              dashboard={dashboard}
               onStartLearning={() => (user ? handleNavigate('dashboard') : handleOpenAuth('register'))}
               onSelectLevel={handleSelectLevel}
               onNavigate={handleNavigate}
               onOpenAuth={handleOpenAuth}
+              onAuthenticated={handleAuthenticated}
+              onVerifyWithId={(id) => {
+                setVerifyParam(id);
+                setView('verify');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               onOpenFounderChat={() => setFounderChatOpen(true)}
             />
           )}
@@ -337,24 +347,41 @@ function AppContent({ toast, notify }: { toast: string | null; notify: (msg: str
               onNotify={notify}
             />
           )}
+          </div>
         </main>
 
+        <SiteFooter
+          levels={levels}
+          onNavigate={handleNavigate}
+          onSelectLevel={handleSelectLevel}
+          onOpenAuth={handleOpenAuth}
+          onVerifyWithId={(id) => {
+            setVerifyParam(id);
+            setView('verify');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onOpenFounderChat={() => setFounderChatOpen(true)}
+        />
+
         {/* Floating dedicated button to contact the founder */}
-        <button
-          type="button"
-          onClick={() => setFounderChatOpen(true)}
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-[#C47F6D] rounded-full shadow-lg hover:bg-[#A96857] transition-all cursor-pointer"
-        >
-          <MessageCircle className="w-4 h-4 shrink-0" />
-          <span className="hidden sm:inline">
-            {founderStatus.isFounder ? t.nav.appeals : t.nav.founderContact}
-          </span>
-          {user && founderStatus.unreadCount > 0 && (
-            <span className="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold bg-[#2C221E] text-white rounded-full tabular-nums">
-              {founderStatus.unreadCount}
+        <div className="fixed bottom-5 right-5 z-40">
+          <span aria-hidden="true" className="anim-fab-pulse" />
+          <button
+            type="button"
+            onClick={() => setFounderChatOpen(true)}
+            className="corp-pill-btn relative inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold hover:scale-[1.03] cursor-pointer"
+          >
+            <MessageCircle className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">
+              {founderStatus.isFounder ? t.nav.appeals : t.nav.founderContact}
             </span>
-          )}
-        </button>
+            {user && founderStatus.unreadCount > 0 && (
+              <span className="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold bg-white brand-accent-text rounded-full tabular-nums">
+                {founderStatus.unreadCount}
+              </span>
+            )}
+          </button>
+        </div>
 
         <FounderChatModal
           open={founderChatOpen}
@@ -375,7 +402,7 @@ function AppContent({ toast, notify }: { toast: string | null; notify: (msg: str
         {toast && (
           <div
             role="status"
-            className="fixed bottom-20 right-5 z-50 max-w-sm bg-[#2C221E] text-[#FBF8F5] text-sm font-medium px-5 py-3 rounded-2xl shadow-xl border border-white/10 animate-fade-in"
+            className="fixed bottom-20 right-5 z-50 max-w-sm corp-gradient-card text-white text-sm font-medium px-5 py-3 rounded-xl shadow-xl border border-white/15 animate-fade-in"
           >
             {toast}
           </div>

@@ -103,23 +103,25 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#211916]/60 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-md clay-card rounded-[30px] shadow-2xl p-6 sm:p-8 animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/55 backdrop-blur-xs p-4 anim-modal-backdrop">
+      <div className="relative w-full max-w-md bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl overflow-hidden anim-modal-panel">
+        <div className="corp-gradient-card h-1.5 w-full" aria-hidden="true" />
+        <div className="relative p-6 sm:p-8">
         <button
           onClick={onClose}
           aria-label={t.auth.close}
-          className="absolute top-4 right-4 p-2 text-[#9A8D84] hover:text-[#2C221E] rounded-lg transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F2F6FC] rounded-full transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h2 className="font-display text-2xl font-semibold text-[#2C221E] mb-1">
+        <h2 className="font-display text-2xl font-extrabold text-[#0F172A] mb-1">
           {mode === 'login' && t.auth.titleLogin}
           {mode === 'register' && t.auth.titleRegister}
           {mode === 'reset' && t.auth.titleReset}
           {mode === 'admin' && (isFirstRunClaim ? t.auth.titleAdminClaim : t.auth.titleAdmin)}
         </h2>
-        <p className="text-sm text-[#7D7067] mb-6">
+        <p className="text-sm text-[#526071] mb-6">
           {mode === 'login' && t.auth.subLogin}
           {mode === 'register' && t.auth.subRegister}
           {mode === 'reset' && t.auth.subReset}
@@ -132,7 +134,7 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
         </p>
 
         {/* Mode Switcher */}
-        <div className="flex items-center gap-1 p-1 bg-[#F4EEE7] rounded-lg mb-6">
+        <div className="flex items-center gap-1 p-1 bg-[#F2F6FC] border border-[#E2E8F0] rounded-full mb-6">
           {(['login', 'register', 'admin'] as const).map((tab) => (
             <button
               key={tab}
@@ -142,10 +144,10 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
                 setError('');
                 setInfo('');
               }}
-              className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              className={`flex-1 py-2 text-xs font-bold rounded-full transition-all whitespace-nowrap cursor-pointer ${
                 mode === tab
-                  ? 'bg-white text-[#2C221E] shadow-sm'
-                  : 'text-[#6B5E56] hover:text-[#2C221E]'
+                  ? 'brand-accent-bg text-white shadow-sm'
+                  : 'text-[#526071] hover:text-[#0F172A]'
               }`}
             >
               {tab === 'login' ? t.auth.tabLogin : tab === 'register' ? t.auth.tabRegister : t.auth.tabAdmin}
@@ -263,7 +265,7 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] disabled:opacity-60 transition-colors cursor-pointer"
+            className="w-full py-3 px-4 text-sm font-bold corp-pill-btn disabled:opacity-60 cursor-pointer"
           >
             {loading
               ? t.auth.loading
@@ -288,6 +290,7 @@ export function AuthModal({ open, initialMode, onClose, onAuthenticated }: AuthM
             {t.auth.forgotPassword}
           </button>
         )}
+        </div>
       </div>
     </div>
   );

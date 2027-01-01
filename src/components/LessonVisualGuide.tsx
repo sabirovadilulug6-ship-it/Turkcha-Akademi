@@ -647,14 +647,14 @@ export function FullAlphabetStrip({ onSpeak, speakingKey }: FullAlphabetStripPro
   };
 
   return (
-    <div className="my-3 rounded-2xl border border-[#E2D6CA] bg-[#FBF8F5] p-3.5 sm:p-4 space-y-3">
+    <div className="my-3 rounded-[10px] border border-[#E5DFDC] bg-[#F7F5F4] p-3.5 sm:p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-[#2C221E]">A — Z · 29</span>
         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
           <button
             type="button"
             onClick={() => setFilter('all')}
-            className={`px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+            className={`px-2.5 py-1 rounded-[4px] border transition-colors cursor-pointer ${
               filter === 'all'
                 ? 'bg-[#2C221E] text-white border-[#2C221E]'
                 : 'bg-white text-[#4E423B] border-[#DED4C8] hover:border-[#2C221E]/40'
@@ -665,7 +665,7 @@ export function FullAlphabetStrip({ onSpeak, speakingKey }: FullAlphabetStripPro
           <button
             type="button"
             onClick={() => setFilter('kalin')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border transition-colors cursor-pointer ${
               filter === 'kalin'
                 ? 'bg-[#9E1F24] text-white border-[#9E1F24]'
                 : 'bg-[#9E1F24]/10 text-[#6F171B] border-[#9E1F24]/30 hover:border-[#9E1F24]'
@@ -677,7 +677,7 @@ export function FullAlphabetStrip({ onSpeak, speakingKey }: FullAlphabetStripPro
           <button
             type="button"
             onClick={() => setFilter('ince')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border transition-colors cursor-pointer ${
               filter === 'ince'
                 ? 'bg-[#365688] text-white border-[#365688]'
                 : 'bg-[#365688]/10 text-[#233756] border-[#365688]/30 hover:border-[#365688]'
@@ -689,7 +689,7 @@ export function FullAlphabetStrip({ onSpeak, speakingKey }: FullAlphabetStripPro
           <button
             type="button"
             onClick={() => setFilter('consonant')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border transition-colors cursor-pointer ${
               filter === 'consonant'
                 ? 'bg-[#4E423B] text-white border-[#4E423B]'
                 : 'bg-white text-[#6B5E56] border-[#DED4C8] hover:border-[#2C221E]/40'
@@ -1238,18 +1238,18 @@ export function LessonVisualHero({ lesson, stepCount }: LessonVisualHeroProps) {
   const TopicIcon = meta.icon;
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border border-[#E2D6CA] mb-6 shadow-[0_12px_30px_-20px_rgba(34,23,19,0.28)]">
+    <div className="relative rounded-[10px] overflow-hidden border border-[#E5DFDC] mb-6">
       <div className="grid md:grid-cols-12 items-stretch">
-        <div className="md:col-span-5 relative min-h-[175px] md:min-h-[200px] bg-[#F4EEE7] overflow-hidden">
+        <div className="md:col-span-5 relative min-h-[175px] md:min-h-[200px] bg-[#F7F5F4] overflow-hidden">
           <img
             src={artwork}
             alt={getLocalizedLessonTitle(lesson.id, lesson.titleUz, lang)}
             className="lesson-ken-burns w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
-          <div className="lesson-float absolute left-3 bottom-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/92 border border-white/80 shadow-md backdrop-blur-sm">
+          <div className="lesson-float absolute left-3 bottom-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-white/95 border border-white/80 shadow-sm backdrop-blur-xs">
             <span
-              className="w-6 h-6 rounded-full flex items-center justify-center text-white"
+              className="w-6 h-6 rounded-[4px] flex items-center justify-center text-white"
               style={{ backgroundColor: meta.accent }}
             >
               <TopicIcon className="w-3.5 h-3.5" />
@@ -1257,27 +1257,27 @@ export function LessonVisualHero({ lesson, stepCount }: LessonVisualHeroProps) {
             <span className="text-xs font-bold text-[#2C221E] tracking-tight">{meta.symbol}</span>
           </div>
         </div>
-        <div className="md:col-span-7 editorial-dark-panel p-5 sm:p-6 flex flex-col justify-between gap-3">
+        <div className="md:col-span-7 brand-deep-bar text-white p-5 sm:p-6 flex flex-col justify-between gap-3">
           <div className="space-y-1.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] editorial-accent-text">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75">
               {lesson.levelCode} · {translateLessonCategory(lesson.categoryUz, lang)} · {lesson.durationMinutes} {t.lesson.minutesShort}
             </p>
-            <h2 className="font-display text-2xl sm:text-[26px] font-semibold editorial-on-dark leading-tight">
+            <h2 className="font-display text-2xl sm:text-[26px] font-semibold text-white leading-tight">
               {lesson.grammarTitleUz}
             </h2>
-            <p className="text-xs sm:text-sm editorial-muted-text leading-relaxed">
+            <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
               {getLocalizedLessonSummary(lesson.id, lesson.summaryUz, lang)}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[11px] editorial-muted-text pt-1">
-            <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/20 editorial-on-dark font-medium">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-white/90 pt-1">
+            <span className="px-2.5 py-1 rounded-[4px] bg-white/12 border border-white/20 text-white font-medium">
               {stepCount} {t.lesson.stepsBadge}
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/20 editorial-on-dark font-medium">
+            <span className="px-2.5 py-1 rounded-[4px] bg-white/12 border border-white/20 text-white font-medium">
               {lesson.grammarExamples.length} {t.lesson.examplesBadge}
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-white/12 border border-white/20 editorial-on-dark font-medium">
+            <span className="px-2.5 py-1 rounded-[4px] bg-white/12 border border-white/20 text-white font-medium">
               {lesson.vocabulary.length} {t.lesson.wordsBadge}
             </span>
           </div>

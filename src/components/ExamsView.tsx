@@ -22,6 +22,8 @@ import { localizeExamFeedback, localizeExamQuestion } from '../lib/exam-i18n';
 import { HERO_IMAGE, LEVEL_IMAGES, STORYBOOK_SKY_BG } from '../lib/images';
 import { getTurkishCertificateTitle } from '../lib/certificateSamples';
 import { downloadCertificatePdf } from '../lib/pdfCertificate';
+import { LevelImageOverlay } from './LevelImageLabel';
+import { Reveal } from './Reveal';
 import type {
   CertificateRecord,
   DashboardData,
@@ -239,7 +241,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 animate-fade-in">
         {/* Sticky Top Exam Header */}
-        <div className="sticky top-[76px] z-20 px-5 sm:px-6 py-4 bg-white border border-[#E8DFD6] rounded-2xl soft-card-shadow mb-6">
+        <div className="sticky top-[72px] z-20 px-5 sm:px-6 py-4 bg-white border border-[#E5DFDC] rounded-[10px] shadow-xs mb-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <button
@@ -276,7 +278,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
           {/* Progress Bar */}
           <div className="mt-3 h-1.5 bg-[#E8DFD6] rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#2C221E] transition-all duration-200"
+              className="h-full bg-[#2C221E] transition-all duration-300 anim-bar-grow"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -377,7 +379,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
             return (
               <div key={q.id} id={`exam-q-${q.id}`} className="space-y-4">
                 {isFirstOfPassage && lq.contextTr && (
-                  <div className="reading-passage-card rounded-2xl p-5 sm:p-6">
+                  <div className="reading-passage-card rounded-[10px] p-5 sm:p-6">
                     <div className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold reading-passage-title mb-2.5">
                       <BookOpen className="w-4 h-4 text-[#C47F6D] shrink-0" />
                       <span>{lq.passageTitleUz || passageKey}</span>
@@ -829,28 +831,26 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
   // Exams Catalog View
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 animate-fade-in">
-      <div className="clay-frame rounded-[34px] mb-10">
-        <div className="story-page-banner rounded-[26px] px-6 sm:px-9 py-8 sm:py-10">
-          <img
-            src={STORYBOOK_SKY_BG}
-            alt=""
-            aria-hidden="true"
-            className="story-banner-img absolute inset-0 w-full h-full object-cover object-center"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 story-banner-scrim"
-          />
-          <div className="relative z-10 max-w-3xl">
-            <p className="text-xs font-semibold story-banner-kicker mb-2">{ex.kicker}</p>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold story-banner-title mb-3 leading-tight">
-              {ex.bannerTitle}
-            </h1>
-            <p className="text-sm sm:text-base story-banner-text leading-relaxed">
-              {ex.bannerDescPrefix}<strong className="text-white">{ex.bannerDescStrong}</strong>
-              {ex.bannerDescSuffix}
-            </p>
-          </div>
+      <div className="story-page-banner rounded-2xl mb-10 px-6 sm:px-9 py-9 sm:py-11 shadow-lg">
+        <img
+          src={STORYBOOK_SKY_BG}
+          alt=""
+          aria-hidden="true"
+          className="story-banner-img absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 story-banner-scrim"
+        />
+        <div className="relative z-10 max-w-3xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] story-banner-kicker mb-2">{ex.kicker}</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold story-banner-title mb-3 leading-tight">
+            {ex.bannerTitle}
+          </h1>
+          <p className="text-sm sm:text-base story-banner-text leading-relaxed">
+            {ex.bannerDescPrefix}<strong className="text-white">{ex.bannerDescStrong}</strong>
+            {ex.bannerDescSuffix}
+          </p>
         </div>
       </div>
 
@@ -860,36 +860,37 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
         </div>
       )}
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <Reveal stagger immediate className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {catalog.map((exam) => {
           const lvlProg = dashboard?.levelProgress.find((l) => l.code === exam.levelCode);
           return (
             <div
               key={exam.levelCode}
-              className="bg-white border border-[#E8DFD6] rounded-xl overflow-hidden flex flex-col justify-between"
+              className="corp-shadow-card rounded-2xl overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-1"
             >
               <div>
-                <div className="aspect-[3/2] bg-[#F4EEE7] overflow-hidden relative">
+                <div className="aspect-[3/2] bg-[#F2F6FC] overflow-hidden relative">
                   <img
                     src={LEVEL_IMAGES[exam.levelCode]}
                     alt={`${exam.levelCode} — ${ex.levelExamTitle[exam.levelCode] || exam.titleUz}`}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
+                  <LevelImageOverlay levelCode={exam.levelCode} size="default" />
                   {lvlProg?.examPassed && (
-                    <span className="absolute top-3 right-3 px-2.5 py-1 text-xs font-semibold text-white bg-[#727760]/95 backdrop-blur-sm rounded-md">
+                    <span className="absolute top-3 right-3 px-3 py-1 text-xs font-bold text-white bg-emerald-600/95 rounded-full shadow-xs">
                       {ex.passedBadge}
                     </span>
                   )}
                 </div>
                 <div className="p-6 pb-4">
-                  <p className="text-xs text-[#7D7067] mb-2 tabular-nums">
+                  <p className="text-xs font-semibold brand-accent-text mb-2 tabular-nums">
                     {ex.cardMeta(exam.questionCount, exam.topicCount, exam.durationMinutes, exam.passScore)}
                   </p>
-                  <h2 className="font-display text-xl font-semibold text-[#2C221E] mb-2">
+                  <h2 className="font-display text-xl font-extrabold text-[#0F172A] mb-2">
                     {ex.levelExamTitle[exam.levelCode] || exam.titleUz}
                   </h2>
-                  <p className="text-sm text-[#6B5E56] leading-relaxed mb-4">
+                  <p className="text-sm text-[#526071] leading-relaxed mb-4">
                     {ex.levelExamDesc[exam.levelCode] || exam.descriptionUz}
                   </p>
 
@@ -898,7 +899,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                       {exam.sections.map((sec) => (
                         <span
                           key={sec.sectionUz}
-                          className="px-2 py-0.5 text-[11px] font-medium bg-[#F4EEE7] text-[#6B5E56] rounded border border-[#E8DFD6] tabular-nums"
+                          className="px-2.5 py-0.5 text-[11px] font-semibold bg-[#F2F6FC] text-[#526071] rounded-full border border-[#E2E8F0] tabular-nums"
                         >
                           {getLocalizedSectionShort(sec.sectionUz)}: {sec.count}
                         </span>
@@ -908,8 +909,8 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
 
                   {lvlProg && lvlProg.bestExamScore !== null && (
                     <p
-                      className={`text-xs font-semibold tabular-nums ${
-                        lvlProg.examPassed ? 'text-[#727760]' : 'text-[#B85C4F]'
+                      className={`text-xs font-bold tabular-nums ${
+                        lvlProg.examPassed ? 'text-emerald-600' : 'brand-accent-text'
                       }`}
                     >
                       {ex.bestScore(lvlProg.bestExamScore, lvlProg.examPassed)}
@@ -921,7 +922,7 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
                 <button
                   type="button"
                   onClick={() => startExam(exam.levelCode)}
-                  className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#2C221E] rounded-lg hover:bg-[#3D312B] transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-4 text-sm font-bold corp-pill-btn cursor-pointer"
                 >
                   {user
                     ? lvlProg?.examPassed
@@ -935,36 +936,36 @@ export function ExamsView({ user, dashboard, onRequireAuth, onExamCompleted }: E
         })}
 
         {/* 6th Master Certificate Info Card */}
-        <div className="bg-[#2C221E] text-white rounded-xl overflow-hidden flex flex-col justify-between">
+        <div className="corp-gradient-card text-white rounded-2xl overflow-hidden flex flex-col justify-between">
           <div>
-            <div className="aspect-[3/2] relative overflow-hidden hero-emblem-card p-3">
+            <div className="aspect-[3/2] relative overflow-hidden bg-black/15 p-3">
               <img
                 src={HERO_IMAGE}
                 alt={ex.masterTitle}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-contain object-center hero-emblem-img"
+                className="w-full h-full object-contain object-center"
               />
-              <span className="absolute top-3 left-3 px-2.5 py-1 text-xs font-semibold tracking-wide text-[#2C221E] bg-[#F1D8CE] rounded-md">
+              <span className="absolute top-3 left-3 px-3 py-1 text-[11px] font-bold uppercase tracking-wide brand-accent-text bg-white rounded-full">
                 {ex.masterBadge}
               </span>
             </div>
             <div className="p-6 pb-4">
-              <p className="text-xs text-[#C47F6D] mb-2">{ex.masterKicker}</p>
-              <h2 className="font-display text-xl font-semibold mb-2">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-white/80 font-bold mb-2">{ex.masterKicker}</p>
+              <h2 className="font-display text-xl font-extrabold text-white mb-2">
                 {ex.masterTitle}
               </h2>
-              <p className="text-sm text-[#EAE2D9] leading-relaxed">
+              <p className="text-sm text-white/85 leading-relaxed">
                 {ex.masterDesc}
               </p>
             </div>
           </div>
           <div className="px-6 pb-6">
-            <p className="pt-4 border-t border-white/15 font-mono text-xs text-[#F1D8CE] tabular-nums">
+            <p className="pt-4 border-t border-white/15 font-mono text-xs text-white/90 tabular-nums">
               {ex.passedLevelsProgress(dashboard ? dashboard.levelProgress.filter((l) => l.examPassed).length : 0)}
             </p>
           </div>
         </div>
-      </div>
+      </Reveal>
     </div>
   );
 }

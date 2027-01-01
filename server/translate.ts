@@ -12,10 +12,42 @@ const GOOGLE_MT_LANG_MAP: Record<string, string> = {
 };
 
 const TURKISH_COL_HEADER_RE =
-  /^(turkcha|türkçe|turk|turk\s+nomi|turk\s+alifbosi|katta|kichik|büyük|küçük|harf|belgi|misol|misollar|namuna|so[ʻ'’`]?z|so[ʻ'’`]?zlar|gap|jumla|qo[ʻ'’`]?shimcha|affiks|ibora|iborasi|birikma|talaffuz|talaffuzi|o[ʻ'’`]?qilishi|o[ʻ'’`]?qish|savol|savoli|javob|javobi|dialog|shakl|ildiz|birlik|ko[ʻ'’`]?plik|turlanish|istisno|noto[ʻ'’`]?g[ʻ'’`]?ri|qolip|kundalik|professional|rasmiy|akademik|örnek|kalıp|kelime|ses|fonetik|ipa)$/i;
+  /^(turkcha|türkçe|turk|turk\s+nomi|turk\s+alifbosi|katta|kichik|büyük|küçük|harf|belgi|misol|misollar|namuna|so[ʻ'’`]?z|so[ʻ'’`]?zlar|gap|jumla|qo[ʻ'’`]?shimcha|affiks|ibora|iborasi|birikma|talaffuz|talaffuzi|o[ʻ'’`]?qilishi|o[ʻ'’`]?qish|savol|savoli|javob|javobi|dialog|shakl|ildiz|birlik|ko[ʻ'’`]?plik|turlanish|istisno|noto[ʻ'’`]?g[ʻ'’`]?ri|qolip|kundalik|professional|rasmiy|akademik|örnek|kalıp|kelime|ses|fonetik|ipa|ofitsiant|mijoz|ben|sen|o|biz|siz|onlar|fe[ʻ'’`]?l|bo[ʻ'’`]?lishli|bo[ʻ'’`]?lishsiz|so[ʻ'’`]?roq|qalin|ingichka|tartib|jo[ʻ'’`]?nalish|o[ʻ'’`]?rin-payt|chiqish|subyekt|obyekt|ibora|maqol)$/i;
 
 const TURKISH_COL_PHRASE_RE =
-  /(turkcha|türkçe|so[ʻ'’`]?z\s*\(turk|katta\s*\/\s*kichik|biznes\s+iborasi|kontekstual\s+misol|hr\s+savoli|to[ʻ'’`]?g[ʻ'’`]?ri\s+ko[ʻ'’`]?plik|istisno\s+so[ʻ'’`]?z|kundalik\s*\/\s*do[ʻ'’`]?stona|professional\s*\/\s*ish|rasmiy\s*\/\s*akademik|subyekt\s*\(|obyekt\s*\(|ben\s*\(|sen\s*\(|o\s*\(|biz\s*\(|siz\s*\(|onlar\s*\()/i;
+  /(turkcha|türkçe|so[ʻ'’`]?z\s*\(turk|katta\s*\/\s*kichik|biznes\s+iborasi|kontekstual\s+misol|hr\s+savoli|to[ʻ'’`]?g[ʻ'’`]?ri\s+ko[ʻ'’`]?plik|istisno\s+so[ʻ'’`]?z|kundalik\s*\/\s*do[ʻ'’`]?stona|professional\s*\/\s*ish|rasmiy\s*\/\s*akademik|subyekt\s*\(|obyekt\s*\(|ben\s*\(|sen\s*\(|o\s*\(|biz\s*\(|siz\s*\(|onlar\s*\(|to[ʻ'’`]?g[ʻ'’`]?ridan-to[ʻ'’`]?g[ʻ'’`]?ri|bilvosita\s+gap|tayyor\s+misol|namuna\s+gap|tartib\s+son|keng\s+zamon|bo[ʻ'’`]?lishli\s*\(|bo[ʻ'’`]?lishsiz\s*\(|so[ʻ'’`]?roq\s*\(|unli\s+tugagan|undoshdan\s+keyin|unlidan\s+keyin|so[ʻ'’`]?roq\s+yuklamasi|asosiy\s+turkcha|tayyor\s+turkcha|huquqiy\s*\/\s*diplomatik|shartnoma\s+moddasi|rasmiy\s+qoliplar)/i;
+
+const NON_VERBATIM_COL_RE =
+  /(tarjima|ma[ʻ'’`]?no|izoh|qoida|vazifa|natija|tushuntir|o[ʻ'’`]?zbekcha|qachon|turi|guruh|holat|daraja|xususiyat|bosqich|lab\s+holati|qanday\s+talaffuz|nozik|farq|masofa|ta[ʻ'’`]?rif|misol\s+va\s+ma|misollar\s+va\s+ma)/i;
+
+const TURKISH_PRONOUN_RE = /^(ben|sen|o|biz|siz|onlar|benim|senin|onun|bizim|sizin|onların)$/i;
+
+function isSuffixListCell(text: string): boolean {
+  const t = text.replace(/\*+/g, '').trim();
+  if (!t || !t.includes('-')) return false;
+  // Every slash/comma-separated part starts with '-' or '-(' and contains only Latin letters
+  const parts = t.split(/\s*[/,]\s*/).filter(Boolean);
+  return (
+    parts.length > 0 &&
+    parts.every((p) => /^-\(?[a-zçğıöşü]\)?[a-zçğıöşü’']*$/i.test(p.trim()))
+  );
+}
+
+function isLikelyTurkishExampleCell(text: string): boolean {
+  const t = text.trim();
+  if (!t) return false;
+  if (isSuffixListCell(t)) return true;
+  // Pattern: *ev**im**, anne**m*** or al**ıyorum** (bold suffix inside word)
+  if (/[a-zçğıöşü]\*\*[a-zçğıöşü]+\*\*/i.test(t) || /\*\*[a-zçğıöşü]+\*\*[a-zçğıöşü]/i.test(t)) {
+    return true;
+  }
+  const plain = t.replace(/\*+/g, '').trim();
+  if (TURKISH_PRONOUN_RE.test(plain.split(/\s+/)[0] || '')) return true;
+  if (/[ğışçöüĞİŞÇÖÜ]/.test(plain.replace(/[og][ʻ'’`]/gi, '')) && !/[ʻ'’`]/.test(plain)) {
+    return true;
+  }
+  return false;
+}
 
 const STANDALONE_TERMS: Record<string, Record<string, string>> = {
   unli: { ru: 'Гласная', en: 'Vowel', tg: 'Садонок', kaa: 'Dawıslı', kk: 'Дауысты', az: 'Sait', tr: 'Ünlü' },
@@ -100,37 +132,87 @@ function postProcessForLanguage(text: string, languageCode: string): string {
 }
 
 /**
- * Protects inline code spans (`...`) and square-bracket pronunciations ([...])
- * so machine translation never mangles phonetic transcriptions or symbols.
+ * Protects inline code spans (`...`), square-bracket pronunciations ([...]),
+ * Turkish suffix tokens, bold/italic Turkish examples (including nested *ev**im***),
+ * arrow letter rules (p → b), and quoted single letters so MT never mangles them.
  */
 function protectInlineTokens(text: string): { masked: string; tokens: string[] } {
   const tokens: string[] = [];
-  const masked = text.replace(
-    /(`[^`\n]+`|\[[^\][\n]{1,40}\]|\*\*(?:a,\s*ı,\s*o,\s*u|e,\s*i,\s*ö,\s*ü)\*\*|-\([a-z]\)[a-z]+|-(?:lar|ler|da|de|ta|te|dan|den|tan|ten|dır|dir|dur|dür|tır|tir|tur|tür|mış|miş|muş|müş|yor|ıyor|iyor|uyor|üyor|sız|siz|suz|süz|lı|li|lu|lü)\b|\*[^*\n]{1,60}(?:[ğışçöüĞİŞÇÖÜ]|→|↔)[^*\n]{0,60}\*)/gi,
+  const stash = (match: string): string => {
+    const idx = tokens.length;
+    tokens.push(match);
+    return `⟪${idx}⟫`;
+  };
+
+  let masked = text;
+
+  // 1. Inline code spans and [pronunciation] hints
+  masked = masked.replace(/(`[^`\n]+`|\[[^\][\n]{1,40}\])/g, stash);
+
+  // 2. Letter/vowel group bold lists like **a, ı, o, u** / **p, ç, t, k → b, c, d, ğ**
+  masked = masked.replace(
+    /\*\*(?:[a-zçğıöşü](?:\s*[,/]\s*[a-zçğıöşü])+|\s*[a-zçğıöşü]\s*→\s*[a-zçğıöşü]\s*)\*\*/gi,
+    stash,
+  );
+
+  // 3. Turkish suffix tokens (including short possessive suffixes -m, -n, -y, -ım, -sı, -mız, etc.)
+  masked = masked.replace(
+    /(?<![a-zA-ZçğıİöşüÇĞÖŞÜ0-9])-(?:\([a-z]\))?(?:mız|miz|muz|müz|nız|niz|nuz|nüz|ımız|imiz|umuz|ümüz|ınız|iniz|unuz|ünüz|ları|leri|lar|ler|dan|den|tan|ten|dır|dir|dur|dür|tır|tir|tur|tür|mış|miş|muş|müş|ıyor|iyor|uyor|üyor|yor|sız|siz|suz|süz|sı|si|su|sü|ım|im|um|üm|ın|in|un|ün|da|de|ta|te|lı|li|lu|lü|m|n|y|a|e|ı|i|u|ü)(?![a-zA-ZçğıİöşüÇĞÖŞÜ0-9])/gi,
+    stash,
+  );
+
+  // 4. Bold Turkish pronouns/core particles like **benim**, **senin**, **onun**, **var**, **yok**, **su**, **n**, **y**
+  masked = masked.replace(
+    /\*\*(?:benim|senin|onun|bizim|sizin|onların|ben|sen|o|biz|siz|onlar|var|yok|var\s+mı|su|n|y|m|k|p|b|ç|c|t|d|ğ|ismim|şehrim|oğlum|fikrim|karnım|burnu|kitabım|kitabın|dolabı|ağacı|ilacınız|yoğurdu|kâğıdım|sokağı|köpeğimiz|ablası|çantasında)\*\*/gi,
+    stash,
+  );
+
+  // 5. Quoted single Latin letters like "n", "y", "p"
+  masked = masked.replace(/(["“«])[a-zçğıöşü](["”»])/gi, stash);
+
+  // 6. Nested italic+bold Turkish tokens like *kita**p***, *is**i**m*, *ev**im**, anne**m***, *benim su**y**um*
+  masked = masked.replace(
+    /\*(?:[^*\n]*\*\*[^*\n]+\*\*[^*\n]*)+\*/g,
     (match) => {
-      // Avoid masking plain Uzbek italic text that only has oʻ/gʻ and no real Turkish diacritics
-      if (match.startsWith('*') && match.endsWith('*') && !match.startsWith('**')) {
-        const cleaned = match.replace(/[og][ʻ'’`]/gi, '');
-        if (!/[ğışçöüĞİŞÇÖÜ→↔]/.test(cleaned)) return match;
-      }
-      const idx = tokens.length;
-      tokens.push(match);
-      return `⟪${idx}⟫`;
+      // Only mask when it looks Turkish (not Uzbek prose with oʻ/gʻ or multi-word Uzbek italic)
+      const plain = match.replace(/\*+/g, '').replace(/[og][ʻ'’`]/gi, '');
+      const hasUzbekMark = /[ʻ'’`]/.test(match);
+      const isLongProse = plain.split(/\s+/).length > 7;
+      if (isLongProse && !/[ğışçöüĞİŞÇÖÜ]/.test(plain)) return match;
+      if (hasUzbekMark && !/[ğışçöüĞİŞÇÖÜ]/.test(plain)) return match;
+      return stash(match);
     },
   );
+
+  // 7. Single italic Turkish words/phrases containing Turkish diacritics or arrows
+  masked = masked.replace(
+    /\*[^*\n]{1,60}(?:[ğışçöüĞİŞÇÖÜ]|→|↔)[^*\n]{0,60}\*/gi,
+    (match) => {
+      if (match.includes('⟪')) return match;
+      const cleaned = match.replace(/[og][ʻ'’`]/gi, '');
+      if (!/[ğışçöüĞİŞÇÖÜ→↔]/.test(cleaned)) return match;
+      return stash(match);
+    },
+  );
+
   return { masked, tokens };
 }
 
 function restoreInlineTokens(text: string, tokens: string[]): string {
   let out = text;
   if (tokens.length > 0) {
-    out = out.replace(/⟪\s*(\d+)\s*⟫/g, (whole, numStr) => {
+    // Repeat once in case a protected token itself contains nothing nested, handle MT whitespace/casing
+    out = out.replace(/⟪\s*(\d+)\s*⟫/g, (_whole, numStr) => {
       const idx = Number(numStr);
       return Number.isInteger(idx) && tokens[idx] !== undefined ? tokens[idx]! : '';
     });
   }
   // Never leak stray token markers into rendered lesson text if MT altered brackets
-  return out.replace(/[⟪⟫]/g, '').replace(/\s{2,}/g, ' ').trim();
+  return out
+    .replace(/[⟪⟫]/g, '')
+    .replace(/\s+([.,;:!?])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }
 
 function decodeHtmlEntities(text: string): string {
@@ -562,41 +644,99 @@ async function translateGrammarMarkdown(
       const headerCells = splitTableRow(trimmed);
       const separatorRaw = lines[i + 1]!.trim();
 
-      // Determine which columns hold Turkish examples/pronunciations vs Uzbek meanings
-      const keepVerbatimCol = headerCells.map((h) => {
+      // Peek all rows in this table so we can auto-detect Turkish columns by both header & cell content
+      const tableRows: string[][] = [];
+      let peek = i + 2;
+      while (peek < lines.length && lines[peek]!.trim().startsWith('|')) {
+        tableRows.push(splitTableRow(lines[peek]!.trim()));
+        peek++;
+      }
+
+      // Determine which columns hold Turkish examples/pronunciations/affixes vs Uzbek meanings
+      const keepVerbatimCol = headerCells.map((h, ci) => {
         const plain = h.replace(/\*+/g, '').trim();
-        if (/tarjima|ma[ʻ'’`]?no|izoh|qoida|vazifa|natija|tushuntir|o[ʻ'’`]?zbekchada/i.test(plain)) {
+        const beforeColon = plain.split(':')[0]!.trim();
+        if (NON_VERBATIM_COL_RE.test(beforeColon)) {
           return false;
         }
-        const firstToken = plain.split(/[\s/(]/)[0] || '';
-        return TURKISH_COL_HEADER_RE.test(firstToken) || TURKISH_COL_PHRASE_RE.test(plain);
+        const firstToken = beforeColon
+          .split(/[\s/(]/)[0]!
+          .replace(/[:;,!?'"“”«»]+$/g, '');
+        if (TURKISH_COL_HEADER_RE.test(firstToken) || TURKISH_COL_PHRASE_RE.test(plain)) {
+          return true;
+        }
+        // Content-based check: if >=60% of rows look like Turkish examples/suffixes/pronouns
+        const nonEmpty = tableRows
+          .map((r) => (r[ci] ?? '').trim())
+          .filter((c) => c.length > 0);
+        if (nonEmpty.length >= 2) {
+          const trCount = nonEmpty.filter((c) => isLikelyTurkishExampleCell(c)).length;
+          if (trCount / nonEmpty.length >= 0.6) return true;
+        }
+        return false;
       });
 
       const outHeader = headerCells.slice();
       headerCells.forEach((h, ci) => {
+        // Keep Turkish example words after ":" in header verbatim, e.g. "Misollar: *ev* / *anne* / *göz* / *araba*"
+        const colonIdx = h.indexOf(':');
+        if (colonIdx > 0 && /\*[^*\n]+\*/.test(h.slice(colonIdx + 1))) {
+          const labelPart = h.slice(0, colonIdx).trim();
+          const trExamplesTail = h.slice(colonIdx + 1).trim();
+          if (labelPart) {
+            enqueue(labelPart, (v) => {
+              outHeader[ci] = `${v.replace(/:+$/, '').trim()}: ${trExamplesTail}`;
+            });
+            return;
+          }
+        }
+        // Keep standalone Turkish bold pronouns in table headers verbatim, e.g. "**ben** (men)"
+        const hdrGloss = h.match(/^(\*\*[^*\n]+\*\*|\*[^*\n]+\*)\s*\(([^)]+)\)$/);
+        if (hdrGloss && isLikelyTurkishExampleCell(hdrGloss[1]!)) {
+          const trHead = hdrGloss[1]!;
+          enqueue(hdrGloss[2]!, (v) => {
+            outHeader[ci] = `${trHead} (${v})`;
+          });
+          return;
+        }
+        if (isSuffixListCell(h) || /^\*\*(?:ben|sen|o|biz|siz|onlar)\*\*$/i.test(h.trim())) {
+          return;
+        }
         enqueue(h, (v) => {
           outHeader[ci] = v;
         });
       });
       lineBuilders.push(() => `| ${outHeader.join(' | ')} |`);
       lineBuilders.push(() => separatorRaw);
-      i += 2;
 
-      while (i < lines.length && lines[i]!.trim().startsWith('|')) {
-        const rowCells = splitTableRow(lines[i]!.trim());
+      for (const rowCells of tableRows) {
         const outRow = headerCells.map((_, ci) => rowCells[ci] ?? '');
         outRow.forEach((cell, ci) => {
           const ct = cell.trim();
+          if (!ct) return;
+
+          // Always preserve bracket-only IPA/pronunciation cells and suffix-only cells
           const isBracketOnly = /^\[[^\]]+\]$/.test(ct);
           // Protect standalone alphabet/letter cells like "**Ç ç**", "**Ğ ğ**", "**I ı**", "**İ i**"
           const isLetterPairCell =
             /^\*{0,2}[A-ZÇĞİÖŞÜa-zçğıöşü]{1,2}(\s+[A-ZÇĞİÖŞÜa-zçğıöşü]{1,2})?\*{0,2}$/.test(ct) &&
             !/^(ha|yo|va|ki|bu|u)$/i.test(ct.replace(/\*+/g, ''));
+          if (isBracketOnly || isLetterPairCell || isSuffixListCell(ct)) return;
+
+          // If cell is a Turkish token + parenthesized Uzbek gloss (e.g. "**benim** (mening)", "*ev* (uy)", "*okumak* (oʻqigan...)"),
+          // keep the Turkish word 100% verbatim and translate ONLY the gloss inside parentheses!
+          const trGlossMatch = ct.match(/^(\*{1,3}[^*\n]+\*{1,3})\s*\(([^)]+)\)$/);
+          if (trGlossMatch && isLikelyTurkishExampleCell(trGlossMatch[1]!)) {
+            const trWord = trGlossMatch[1]!;
+            enqueue(trGlossMatch[2]!, (v) => {
+              outRow[ci] = `${trWord} (${v})`;
+            });
+            return;
+          }
+
           const shouldKeep =
-            isBracketOnly ||
-            isLetterPairCell ||
-            (keepVerbatimCol[ci] && !/^(masalan|e'tibor|eslatma|muhim|yoʻq|bor|ha|yo'q)/i.test(ct));
-          if (shouldKeep || !ct) return;
+            keepVerbatimCol[ci] && !/^(masalan|e'tibor|eslatma|muhim|yoʻq|bor|ha|yo'q)/i.test(ct);
+          if (shouldKeep) return;
 
           // Preserve Turkish italic examples before em-dash inside cells, e.g. "*dağ* [daa] — togʻ; *değil* [deyil] — emas"
           if (ct.includes('—') && /\*[^*\n]+\*/.test(ct)) {
@@ -618,7 +758,6 @@ async function translateGrammarMarkdown(
               }
             });
             if (matchedAny) {
-              // Build cell lazily after all slots apply using a sentinel builder via outRow getter
               deferredCells.push(() => {
                 outRow[ci] = builtSubs.join('; ');
               });
@@ -632,8 +771,8 @@ async function translateGrammarMarkdown(
         });
         const captured = outRow;
         lineBuilders.push(() => `| ${captured.join(' | ')} |`);
-        i++;
       }
+      i = peek;
       continue;
     }
 
@@ -784,6 +923,85 @@ async function translateGrammarMarkdown(
       );
       i++;
       continue;
+    }
+
+    // Special case: wrong vs right comparison with ❌ / ✅ — keep ALL Turkish forms verbatim, translate only (note)
+    const emojiCmpMatch = body.match(/^(.*?❌\s*→\s*[^(\n]+✅)(?:\s*\(([^)]+)\))?(.*)$/);
+    if (emojiCmpMatch) {
+      const trPart = emojiCmpMatch[1]!.trim();
+      let note = emojiCmpMatch[2] || '';
+      const restTail = emojiCmpMatch[3] || '';
+      if (note.trim()) {
+        enqueue(note, (v) => { note = v; });
+      }
+      const capturedPrefix = prefix;
+      lineBuilders.push(() => `${capturedPrefix}${trPart}${note ? ` (${note})` : ''}${restTail}`);
+      i++;
+      continue;
+    }
+
+    // Special case: Turkish example sentence followed by parenthesized translation: `- *Benim iki kardeşim **var**.* (Mening...)`
+    const exampleWithGlossMatch = body.match(/^(\*(?:[^*\n]|\*\*[^*\n]+\*\*)+\*)\s*\(([^)]+)\)\s*$/);
+    if (exampleWithGlossMatch && (prefix.includes('- ') || prefix.includes('> '))) {
+      const trSent = exampleWithGlossMatch[1]!;
+      let gloss = exampleWithGlossMatch[2]!;
+      enqueue(gloss, (v) => { gloss = v; });
+      const capturedPrefix = prefix;
+      lineBuilders.push(() => `${capturedPrefix}${trSent} (${gloss})`);
+      i++;
+      continue;
+    }
+
+    // Special case: pipe-separated morphological rule pairs like `*kita**p*** + *ım* → **kitabım** (mening kitobim) | *dolap* → **dolabı** (shkafi)`
+    if (body.includes('→') && body.includes('(') && !body.includes('❌')) {
+      const segs = body.split(/\s*\|\s*/);
+      const allArrowGloss = segs.every((s) => /^(.*→\s*[^(\n]+?)\s*\(([^)]+)\)\s*$/.test(s.trim()));
+      if (allArrowGloss && segs.length > 0) {
+        const builtSegs = segs.map((s) => s.trim());
+        segs.forEach((s, si) => {
+          const m = s.trim().match(/^(.*→\s*[^(\n]+?)\s*\(([^)]+)\)\s*$/);
+          if (m) {
+            const trRule = m[1]!.trim();
+            enqueue(m[2]!, (v) => {
+              builtSegs[si] = `${trRule} (${v})`;
+            });
+          }
+        });
+        const capturedPrefix = prefix;
+        lineBuilders.push(() => `${capturedPrefix}${builtSegs.join(' | ')}`);
+        i++;
+        continue;
+      }
+    }
+
+    // Special case: vocab list line with **Label:** *tr* (uz), *tr2* (uz2)...
+    const boldVocabListMatch = body.match(/^\*\*([^*\n]+)\*\*:\s+(.+)$/);
+    if (boldVocabListMatch) {
+      const leadRaw = boldVocabListMatch[1]!;
+      const restRaw = boldVocabListMatch[2]!;
+      const commaParts = restRaw.replace(/\.$/, '').split(/\s*,\s*/);
+      const allItalicGloss =
+        commaParts.length >= 2 &&
+        commaParts.every((p) => /^\*[^*\n]+\*\s*\([^)]+\)$/.test(p.trim()));
+      if (allItalicGloss) {
+        let outLead = leadRaw;
+        enqueue(leadRaw, (v) => { outLead = v.replace(/:+$/, '').trim(); });
+        const builtItems = commaParts.slice();
+        commaParts.forEach((p, pi) => {
+          const m = p.trim().match(/^(\*[^*\n]+\*)\s*\(([^)]+)\)$/);
+          if (m) {
+            const trWord = m[1]!;
+            enqueue(m[2]!, (v) => {
+              builtItems[pi] = `${trWord} (${v})`;
+            });
+          }
+        });
+        const endsDot = restRaw.trim().endsWith('.');
+        const capturedPrefix = prefix;
+        lineBuilders.push(() => `${capturedPrefix}**${outLead}:** ${builtItems.join(', ')}${endsDot ? '.' : ''}`);
+        i++;
+        continue;
+      }
     }
 
     // Normal line with optional **bold lead-in:** `**Title:** text`

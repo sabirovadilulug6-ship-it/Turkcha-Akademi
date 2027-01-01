@@ -57,7 +57,6 @@ import {
   deleteAudioTrackAdmin,
   getAdminBootstrapStatus,
   getAdminOverview,
-  getCurriculumOutlineForAI,
   getFullExamAdmin,
   getLessonById,
   getLevels,
@@ -75,7 +74,6 @@ import {
   listUserCertificates,
   loginAdminWithPasscode,
   loginUser,
-  recordAiInteraction,
   recordPasswordResetRequest,
   registerStudent,
   revokeCertificateAdmin,
@@ -99,7 +97,6 @@ import {
   sbDeleteAudioTrackAdmin,
   sbEnsureSeeded,
   sbGetAdminOverview,
-  sbGetCurriculumOutlineForAI,
   sbGetFullExamAdmin,
   sbGetLessonById,
   sbGetLessonExercisesWithAnswers,
@@ -117,7 +114,6 @@ import {
   sbListPublicExams,
   sbListUserCertificates,
   sbLoginUser,
-  sbRecordAiInteraction,
   sbRegisterStudent,
   sbRequestPasswordReset,
   sbRevokeCertificateAdmin,
@@ -1095,7 +1091,7 @@ async function createServer() {
     }
   });
 
-  // Recorded voice analysis: Gemini STT when available, graceful fallback to browser transcript
+  // Recorded voice analysis using browser speech transcript
   app.post(
     '/api/lessons/:id/speaking/analyze-audio',
     express.json({ limit: '10mb' }),

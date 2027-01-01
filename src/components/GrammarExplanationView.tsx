@@ -14,12 +14,43 @@ interface ExplanationSection {
   lines: string[];
 }
 
-function renderInline(text: string, onDark = false): React.ReactNode[] {
+function findClosingDoubleStar(text: string, from: number): number {
+  let i = from;
+  while (i < text.length - 1) {
+    if (text[i] === '*' && text[i + 1] === '*') {
+      // Avoid splitting a run of 3+ stars prematurely: closing '**' sits at the end of '**' or inside '***'
+      return i;
+    }
+    i++;
+  }
+  return -1;
+}
+
+function findClosingSingleStar(text: string, from: number): number {
+  let i = from;
+  while (i < text.length) {
+    if (text[i] === '*') {
+      if (text[i + 1] === '*') {
+        // Skip nested **...** pair so *ev**im*** closes on the final single '*'
+        const closeBold = findClosingDoubleStar(text, i + 2);
+        if (closeBold !== -1) {
+          i = closeBold + 2;
+          continue;
+        }
+        return -1;
+      }
+      return i;
+    }
+    i++;
+  }
+  return -1;
+}
+
+function renderInline(text: string, onDark = false, nested = false): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
-  const pattern = /(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\n]+\*)/g;
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
   let key = 0;
+  let i = 0;
+  let buf = '';
 
   const strongClass = onDark ? 'font-semibold text-white' : 'font-semibold text-[#2C221E]';
   const strongItalicClass = onDark
@@ -27,36 +58,85 @@ function renderInline(text: string, onDark = false): React.ReactNode[] {
     : 'font-semibold italic text-[#2C221E]';
   const emClass = onDark ? 'italic text-white/90' : 'italic text-[#2C221E]/90';
 
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      nodes.push(text.slice(lastIndex, match.index));
+  const flush = () => {
+    if (buf) {
+      nodes.push(buf);
+      buf = '';
     }
-    const token = match[0];
-    if (token.startsWith('***') && token.endsWith('***')) {
-      nodes.push(
-        <strong key={key++} className={strongItalicClass}>
-          {token.slice(3, -3)}
-        </strong>
-      );
-    } else if (token.startsWith('**') && token.endsWith('**')) {
-      nodes.push(
-        <strong key={key++} className={strongClass}>
-          {token.slice(2, -2)}
-        </strong>
-      );
-    } else if (token.startsWith('*') && token.endsWith('*')) {
-      nodes.push(
-        <em key={key++} className={emClass}>
-          {token.slice(1, -1)}
-        </em>
-      );
+  };
+
+  while (i < text.length) {
+    // Handle ***...*** (bold+italic) or ***word** rest.* (italic containing bold)
+    if (text.startsWith('***', i)) {
+      const closeTriple = text.indexOf('***', i + 3);
+      const closeDouble = findClosingDoubleStar(text, i + 3);
+      if (closeDouble !== -1 && (closeTriple === -1 || closeDouble < closeTriple)) {
+        // Case like "***Pazartesi** toplantı var.*"
+        const closeSingle = findClosingSingleStar(text, closeDouble + 2);
+        if (closeSingle !== -1) {
+          flush();
+          const boldPart = text.slice(i + 3, closeDouble);
+          const restPart = text.slice(closeDouble + 2, closeSingle);
+          nodes.push(
+            <em key={key++} className={emClass}>
+              <strong className={strongItalicClass}>{boldPart}</strong>
+              {renderInline(restPart, onDark, true)}
+            </em>,
+          );
+          i = closeSingle + 1;
+          continue;
+        }
+      }
+      if (closeTriple !== -1 && closeTriple > i + 3) {
+        flush();
+        const inner = text.slice(i + 3, closeTriple);
+        nodes.push(
+          <strong key={key++} className={strongItalicClass}>
+            {renderInline(inner, onDark, true)}
+          </strong>,
+        );
+        i = closeTriple + 3;
+        continue;
+      }
     }
-    lastIndex = pattern.lastIndex;
+
+    // Handle **...** (bold)
+    if (text.startsWith('**', i)) {
+      const closeDouble = findClosingDoubleStar(text, i + 2);
+      if (closeDouble !== -1 && closeDouble > i + 2) {
+        flush();
+        const inner = text.slice(i + 2, closeDouble);
+        nodes.push(
+          <strong key={key++} className={nested ? strongItalicClass : strongClass}>
+            {renderInline(inner, onDark, true)}
+          </strong>,
+        );
+        i = closeDouble + 2;
+        continue;
+      }
+    }
+
+    // Handle *...* (italic, allowing nested **...** inside like *ev**im**, anne**m***)
+    if (text[i] === '*' && text[i + 1] !== '*') {
+      const closeSingle = findClosingSingleStar(text, i + 1);
+      if (closeSingle !== -1 && closeSingle > i + 1) {
+        flush();
+        const inner = text.slice(i + 1, closeSingle);
+        nodes.push(
+          <em key={key++} className={emClass}>
+            {renderInline(inner, onDark, true)}
+          </em>,
+        );
+        i = closeSingle + 1;
+        continue;
+      }
+    }
+
+    buf += text[i];
+    i++;
   }
 
-  if (lastIndex < text.length) {
-    nodes.push(text.slice(lastIndex));
-  }
+  flush();
   return nodes;
 }
 

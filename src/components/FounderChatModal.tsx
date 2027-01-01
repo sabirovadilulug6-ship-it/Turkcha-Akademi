@@ -388,24 +388,23 @@ export function FounderChatModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#2C221E]/55 backdrop-blur-xs animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0F172A]/55 backdrop-blur-xs anim-modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label="Asoschi bilan bogʻlanish chati"
     >
-      <div className="relative w-full max-w-3xl h-[82vh] max-h-[680px] clay-frame rounded-[32px] overflow-hidden flex flex-col">
-        <div className="w-full h-full bg-[#FBF8F5] rounded-[24px] overflow-hidden flex flex-col">
+      <div className="relative w-full max-w-3xl h-[82vh] max-h-[680px] bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl overflow-hidden flex flex-col anim-modal-panel">
         {/* Header */}
-        <div className="px-5 py-4 bg-white border-b border-[#ECE4DC] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-4 corp-gradient-card text-white flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-full bg-[#F3DDD4] text-[#A96857] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 text-white flex items-center justify-center shrink-0">
               <MessageCircle className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-semibold text-[#2C221E] leading-tight truncate">
+              <h2 className="font-display text-lg font-bold text-white leading-tight truncate">
                 {isFounder ? 'Asoschi murojaatlar qutisi' : 'Asoschi bilan bogʻlanish'}
               </h2>
-              <p className="text-xs text-[#6B5E56] truncate">
+              <p className="text-xs text-white/80 truncate">
                 {isFounder
                   ? 'Barcha kelib tushgan murojaatlar'
                   : 'Dilnoza Sabirova — Akademiya asoschisi'}
@@ -416,7 +415,7 @@ export function FounderChatModal({
             type="button"
             onClick={onClose}
             aria-label="Yopish"
-            className="p-2 rounded-full text-[#6B5E56] hover:bg-[#ECE4DC]/70 hover:text-[#2C221E] transition-colors cursor-pointer"
+            className="p-2 rounded-full text-white/80 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -424,16 +423,16 @@ export function FounderChatModal({
 
         {/* Guest State */}
         {!user && (
-          <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12">
-            <div className="w-14 h-14 rounded-2xl bg-[#F3DDD4] text-[#A96857] flex items-center justify-center mb-5">
+          <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12 bg-[#F2F6FC]/70">
+            <div className="w-14 h-14 rounded-2xl corp-icon-box flex items-center justify-center mb-5">
               <Lock className="w-6 h-6" />
             </div>
-            <h3 className="font-display text-2xl font-semibold text-[#2C221E] mb-2">
+            <h3 className="font-display text-2xl font-extrabold text-[#0F172A] mb-2">
               Shaxsiy murojaat uchun tizimga kiring
             </h3>
-            <p className="text-sm text-[#6B5E56] max-w-md leading-relaxed mb-6">
+            <p className="text-sm text-[#526071] max-w-md leading-relaxed mb-6">
               Sizning barcha savol va takliflaringiz faqat akademiya asoschisi —{' '}
-              <strong className="text-[#2C221E]">Dilnoza Sabirova</strong> hisobiga maxfiy
+              <strong className="text-[#0F172A]">Dilnoza Sabirova</strong> hisobiga maxfiy
               tarzda yuboriladi.
             </p>
             <button
@@ -442,7 +441,7 @@ export function FounderChatModal({
                 onClose();
                 onRequireAuth();
               }}
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#C47F6D] rounded-full hover:bg-[#A96857] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-7 py-3 text-sm font-bold corp-pill-btn cursor-pointer"
             >
               Kirish / Roʻyxatdan oʻtish
             </button>
@@ -467,7 +466,7 @@ export function FounderChatModal({
                       value={threadSearch}
                       onChange={(e) => setThreadSearch(e.target.value)}
                       placeholder="Talaba qidirish..."
-                      className="w-full pl-9 pr-3 py-2 text-xs bg-[#FBF8F5] border border-[#E5D8CB] rounded-xl focus:outline-none focus:border-[#C47F6D]"
+                      className="w-full pl-9 pr-3 py-2 text-xs bg-[#F7F5F4] border border-[#E5DFDC] rounded-[6px] focus:outline-none focus:border-[#7A1216]"
                     />
                   </div>
                 </div>
@@ -604,67 +603,66 @@ export function FounderChatModal({
                                 {msg.senderName}
                               </span>
                             )}
-                            <div
-                              className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words ${
-                                isMine
-                                  ? 'bg-[#4D4B3B] text-white rounded-br-sm'
-                                  : 'bg-white text-[#2C221E] border border-[#E8DFD6] rounded-bl-sm'
-                              }`}
-                            >
-                              {msg.body}
-                            </div>
-                            <div className="flex items-center gap-1 mt-1 px-1 text-[10px] text-[#8C7F76] tabular-nums">
-                              <span>{formatTime(msg.createdAt)}</span>
-                              {isMine &&
-                                (isRead ? (
-                                  <CheckCheck className="w-3 h-3 text-[#727760]" />
-                                ) : (
-                                  <Check className="w-3 h-3 text-[#A0948B]" />
-                                ))}
-                            </div>
-                          </div>
-                        );
-                      })
-                    )}
-                    <div ref={scrollEndRef} />
-                  </div>
-
-                  {/* Composer */}
-                  <form
-                    onSubmit={handleSend}
-                    className="p-3 sm:p-4 bg-white border-t border-[#ECE4DC] flex items-end gap-2 shrink-0"
-                  >
-                    <textarea
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                          e.preventDefault();
-                          void handleSend(e);
-                        }
-                      }}
-                      rows={1}
-                      maxLength={MAX_LEN}
-                      placeholder={
-                        isFounder ? 'Talabaga javob yozing...' : 'Xabaringizni yozing...'
-                      }
-                      className="flex-1 resize-none max-h-28 px-4 py-2.5 text-sm bg-[#FBF8F5] border border-[#E0D4C8] rounded-xl focus:outline-none focus:border-[#C47F6D]"
-                    />
-                    <button
-                      type="submit"
-                      disabled={!draft.trim() || sending}
-                      aria-label="Yuborish"
-                      className="h-10 w-10 shrink-0 rounded-xl bg-[#C47F6D] text-white flex items-center justify-center hover:bg-[#A96857] disabled:opacity-50 transition-colors cursor-pointer"
+                    <div
+                      className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words ${
+                        isMine
+                          ? 'corp-gradient-card text-white rounded-br-sm'
+                          : 'bg-white text-[#0F172A] border border-[#E2E8F0] rounded-bl-sm'
+                      }`}
                     >
-                      <Send className="w-4 h-4" />
-                    </button>
-                  </form>
+                      {msg.body}
+                    </div>
+                    <div className="flex items-center gap-1 mt-1 px-1 text-[10px] text-[#64748B] tabular-nums">
+                      <span>{formatTime(msg.createdAt)}</span>
+                      {isMine &&
+                        (isRead ? (
+                          <CheckCheck className="w-3 h-3 brand-accent-text" />
+                        ) : (
+                          <Check className="w-3 h-3 text-[#94A3B8]" />
+                        ))}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+            <div ref={scrollEndRef} />
+          </div>
+
+          {/* Composer */}
+          <form
+            onSubmit={handleSend}
+            className="p-3 sm:p-4 bg-white border-t border-[#E2E8F0] flex items-end gap-2 shrink-0"
+          >
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  void handleSend(e);
+                }
+              }}
+              rows={1}
+              maxLength={MAX_LEN}
+              placeholder={
+                isFounder ? 'Talabaga javob yozing...' : 'Xabaringizni yozing...'
+              }
+              className="flex-1 resize-none max-h-28 px-4 py-2.5 text-sm bg-[#F2F6FC] border border-[#E2E8F0] rounded-xl focus:outline-none accent-ring-focus"
+            />
+            <button
+              type="submit"
+              disabled={!draft.trim() || sending}
+              aria-label="Yuborish"
+              className="h-10 w-10 shrink-0 rounded-full corp-pill-btn flex items-center justify-center disabled:opacity-50 cursor-pointer"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </form>
                 </>
               )}
             </section>
           </div>
         )}
-        </div>
       </div>
     </div>
   );

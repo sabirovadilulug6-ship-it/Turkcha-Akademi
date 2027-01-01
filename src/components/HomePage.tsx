@@ -4,7 +4,6 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
-  Globe,
   GraduationCap,
   Headphones,
   Languages,
@@ -646,7 +645,7 @@ export function HomePage({
               { icon: BookOpen, value: '50+', label: t.home.metric1Title },
               { icon: ClipboardCheck, value: '400+', label: t.home.metric2Title },
               { icon: GraduationCap, value: '5', label: 'CEFR A1–C1' },
-              { icon: Globe, value: '8', label: t.home.tool2Title },
+              { icon: Award, value: '6', label: t.home.metric3Title },
               { icon: ShieldCheck, value: '100%', label: t.home.metric4Title },
             ].map((item, idx) => {
               const Icon = item.icon;
